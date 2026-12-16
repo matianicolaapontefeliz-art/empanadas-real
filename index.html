@@ -532,6 +532,27 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 .nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .hint{background:var(--warn-bg);color:#713f12;border-radius:10px;padding:11px 13px;font-size:14px;margin:0 0 14px;font-weight:600}
 
+
+/* ===== Instalar la app (celular) ===== */
+.side .instalar{margin-top:auto;flex:none;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1.5px solid #f0d27a;background:linear-gradient(135deg,#fff8dc,#ffeeb0);color:#6b0f0f;font-weight:800;text-align:left}
+.side .instalar small{display:block;font-weight:600;color:#8a5a12;font-size:12px}
+.side .instalar img{width:34px;height:34px;border-radius:9px;flex:none}
+.inst{max-width:420px}
+.inst .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 20px 8px}
+.inst .hero img{width:92px;height:92px;border-radius:22px;box-shadow:0 10px 26px rgba(143,21,21,.28)}
+.inst .hero h3{margin:8px 0 0;font-size:21px}
+.inst .hero p{margin:0;color:var(--muted)}
+.inst .pasos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.inst .pasos li{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.inst .pasos .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#8f1515;color:#fff;font-weight:800;font-size:14px}
+.inst .pasos .ico{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#f3f4f6;color:#1d4ed8}
+.inst .pasos b{color:var(--ink)}
+.inst .ok{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;color:var(--ok);font-weight:700;font-size:14px}
+.btn.vino{background:#8f1515;color:#fff}
+.btn.vino:hover{background:#7a1010}
+.qrbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.qrbox img{width:168px;height:168px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.qrbox .link{font-size:13px;word-break:break-all;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1563,7 +1584,7 @@ function render() {
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
     return `<button class="nav ${UI.vista === k ? 'on' : ''}" onclick="ir('${k}')">${ic(i)}${l}${extra}</button>`;
-  }).join('');
+  }).join('') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/icono-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '');
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
   const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
@@ -3348,6 +3369,13 @@ function vConfig() {
       </div>
       <div style="margin-top:16px"><button class="btn dark" onclick="guardarCfg()">Guardar cambios</button></div>
     </div>
+    <div class="card" style="max-width:720px"><h3>Instalar la app en el celular</h3>
+      <div class="qrbox"><img src="iconos/qr-instalar.svg" alt="Código QR para instalar la app">
+        <div style="flex:1;min-width:200px"><p style="margin-top:0">Abre la <b>cámara del celular</b>, apunta a este código y toca el enlace. La app te muestra el botón <b>Instalar</b>.</p>
+          <div class="row" style="flex-wrap:wrap"><button class="btn line sm" onclick="compartirInstalar()">${ic('mensaje', 16)}Enviar el enlace por WhatsApp</button>
+          ${puedeInstalar() ? `<button class="btn vino sm" onclick="abrirInstalar()">Instalar aquí</button>` : ''}</div>
+          <p class="link">${URL_APP}</p></div></div>
+    </div>
     <div class="card" style="max-width:720px"><h3>WhatsApp automático</h3>
       <p class="small muted" style="margin-top:0">Conecta la línea de WhatsApp del negocio: los pedidos de los clientes llegan solos a <b>Vender → Pedidos</b> y las facturas se envían sin abrir WhatsApp. Necesita el servidor de la carpeta <b>whatsapp-servidor</b> (ver GUIA-WHATSAPP.txt).</p>
       <label class="f">Dirección del servidor</label>
@@ -3776,6 +3804,73 @@ function escenaIntro(canvas, img) {
   };
 }
 
+
+/* ============ Instalar la app ============ */
+const URL_APP = 'https://matianicolaapontefeliz-art.github.io/empanadas-real/';
+let pedirInstalar = null;
+const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const puedeInstalar = () => location.protocol.startsWith('http') && !yaInstalada();
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedirInstalar = e; });
+addEventListener('appinstalled', () => { pedirInstalar = null; if ($('#dlg').open && $('#dlg .inst')) cerrar(); toast('¡Listo! La app quedó instalada'); render(); });
+function compartirInstalar() {
+  const t = 'Instala la app de Empanadas Real: ' + URL_APP;
+  if (navigator.share && TACTIL) navigator.share({ title: 'Empanadas Real', text: 'Instala la app de Empanadas Real', url: URL_APP }).catch(() => {});
+  else open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+}
+async function instalarYa() {
+  if (!pedirInstalar) return abrirInstalar();
+  pedirInstalar.prompt();
+  const r = await pedirInstalar.userChoice.catch(() => null);
+  pedirInstalar = null;
+  if (r && r.outcome === 'accepted') { cerrar(); toast('Instalando… aparecerá en tu pantalla de inicio'); }
+}
+function abrirInstalar() {
+  const icoCompartir = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const icoMas = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const icoMenu = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  const paso = (n, ico, txt) => `<li><span class="n">${n}</span><span class="ico">${ico}</span><span>${txt}</span></li>`;
+  let cuerpo;
+  if (pedirInstalar) {
+    cuerpo = `<button class="btn vino big" style="width:100%;margin-top:16px" onclick="instalarYa()">Instalar ahora</button>
+      <p class="small muted" style="text-align:center;margin:10px 0 0">Funciona sin internet y se abre como cualquier app.</p>`;
+  } else if (esIOS()) {
+    cuerpo = `<ol class="pasos">
+      ${paso(1, icoCompartir, 'Toca <b>Compartir</b>, abajo en Safari (o arriba en el iPad)')}
+      ${paso(2, icoMas, 'Baja y toca <b>Agregar a pantalla de inicio</b>')}
+      ${paso(3, '✓', 'Toca <b>Agregar</b>, arriba a la derecha')}</ol>
+      <p class="small muted" style="margin:12px 0 0">Si lo abriste desde WhatsApp, primero toca <b>Abrir en Safari</b>.</p>`;
+  } else if (TACTIL) {
+    cuerpo = `<ol class="pasos">
+      ${paso(1, icoMenu, 'Toca el menú <b>⋮</b> arriba a la derecha de Chrome')}
+      ${paso(2, icoMas, 'Toca <b>Instalar app</b> o <b>Agregar a pantalla principal</b>')}
+      ${paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>
+      <p class="small muted" style="margin:12px 0 0">Si lo abriste desde WhatsApp, primero toca <b>⋮ → Abrir en Chrome</b>.</p>`;
+  } else {
+    cuerpo = `<ol class="pasos">
+      ${paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>')}
+      ${paso(2, icoMenu, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>')}
+      ${paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>`;
+  }
+  $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg('Instalar la app')}
+    <div class="dlg-b"><div class="hero"><img src="iconos/icono-192.png" alt=""><h3>${esc(S.config.negocio)}</h3><p>Ten la app en tu pantalla de inicio, a un toque.</p></div>${cuerpo}</div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+/* En el celular, ofrece instalarla una vez (al terminar la intro), o siempre si se entró con el código QR */
+(function ofrecerInstalar() {
+  if (!puedeInstalar()) return;
+  const qr = new URLSearchParams(location.search).has('instalar');
+  let visto = 0; try { visto = +localStorage.getItem(KEY + '_ofrecioInstalar') || 0; } catch (e) {}
+  if (!qr && (!TACTIL || Date.now() - visto < 7 * 864e5)) return;
+  const intento = (n) => {
+    const intro = $('#intro');
+    if ((intro && !intro.classList.contains('fuera')) || $('#dlg').open) { if (n < 60) setTimeout(() => intento(n + 1), 500); return; }
+    if (yaInstalada()) return;
+    try { localStorage.setItem(KEY + '_ofrecioInstalar', Date.now()); } catch (e) {}
+    abrirInstalar();
+  };
+  setTimeout(() => intento(0), 1200);
+})();
 render();
 introLogo();
 revisarWa(false);
