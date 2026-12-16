@@ -4410,7 +4410,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.6', nombre: 'Pedidos en línea' };
+const VERSION = { num: '1.7', nombre: 'Menú completo' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
@@ -4532,6 +4532,54 @@ function abrirInstalar() {
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 /* En el celular, ofrece instalarla una vez (al terminar la intro), o siempre si se entró con el código QR */
+
+/* ============ Menú completo de Empanadas Real (se ofrece una sola vez) ============ */
+const MENU_REAL = [
+  ['Empanadas de harina', ['Empanada de harina de pollo', 'Empanada de harina de res', 'Empanada de harina de queso', 'Empanada de harina de pollo y queso', ['Empanada de harina de jamón y queso', /^empanadas? (de )?jamon y queso$/], 'Empanada de harina de pepperoni']],
+  ['Empanadas de yuca', ['Empanada de yuca de pollo', 'Empanada de yuca de res', 'Empanada de yuca de pollo y queso', 'Empanada de yuca de queso']],
+  ['Frituras', ['Bollitos de queso', ['Kipes de res', /^kipes?$/]]],
+];
+const normMenu = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+function planMenuReal() {
+  const plan = [];
+  for (const [cat, lista] of MENU_REAL) for (const it of lista) {
+    const [nombre, antes] = Array.isArray(it) ? it : [it, null];
+    const p = S.productos.find(x => normMenu(x.nombre) === normMenu(nombre)) || (antes && S.productos.find(x => antes.test(normMenu(x.nombre))));
+    const cambia = !p || p.nombre !== nombre || p.precio !== 40 || (p.categoria || '') !== cat;
+    if (cambia) plan.push({ nombre, cat, p });
+  }
+  return plan;
+}
+function ponerMenuReal() {
+  const plan = planMenuReal();
+  for (const { nombre, cat, p } of plan) {
+    if (p) Object.assign(p, { nombre, categoria: cat, precio: 40 });
+    else S.productos.push({ id: uid(), dibujo: '', categoria: cat, foto: '', nombre, precio: 40, costo: 0, stock: null });
+  }
+  try { localStorage.setItem(KEY + '_menuReal', '1'); } catch (e) {}
+  guardar(); cerrar(); render();
+  toast(plan.length + ' productos listos a RD$40. Tu página de pedidos se actualiza sola.');
+}
+function abrirMenuReal() {
+  const plan = planMenuReal();
+  if (!plan.length) { try { localStorage.setItem(KEY + '_menuReal', '1'); } catch (e) {} return; }
+  $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Tu menú completo')}<div class="dlg-b">
+    <p style="margin-top:0">¿Agrego estos productos a tu inventario, todos a <b>RD$40</b>?</p>
+    ${MENU_REAL.map(([cat, lista]) => `<div class="f" style="margin-top:12px">${cat}</div><div class="small" style="line-height:1.7">${lista.map(i => esc(Array.isArray(i) ? i[0] : i)).join('<br>')}</div>`).join('')}
+    <p class="small muted">Los que ya tienes se corrigen (nombre, categoría y precio) y no se repiten. Sus ventas, fotos y cantidades se quedan igual.</p></div>
+    <div class="dlg-f"><button class="btn line big" onclick="try{localStorage.setItem(KEY+'_menuReal','1')}catch(e){};cerrar()">No, gracias</button><button class="btn ok big" onclick="ponerMenuReal()">${ic('check', 18)}Agregar</button></div></div>`;
+  $('#dlg').showModal();
+}
+(function ofrecerMenuReal() {
+  let hecho = ''; try { hecho = localStorage.getItem(KEY + '_menuReal'); } catch (e) {}
+  if (hecho) return;
+  const intento = (n) => {
+    const intro = $('#intro');
+    if (BLOQ || (intro && !intro.classList.contains('fuera')) || $('#dlg').open) { if (n < 600) setTimeout(() => intento(n + 1), 500); return; }
+    abrirMenuReal();
+  };
+  setTimeout(() => intento(0), 1500);
+})();
 (function ofrecerInstalar() {
   if (!puedeInstalar()) return;
   const qr = new URLSearchParams(location.search).has('instalar');

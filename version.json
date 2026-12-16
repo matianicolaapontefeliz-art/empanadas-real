@@ -1,15 +1,17 @@
 {
-  "version": "1.6",
-  "nombre": "Pedidos en línea",
+  "version": "1.7",
+  "nombre": "Menú completo",
   "fecha": "2026-12-16",
   "novedades": [
-    "Tus clientes pueden pedir desde su celular en tu página de pedidos, con su propia cuenta.",
-    "Los pedidos llegan solos con un sonido a la sección Pedidos en línea: los aceptas o rechazas.",
-    "El cliente ve en su página cuándo aceptas, preparas y entregas su pedido.",
-    "El menú de la página se toma de tu Inventario y se actualiza solo.",
-    "Puedes abrir o cerrar la tienda con un botón y darle a un cliente una contraseña nueva."
+    "Agrega de un toque tu menú completo: empanadas de harina, empanadas de yuca y frituras, a RD$40.",
+    "Tu página de pedidos se actualiza sola con los productos nuevos."
   ],
   "historial": [
+    {
+      "version": "1.6",
+      "nombre": "Pedidos en línea",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.5",
       "nombre": "Menú y toques",
