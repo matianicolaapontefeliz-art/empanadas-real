@@ -1482,7 +1482,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.15', nombre: 'Más segura y mejor en el teléfono' };
+const VERSION_PEDIR = { num: '1.16', nombre: 'Logo nuevo' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

@@ -1,10 +1,8 @@
 {
-  "version": "1.15",
-  "nombre": "Más segura y mejor en el teléfono",
+  "version": "1.16",
+  "nombre": "Logo nuevo",
   "fecha": "2026-12-16",
   "novedades": [
-    "Ícono y pantalla de carga nuevos en iPhone.",
-    "Al instalar en Android se ven fotos de la app.",
-    "Más seguridad."
+    "Logo nuevo, igual al de nuestro Instagram."
   ]
 }

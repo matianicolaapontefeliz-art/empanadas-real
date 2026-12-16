@@ -1,14 +1,17 @@
 {
-  "version": "1.14",
-  "nombre": "Más segura y mejor en el teléfono",
+  "version": "1.15",
+  "nombre": "Logo nuevo",
   "fecha": "2026-12-16",
   "novedades": [
-    "En iPhone: ícono sin esquinas negras y pantalla de carga con tu logo al abrir la app.",
-    "En Android: al instalar se ven fotos de la app y los accesos directos tienen su propio dibujo.",
-    "En Inventario se lee el nombre completo de cada producto en teléfonos pequeños.",
-    "Más seguridad: la app solo se conecta a tu servidor y no se puede meter dentro de otra página para engañar."
+    "El logo de Instagram ahora es el logo de la app: arriba en el menú, al abrir la app, en el ícono y en la pantalla de carga.",
+    "Para ver el ícono nuevo en el teléfono, borra la app de la pantalla de inicio y vuelve a instalarla."
   ],
   "historial": [
+    {
+      "version": "1.14",
+      "nombre": "Más segura y mejor en el teléfono",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.13",
       "nombre": "Horario automático",
