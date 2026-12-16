@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#8f1515">
 <title>Empanadas Real · Ventas y gastos</title>
 <link rel="icon" id="fav">
 <link rel="manifest" href="manifest.json">
@@ -1472,6 +1472,7 @@ function vacio(icono, html) { return `<div class="empty"><div class="art">${ic(i
 /* ============ Estado de la interfaz ============ */
 const VISTAS = ['vender', 'porcobrar', 'supermercados', 'balance', 'estadisticas', 'inventario', 'clientes', 'proveedores', 'trabajadores', 'config'];
 const UI = { vista: VISTAS.includes(localStorage.getItem(KEY + '_vista')) ? localStorage.getItem(KEY + '_vista') : 'balance', per: 'dia', ref: hoy(), desde: hoy(), hasta: hoy(), met: '', sub: 'trans', tab: 'ing', buscar: '', bprod: '', cat: 'Todos' };
+{ const v = new URLSearchParams(location.search).get('vista'); if (VISTAS.includes(v)) UI.vista = v; } /* accesos rápidos de la app instalada */
 
 function rango() {
   const r = parseYmd(UI.ref || hoy());

@@ -1,10 +1,10 @@
 // Guarda la app en la laptop para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
-const CACHE = 'empanadas-real-v1';
+const CACHE = 'empanadas-real-v2';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
-  'iconos/icono-192.png', 'iconos/icono-512.png'
+  'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-mask-192.png', 'iconos/icono-mask-512.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
