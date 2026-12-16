@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.workers.dev http://127.0.0.1:8799; font-src 'self'; connect-src https://*.workers.dev http://127.0.0.1:8799; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.workers.dev http://127.0.0.1:8799; font-src 'self'; connect-src https://*.workers.dev http://127.0.0.1:8799; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com https://maps.google.com">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#8f1515">
 <meta name="description" content="Pide tus empanadas, frituras y picaderas para eventos de Empanadas Real. Recoge en el local o recíbelas en tu casa.">
@@ -13,7 +13,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Empanadas Real">
+<meta name="application-name" content="Haz tu pedido">
+<meta name="apple-mobile-web-app-title" content="Haz tu pedido">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(e){}}</script>
 <style>
@@ -311,6 +312,57 @@ textarea.in{min-height:76px;resize:vertical}
 .toast.ver{opacity:1;transform:translate(-50%,0)}
 .esq{border-radius:18px;background:linear-gradient(90deg,#efe6d8 0%,#f7f0e4 50%,#efe6d8 100%);background-size:200% 100%;animation:brillo 1.2s linear infinite;aspect-ratio:3/4}
 @keyframes brillo{to{background-position:-200% 0}}
+/* Bienvenida: primero la cuenta */
+.bienv{max-width:480px;margin:0 auto;padding:22px 16px 10px}
+.bv-card{background:#fff;border:1px solid var(--linea);border-radius:24px;padding:20px 18px 18px;box-shadow:0 10px 30px rgba(60,30,10,.08)}
+.bv-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#efe5d4;border-radius:16px}
+.bv-seg button{border:0;background:none;border-radius:12px;padding:11px 8px;font-weight:900;font-size:15px;color:var(--tinta2);transition:background .2s,color .2s,box-shadow .2s,transform .12s var(--press)}
+.bv-seg button:active{transform:scale(.97)}
+.bv-seg button.on{background:#fff;color:var(--vino-o);box-shadow:0 2px 8px rgba(60,30,10,.12)}
+.bv-card h1{font-size:25px;line-height:1.15;margin:20px 0 6px;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+.bv-card>p{margin:0;color:var(--tinta2);font-size:15.5px}
+.bv-card .cta{margin-top:18px}
+.bv-pros{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bv-pros li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:13px;font-weight:800;color:var(--tinta2);line-height:1.25;padding:12px 6px;border-radius:16px;background:#fbf7f0;border:1px solid var(--linea)}
+.bv-pros svg{width:24px;height:24px;color:var(--vino)}
+.bv-hay{text-align:center;color:var(--suave);font-size:14px;margin:16px 4px 0;line-height:1.6}
+.bv-hay b{color:var(--tinta2)}
+.cla{position:relative}
+.cla .in{padding-right:92px}
+.cla button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--vino);font-weight:800;font-size:14px;padding:8px 10px;border-radius:10px}
+.cla button:active{background:#f6ece6}
+/* Ubicación en el mapa */
+.ubic{margin-top:14px;border:1.5px dashed #d9c6a6;border-radius:18px;padding:14px;background:#fffdf8}
+.ubic.listo{border:1.5px solid #b9dfc6;background:#f6fcf8;padding:0;overflow:hidden}
+.ubic-v{display:flex;align-items:center;gap:12px}
+.ubic-v>svg{flex:none;width:30px;height:30px;color:var(--vino)}
+.ubic-v b{display:block;font-size:15.5px}
+.ubic-v span{display:block;font-size:13.5px;color:var(--suave)}
+.ubic-v .spin{border-color:rgba(143,21,21,.2);border-top-color:var(--vino);flex:none;width:26px;height:26px}
+.ubic-btn{width:100%;margin-top:12px;min-height:50px;border:0;border-radius:14px;background:var(--tinta);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s var(--press)}
+.ubic-btn:active{transform:scale(.97)}
+.ubic-btn svg{width:20px;height:20px}
+.ubic .link{display:block;width:100%;text-align:center;margin-top:6px;font-size:14px}
+.ubic-mapa{display:block;width:100%;height:190px;border:0;background:#e8eef0}
+.ubic-ok{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
+.ubic-ok>svg{flex:none;width:26px;height:26px;padding:5px;border-radius:50%;background:var(--ok);color:#fff}
+.ubic-ok b{display:block;font-size:15.5px;color:#14532d}
+.ubic-ok span{display:block;font-size:13.5px;color:var(--suave)}
+.ubic-b{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 14px}
+.ubic-b a,.ubic-b button{flex:1 1 auto;min-height:40px;border:1px solid #cfe5d7;background:#fff;border-radius:999px;padding:0 12px;font-weight:800;font-size:13.5px;color:var(--tinta2);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.ubic-b a{color:#0a58ca;border-color:#c9daf5}
+.ubic .aviso{margin:8px 14px 0;color:#92400e;font-weight:700}
+.ubic-pegar{display:flex;gap:6px;margin-top:10px}
+.ubic-pegar .in{min-height:46px;font-size:14.5px}
+.ubic-pegar button{flex:none;border:0;border-radius:12px;background:var(--tinta);color:#fff;font-weight:900;padding:0 14px}
+.pc-mapa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pc-mapa a{flex:1 1 auto;white-space:nowrap;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:14px;font-weight:900;font-size:14.5px;text-decoration:none;transition:transform .12s var(--press)}
+.pc-mapa a:active{transform:scale(.96)}
+.pc-mapa a svg{width:19px;height:19px}
+.pc-mapa .ir{background:#0a58ca;color:#fff}
+.pc-mapa .dl{background:#fff;border:1px solid var(--borde);color:var(--vino-o)}
+.pc-mapa .dl svg{color:#15803d}
+.pc-sinmapa{margin-top:8px;font-size:13px;color:var(--suave)}
 /* Aviso para instalar */
 .inst{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--borde);border-radius:22px;box-shadow:0 22px 48px rgba(35,27,22,.24),0 2px 8px rgba(35,27,22,.08);padding:14px 14px 14px 16px;transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s,bottom .45s var(--ease)}
 .inst.ver{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s,bottom .45s var(--ease)}
@@ -358,6 +410,7 @@ footer a{color:var(--vino);font-weight:800}
   <div class="modos oculto" id="modos"><div class="modos-in" id="modosIn" role="group" aria-label="Qué quieres pedir"></div></div>
   <nav class="cats oculto" id="cats" aria-label="Categorías"><div class="cats-in" id="catsIn"></div></nav>
 </div>
+<section class="bienv oculto" id="bienvenida" aria-live="polite"></section>
 <main id="menu"><div class="grid" style="margin-top:18px"><div class="esq"></div><div class="esq"></div><div class="esq"></div><div class="esq"></div></div></main>
 <main id="eventos" class="oculto"></main>
 <section class="seg-pedido oculto" id="seguimiento" aria-live="polite"></section>
@@ -396,6 +449,10 @@ const ICO = {
   llama: svg('<path d="M12 3c.8 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1-3.5 2.2-4.5 0 1.8.8 3 2 3.2C11 8.5 10.8 6 12 3z"/>'),
   sarten: svg('<circle cx="9" cy="13" r="6.5"/><path d="M15.5 13H22"/><path d="M7 11.5c.8-.8 2-1 3-.5"/>'),
   cal: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  pin: svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>', 22),
+  mira: svg('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', 20),
+  ruta: svg('<path d="M12 2.5l8.5 8.5-8.5 8.5L3.5 11z"/><path d="M9 13v-2a1.5 1.5 0 0 1 1.5-1.5H15M13 7.5l2 2-2 2"/>', 20),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 24),
   bajar: svg('<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>', 20, 2.4),
   compartir: svg('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-1"/>', 20),
   cuadromas: svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>', 20),
@@ -437,7 +494,7 @@ async function api(ruta, datos, conSesion) {
   try { r = await fetch(SERVIDOR + ruta, { method: datos ? 'POST' : 'GET', headers: h, body: datos ? JSON.stringify(datos) : undefined }); }
   catch (e) { throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.'); }
   const j = await r.json().catch(() => ({}));
-  if (j.sesion === false) { ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); pintarAdminBar(); }
+  if (j.sesion === false) { ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); pintarAdminBar(); if (VISTA === 'tienda' && !$('#hoja').open) mostrar('tienda'); }
   if (!r.ok) { const e = new Error(j.error || 'Algo salió mal. Intenta de nuevo.'); e.sesion = j.sesion; e.status = r.status; throw e; }
   return j;
 }
@@ -642,8 +699,9 @@ function lineasDe(ev) {
 const totalDe = ev => lineasDe(ev).reduce((a, l) => a + l.precio * l.cant, 0);
 function pintarBarra(salto) {
   const ev = MODO === 'eventos', ls = lineasDe(ev), n = ls.reduce((a, l) => a + l.cant, 0), b = $('#barra');
-  b.classList.toggle('ver', n > 0 && VISTA === 'tienda');
-  document.body.classList.toggle('conbarra', n > 0 && VISTA === 'tienda');
+  const ver = n > 0 && VISTA === 'tienda' && !sinCuenta();
+  b.classList.toggle('ver', ver);
+  document.body.classList.toggle('conbarra', ver);
   $('#bTxt').textContent = ev ? 'Ver pedido del evento' : 'Ver mi pedido';
   b.setAttribute('aria-label', (ev ? 'Ver pedido del evento' : 'Ver mi pedido') + ', ' + n + ' en total');
   $('#bCnt').textContent = n; $('#bTot').textContent = dinero(totalDe(ev));
@@ -655,15 +713,20 @@ function pintarPie() {
   $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}`;
 }
 /* Qué se ve: la tienda, el seguimiento de un pedido o el panel del administrador */
+const sinCuenta = () => !ST.cuenta || !ST.token;
 function mostrar(v) {
   VISTA = v;
-  const t = v === 'tienda';
+  const gate = v === 'tienda' && sinCuenta() && !!MENU, t = v === 'tienda' && !gate;
+  $('#bienvenida').classList.toggle('oculto', !gate);
+  if (gate && MENU && !$('#bienvenida').dataset.listo) pintarBienvenida();
+  if (!gate) delete $('#bienvenida').dataset.listo;
+  $('#btnCuenta').classList.toggle('oculto', gate);
   $('#menu').classList.toggle('oculto', !(t && MODO === 'menu'));
   $('#eventos').classList.toggle('oculto', !(t && MODO === 'eventos'));
   $('#pegado').classList.toggle('oculto', !t);
   $('#seguimiento').classList.toggle('oculto', v !== 'seguimiento');
   $('#panel').classList.toggle('oculto', v !== 'panel');
-  $('#pie').classList.toggle('oculto', !t);
+  $('#pie').classList.toggle('oculto', v !== 'tienda');
   if (!t) $('#enCurso').classList.add('oculto');
   pintarAdminBar(); pintarBarra();
 }
@@ -695,7 +758,8 @@ function pintarCarrito() {
   if (ST.pago === 'transferencia' && !puedeTr) ST.pago = 'efectivo';
   const vals = { dir: $('#fDir')?.value ?? (c?.direccion || ''), ref: $('#fRef')?.value ?? (c?.referencia || ''), nota: $('#fNota')?.value ?? ST.nota };
   const minF = ev ? minFecha() : '';
-  $('#carro').innerHTML = `
+  if (ST.ubic === undefined) { ST.ubic = c?.ubicacion || null; UBIC.previa = !!ST.ubic; }
+  ponerCarro(`
     ${ls.map(l => `<div class="lin"><img src="${esc(img(l.p))}" alt="" style="${l.p.fondo ? 'background:' + esc(l.p.fondo) : ''}"><div class="d"><b>${esc(l.nombre)}</b>${l.det ? `<span class="det">${esc(l.det)}</span>` : ''}<span class="num">${dinero(l.precio)} c/u · ${dinero(l.precio * l.cant)}</span></div>${pasoBtns(l.menos, l.mas, l.cant, l.nombre)}</div>`).join('')}
     <div class="tots"><span>Total</span><span class="num">${dinero(totalDe(ev))}</span></div>
     ${ev ? `<label class="l">¿Para cuándo es el evento?</label>
@@ -711,6 +775,7 @@ function pintarCarrito() {
     ${ST.entrega === 'recoger' && m.direccionLocal ? `<p class="ayuda">Dirección del local: ${esc(m.direccionLocal)}</p>` : ''}
     ${ST.entrega === 'domicilio' ? `<label class="l" for="fDir">Dirección de entrega</label><input class="in" id="fDir" autocomplete="street-address" maxlength="200" placeholder="Calle, número y sector" value="${esc(vals.dir)}">
       <label class="l" for="fRef">Referencia <span class="opc">(opcional)</span></label><input class="in" id="fRef" maxlength="150" placeholder="Ej: casa azul, frente al colmado" value="${esc(vals.ref)}">
+      <label class="l">Ubicación en el mapa <span class="opc">(recomendado)</span></label>${bloqueUbic()}
       ${m.notaDomicilio ? `<p class="ayuda">${esc(m.notaDomicilio)}</p>` : ''}` : ''}
     <label class="l">¿Cómo pagas?</label>
     <div class="seg">
@@ -721,11 +786,83 @@ function pintarCarrito() {
     <label class="l" for="fNota">Nota <span class="opc">(opcional)</span></label>
     <textarea class="in" id="fNota" maxlength="300" placeholder="${ev ? 'Ej: es un cumpleaños infantil, sin picante' : 'Ej: sin picante, bien tostadas'}">${esc(vals.nota)}</textarea>
     <input id="fWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <div id="cErr"></div>`;
+    <div id="cErr"></div>`);
   $('#carroPie').innerHTML = !ev && !m.abierto
     ? '<button class="cta" disabled>Ahora no estamos recibiendo pedidos</button>'
     : c ? `<button class="cta" id="btnEnviar" onclick="enviarPedido()">${txtEnviar(ev)}</button><p class="ayuda" style="text-align:center;margin:8px 0 0">Pedido a nombre de <b>${esc(c.nombre)}</b> · ${telBonito(c.tel)}</p>`
     : `<button class="cta" onclick="abrirCuenta('pedir')">Entrar o crear cuenta para pedir</button><p class="ayuda" style="text-align:center;margin:8px 0 0">Solo la primera vez. Así te avisamos cómo va tu pedido.</p>`;
+}
+/* Cambia el carrito sin recargar el mapa (si la ubicación no cambió, el mapa se queda donde está) */
+function ponerCarro(html) {
+  const c = $('#carro'), viejo = c.querySelector(':scope > #ubicBox'), tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  const nuevo = tmp.querySelector(':scope > #ubicBox');
+  if (!viejo || !nuevo || viejo.dataset.k !== nuevo.dataset.k) { c.replaceChildren(...tmp.childNodes); return; }
+  const antes = [], despues = []; let paso = false;
+  for (const n of [...tmp.childNodes]) { if (n === nuevo) { paso = true; continue; } (paso ? despues : antes).push(n); }
+  while (c.firstChild && c.firstChild !== viejo) c.firstChild.remove();
+  while (viejo.nextSibling) viejo.nextSibling.remove();
+  viejo.before(...antes); viejo.after(...despues);
+}
+const UBIC = { buscando: false, err: '', pegar: false, previa: false };
+const linkMapa = u => u.lat != null ? `https://www.google.com/maps/search/?api=1&query=${u.lat},${u.lng}` : u.link;
+const linkRuta = u => u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}` : u.link;
+function bloqueUbic() {
+  const u = ST.ubic, k = JSON.stringify([u, UBIC]);
+  let h;
+  if (UBIC.buscando) h = `<div class="ubic"><div class="ubic-v"><span class="spin"></span><div><b>Buscando tu ubicación…</b><span>Si tu teléfono te pregunta, toca <b>Permitir</b>.</span></div></div></div>`;
+  else if (u) h = `<div class="ubic listo">
+      ${u.lat != null ? `<iframe class="ubic-mapa" src="https://maps.google.com/maps?q=${u.lat},${u.lng}&z=17&hl=es&output=embed" referrerpolicy="no-referrer-when-downgrade" title="Tu ubicación en el mapa"></iframe>` : ''}
+      <div class="ubic-ok">${ICO.ok}<div><b>${UBIC.previa ? 'La ubicación de tu último pedido' : 'Ubicación lista'}</b><span>${u.lat == null ? 'Enlace de Google Maps' : u.prec ? 'Exacta a unos ' + u.prec + ' metros' : 'Punto marcado en el mapa'}</span></div></div>
+      ${u.prec > 150 ? '<p class="ayuda aviso">No es muy exacta. Párate frente a la casa con el GPS encendido y toca “Buscar otra vez”.</p>' : ''}
+      <div class="ubic-b"><a href="${esc(linkMapa(u))}" target="_blank" rel="noopener">Ver en Google Maps</a><button onclick="buscarUbic()">Buscar otra vez</button><button onclick="ST.ubic=null;UBIC.previa=false;guardar();pintarCarrito()">Quitar</button></div></div>`;
+  else h = `<div class="ubic">
+      <div class="ubic-v">${ICO.pin}<div><b>Comparte dónde estás</b><span>Así el delivery llega directo con Google Maps.</span></div></div>
+      <button class="ubic-btn" onclick="buscarUbic()">${ICO.mira}Usar mi ubicación actual</button>
+      ${UBIC.pegar ? `<div class="ubic-pegar"><input class="in" id="fMapa" inputmode="url" placeholder="Pega aquí el enlace de Google Maps" aria-label="Enlace de Google Maps"><button onclick="pegarUbic()">Usar</button></div>`
+        : '<button class="link" onclick="UBIC.pegar=true;UBIC.err=\'\';pintarCarrito();setTimeout(()=>$(\'#fMapa\')?.focus(),50)">¿No estás en el lugar de entrega? Pega un enlace de Google Maps</button>'}
+      ${UBIC.err ? `<div class="error" role="alert">${UBIC.err}</div>` : ''}</div>`;
+  return `<div id="ubicBox" data-k="${esc(k)}">${h}</div>`;
+}
+function repintarUbic() { if ($('#hoja').open && /^carrito/.test($('#hoja').dataset.v)) pintarCarrito(); }
+function buscarUbic() {
+  if (!navigator.geolocation) { UBIC.err = 'Este teléfono no deja compartir la ubicación desde aquí. Pega un enlace de Google Maps.'; UBIC.pegar = true; return repintarUbic(); }
+  Object.assign(UBIC, { buscando: true, err: '' }); repintarUbic();
+  let mejor = null, hecho = false, espera = 0;
+  const fin = () => {
+    if (hecho) return; hecho = true;
+    navigator.geolocation.clearWatch(id); clearTimeout(espera); clearTimeout(tope);
+    UBIC.buscando = false;
+    if (mejor) { ST.ubic = mejor; UBIC.previa = false; guardar(); vibrar(15); }
+    repintarUbic();
+  };
+  const id = navigator.geolocation.watchPosition(pos => {
+    const c = pos.coords, nuevo = { lat: +c.latitude.toFixed(6), lng: +c.longitude.toFixed(6), prec: Math.max(1, Math.round(c.accuracy)) };
+    if (!mejor || nuevo.prec < mejor.prec) mejor = nuevo;
+    if (mejor.prec <= 20) return fin();
+    if (!espera) espera = setTimeout(fin, 7000); // unos segundos más para que el GPS afine
+  }, e => {
+    if (mejor) return fin();
+    UBIC.err = e.code === 1 ? 'No diste permiso para ver tu ubicación. Actívalo en los permisos de tu navegador (Ubicación → Permitir) o pega un enlace de Google Maps.'
+      : 'No pudimos encontrar tu ubicación. Revisa que la ubicación (GPS) de tu teléfono esté encendida e intenta otra vez.';
+    fin();
+  }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+  const tope = setTimeout(() => { if (!mejor) UBIC.err = 'Tardó demasiado. Revisa que la ubicación (GPS) esté encendida e intenta otra vez.'; fin(); }, 45000);
+}
+/* Acepta enlaces de Google Maps (también los cortos de “Compartir”) o coordenadas escritas */
+function leerUbicacion(t) {
+  t = String(t || '').trim();
+  const url = (t.match(/https:\/\/[^\s"'<>`]+/) || [''])[0];
+  const lugar = t.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/), par = t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+  const m = lugar || par;
+  if (m) { const lat = +(+m[1]).toFixed(6), lng = +(+m[2]).toFixed(6); if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) return { lat, lng, prec: 0 }; }
+  if (url && url.length <= 300 && /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.[a-z.]{2,8}\/maps[\/?]|maps\.google\.[a-z.]{2,8}\/)/i.test(url)) return { link: url };
+  return null;
+}
+function pegarUbic() {
+  const u = leerUbicacion($('#fMapa').value);
+  if (!u) { UBIC.err = 'Ese enlace no es de Google Maps. En Google Maps, toca tu punto → <b>Compartir</b> → <b>Copiar enlace</b>, y pégalo aquí.'; return repintarUbic(); }
+  ST.ubic = u; Object.assign(UBIC, { err: '', pegar: false, previa: false }); guardar(); vibrar(15); repintarUbic();
 }
 function cuentaHTML() {
   const t = MENU.transferencia;
@@ -743,14 +880,20 @@ async function enviarPedido() {
     if (datos.fecha < minFecha()) { $('#fFecha').focus(); return err('Esa fecha es muy pronto. La más cercana es el ' + fechaEv(minFecha()) + '.'); }
     if (!datos.hora) { $('#fHora').focus(); return err('Elige la hora en que lo necesitas.'); }
   }
-  if (ST.entrega === 'domicilio') { datos.direccion = $('#fDir').value.trim(); datos.referencia = $('#fRef').value.trim(); if (datos.direccion.length < 6) { $('#fDir').focus(); return err('Escribe la dirección de entrega.'); } }
+  if (ST.entrega === 'domicilio') {
+    datos.direccion = $('#fDir').value.trim(); datos.referencia = $('#fRef').value.trim();
+    if (datos.direccion.length < 6) { $('#fDir').focus(); return err('Escribe la dirección de entrega.'); }
+    if (UBIC.buscando) return err('Espera un momento: todavía estamos buscando tu ubicación.');
+    if (ST.ubic) datos.ubicacion = ST.ubic.lat != null ? { lat: ST.ubic.lat, lng: ST.ubic.lng, prec: ST.ubic.prec } : { link: ST.ubic.link };
+  }
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Enviando…';
   try {
     const r = await api('/pedido', datos, true);
     ST.pedidos = [{ codigo: r.codigo, token: r.token, creado: Date.now() }, ...(ST.pedidos || [])].slice(0, 20);
     if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '' }; } else ST.carrito = {};
     ST.nota = '';
-    if (ST.entrega === 'domicilio' && ST.cuenta) { ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; }
+    if (ST.entrega === 'domicilio' && ST.cuenta) { ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; ST.cuenta.ubicacion = datos.ubicacion || null; }
+    delete ST.ubic; UBIC.previa = false;
     guardar(); cerrarHoja(); if (ev) pintarEventos(); else pintarMenu();
     pintarModos(); pintarBarra(); vibrar(30);
     verPedido(r.codigo, r.token, true);
@@ -768,38 +911,71 @@ function pintarCuenta() {
   $('#avCuenta').innerHTML = c ? esc(c.nombre.trim().charAt(0).toUpperCase()) : ICO.persona;
   $('#btnCuenta').setAttribute('aria-label', c ? 'Mi cuenta: ' + c.nombre : 'Entrar o crear cuenta');
 }
+function camposCuenta(reg, pre) {
+  return `${reg ? `<label class="l" for="${pre}Nom">Tu nombre</label><input class="in" id="${pre}Nom" autocomplete="name" maxlength="60" placeholder="Nombre y apellido">` : ''}
+    <label class="l" for="${pre}Tel">Teléfono (WhatsApp)</label><input class="in num" id="${pre}Tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
+    <label class="l" for="${pre}Cla">Contraseña</label><div class="cla"><input class="in" id="${pre}Cla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}"><button type="button" onclick="verClave('${pre}Cla',this)" aria-pressed="false">Mostrar</button></div>
+    ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
+    <div id="${pre}Err"></div>`;
+}
+function verClave(id, b) { const i = $('#' + id), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); }
+function enterEnvia(raiz, btn) { raiz.querySelectorAll('.in').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $(btn).click(); })); }
+/* Antes de ver el menú, el cliente entra a su cuenta o la crea */
+function pintarBienvenida(modo) {
+  const box = $('#bienvenida');
+  modo = modo || box.dataset.modo || (ST.yaTuvo ? 'entrar' : 'registro');
+  const reg = modo === 'registro';
+  box.dataset.modo = modo; box.dataset.listo = '1';
+  const cats = MENU ? [...new Set(MENU.productos.map(p => p.categoria).filter(Boolean))].sort((a, b) => pesoCat(a) - pesoCat(b)) : [];
+  if (MENU && MENU.eventos) cats.push('Picaderas para eventos');
+  box.innerHTML = `<div class="bv-card">
+      <div class="bv-seg" role="group" aria-label="Cuenta"><button class="${reg ? 'on' : ''}" aria-pressed="${reg}" onclick="pintarBienvenida('registro')">Soy nuevo</button><button class="${reg ? '' : 'on'}" aria-pressed="${!reg}" onclick="pintarBienvenida('entrar')">Ya tengo cuenta</button></div>
+      <h1>${reg ? 'Crea tu cuenta para pedir' : '¡Qué bueno verte de nuevo!'}</h1>
+      <p>${reg ? 'Es solo la primera vez. Así guardamos tu dirección y te avisamos cómo va tu pedido.' : 'Entra con tu número y tu contraseña para hacer tu pedido.'}</p>
+      ${camposCuenta(reg, 'g')}
+      <button class="cta" id="gBtn" onclick="enviarCuenta('${modo}','entrada','g')">${reg ? 'Crear cuenta y ver el menú' : 'Entrar y ver el menú'}</button>
+    </div>
+    <ul class="bv-pros"><li>${ICO.menu}Menú con precios</li><li>${ICO.moto}Recoges o te lo llevamos</li><li>${ICO.pin}Sigues tu pedido en vivo</li></ul>
+    ${cats.length ? `<p class="bv-hay">En el menú: ${cats.map(c => `<b>${esc(c)}</b>`).join(' · ')}</p>` : ''}`;
+  enterEnvia(box, '#gBtn');
+}
 function abrirCuenta(para, modo) {
   if (ST.cuenta && !para) return abrirMiCuenta();
   modo = modo || (ST.yaTuvo ? 'entrar' : 'registro');
   const reg = modo === 'registro';
   abrirHoja('cuenta', reg ? 'Crea tu cuenta' : 'Entra a tu cuenta', `
     <p style="margin:0 0 4px;color:var(--tinta2)">${reg ? 'Es rápido y solo la primera vez. Con tu cuenta ves tus pedidos y no tienes que escribir tus datos cada vez.' : 'Usa el número de teléfono y la contraseña con los que creaste tu cuenta.'}</p>
-    ${reg ? '<label class="l" for="aNom">Tu nombre</label><input class="in" id="aNom" autocomplete="name" maxlength="60" placeholder="Nombre y apellido">' : ''}
-    <label class="l" for="aTel">Teléfono (WhatsApp)</label><input class="in num" id="aTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
-    <label class="l" for="aCla">Contraseña</label><input class="in" id="aCla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}">
-    ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
-    <div id="aErr"></div>`,
+    ${camposCuenta(reg, 'a')}`,
     `<button class="cta" id="aBtn" onclick="enviarCuenta('${modo}','${para || ''}')">${reg ? 'Crear cuenta' : 'Entrar'}</button>
      <p style="text-align:center;margin:10px 0 0">${reg ? '¿Ya tienes cuenta?' : '¿Es tu primera vez?'} <button class="link" onclick="abrirCuenta('${para || ''}','${reg ? 'entrar' : 'registro'}')">${reg ? 'Entrar' : 'Crear cuenta'}</button></p>`);
   setTimeout(() => (reg ? $('#aNom') : $('#aTel'))?.focus(), 80);
-  $('#hoja').querySelectorAll('.in').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#aBtn').click(); }));
+  enterEnvia($('#hoja'), '#aBtn');
 }
-async function enviarCuenta(modo, para) {
-  const err = m => { $('#aErr').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; };
-  const tel = $('#aTel').value.replace(/\D/g, ''), clave = $('#aCla').value, nombre = $('#aNom')?.value.trim();
-  if (modo === 'registro' && (!nombre || nombre.length < 2)) { $('#aNom').focus(); return err('Escribe tu nombre.'); }
-  if (tel.length < 10) { $('#aTel').focus(); return err('Escribe tu número completo (10 números).'); }
-  if (modo === 'registro' && clave.length < 6) { $('#aCla').focus(); return err('La contraseña debe tener 6 caracteres o más.'); }
-  if (!clave) { $('#aCla').focus(); return err('Escribe tu contraseña.'); }
-  const b = $('#aBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Un momento…';
+async function enviarCuenta(modo, para, pre = 'a') {
+  const $f = k => $('#' + pre + k);
+  const err = m => { $f('Err').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; };
+  const tel = $f('Tel').value.replace(/\D/g, ''), clave = $f('Cla').value, nombre = $f('Nom')?.value.trim();
+  if (modo === 'registro' && (!nombre || nombre.length < 2)) { $f('Nom').focus(); return err('Escribe tu nombre.'); }
+  if (tel.length < 10) { $f('Tel').focus(); return err('Escribe tu número completo (10 números).'); }
+  if (modo === 'registro' && clave.length < 6) { $f('Cla').focus(); return err('La contraseña debe tener 6 caracteres o más.'); }
+  if (!clave) { $f('Cla').focus(); return err('Escribe tu contraseña.'); }
+  const b = $f('Btn'), txtB = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Un momento…';
   try {
     const r = await api(modo === 'registro' ? '/cuenta/registro' : '/cuenta/entrar', { nombre, tel, clave });
-    ST.token = r.token; ST.cuenta = r.cuenta; ST.yaTuvo = true; guardar(); pintarCuenta();
+    ST.token = r.token; ST.cuenta = r.cuenta; ST.yaTuvo = true; delete ST.ubic; guardar(); pintarCuenta();
     const pn = r.cuenta.nombre.split(' ')[0];
+    if (para === 'entrada') {
+      vibrar(20); ADM = null;
+      if (r.cuenta.admin) { toast('Entraste como administrador'); abrirPanel(); return; }
+      mostrar('tienda'); scrollTo(0, 0); pintarEnCurso();
+      toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
+      setTimeout(() => ofrecerInstalar('inicio'), 6000);
+      return;
+    }
     if (r.cuenta.admin) { toast('Entraste como administrador'); ADM = null; if (para === 'pedir') abrirCarrito(); else abrirPanel(); return; }
     toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
     if (para === 'pedir') abrirCarrito(); else abrirMiCuenta();
-  } catch (e) { b.disabled = false; b.textContent = modo === 'registro' ? 'Crear cuenta' : 'Entrar'; err(e.message); }
+  } catch (e) { b.disabled = false; b.innerHTML = txtB; err(e.message); }
 }
 const ESTADO_TXT = { nuevo: 'Esperando confirmación', aceptado: 'Aceptado', preparando: 'Preparando', listo: 'Listo', entregado: 'Entregado', rechazado: 'No aceptado' };
 const ESTADO_CLS = { entregado: 'ok', rechazado: 'mal', nuevo: '', aceptado: 'va', preparando: 'va', listo: 'va' };
@@ -822,7 +998,7 @@ async function salir() {
   try { await api('/cuenta/salir', {}, true); } catch (e) {}
   ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); cerrarHoja();
   ADM = null; clearTimeout(cargarPanel.t); pintarAdminBar();
-  if (VISTA === 'panel') volverMenu();
+  if (VISTA === 'panel') volverMenu(); else if (VISTA === 'tienda') { mostrar('tienda'); scrollTo(0, 0); }
   toast('Saliste de tu cuenta');
 }
 
@@ -892,7 +1068,7 @@ function pintarSeguimiento(p) {
 async function pintarEnCurso() {
   const ult = (ST.pedidos || []).find(p => Date.now() - p.creado < 24 * 3600e3);
   const box = $('#enCurso');
-  if (!ult || VISTA !== 'tienda') { box.classList.add('oculto'); return; }
+  if (!ult || VISTA !== 'tienda' || sinCuenta()) { box.classList.add('oculto'); return; }
   try {
     const p = await api(`/estado-pedido?c=${encodeURIComponent(ult.codigo)}&t=${encodeURIComponent(ult.token)}`);
     if (['entregado', 'rechazado'].includes(p.estado) || VISTA !== 'tienda') return box.classList.add('oculto');
@@ -972,11 +1148,18 @@ function tarjetaAdm(p) {
     <ul class="pc-items">${d.items.map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${dinero(i.cant * i.precio)}</span></li>`).join('')}</ul>
     <div class="pc-d"><span>${dom ? ICO.moto : ICO.tienda}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${d.pago === 'transferencia' ? ICO.banco : ICO.billete}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
     ${dom ? `<div class="pc-dir">${esc(d.direccion)}${d.referencia ? ' · ' + esc(d.referencia) : ''}</div>` : ''}
+    ${dom && d.ubicacion ? `<div class="pc-mapa"><a class="ir" href="${esc(linkRuta(d.ubicacion))}" target="_blank" rel="noopener">${ICO.ruta}Cómo llegar</a><a class="dl" href="https://wa.me/?text=${encodeURIComponent(textoDelivery(p))}" target="_blank" rel="noopener">${ICO.chat}Mandar al delivery</a></div>`
+      : dom ? '<div class="pc-sinmapa">Sin ubicación en el mapa: guíate por la dirección o llama al cliente.</div>' : ''}
     ${d.nota ? `<div class="pc-nota">${esc(d.nota)}</div>` : ''}
     ${p.estado === 'rechazado' && p.motivo ? `<div class="pc-mot">Motivo: ${esc(p.motivo)}</div>` : ''}
     <div class="pc-c"><span class="num">${telBonito(tel)}</span><a href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent('Hola ' + pn + ', es sobre tu pedido ' + p.codigo + '.')}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a ${esc(d.nombre)}">${ICO.chat}WhatsApp</a><a href="tel:${tel}" aria-label="Llamar a ${esc(d.nombre)}">${ICO.tel}Llamar</a></div>
     <div class="pc-b">${p.estado === 'nuevo' ? `<button class="bt ok" onclick="estadoAdm('${p.id}','aceptado')">${ICO.ok}Aceptar</button><button class="bt" onclick="rechazarAdm('${p.id}')">Rechazar</button>`
       : sig ? `<button class="bt vino" onclick="estadoAdm('${p.id}','${sig[0]}')">${sig[1]}</button>` : ''}</div></article>`;
+}
+function textoDelivery(p) {
+  const d = p.datos;
+  return [`Pedido ${p.codigo} · ${dinero(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, `${d.nombre} · ${telBonito(d.tel)}`,
+    d.direccion + (d.referencia ? ' (' + d.referencia + ')' : ''), d.ubicacion ? 'Cómo llegar: ' + linkRuta(d.ubicacion) : ''].filter(Boolean).join('\n');
 }
 async function estadoAdm(id, estado, motivo) {
   const btns = document.querySelectorAll('#pc-' + CSS.escape(id) + ' button.bt'); btns.forEach(b => b.disabled = true);
@@ -1037,7 +1220,7 @@ function textoInstalar() {
 }
 /* Sale sola: al rato de entrar y después de enviar un pedido. Si dicen "Ahora no", espera unos días. */
 function ofrecerInstalar(motivo) {
-  if (yaInstalada() || !location.protocol.startsWith('http')) return;
+  if (yaInstalada() || !location.protocol.startsWith('http') || sinCuenta()) return;
   if (motivo === 'inicio' && !esTelefono()) return;
   let ult = ''; try { ult = localStorage.getItem(KI) || ''; } catch (e) {}
   if (ult === 'instalada' && !INST) return;
@@ -1106,7 +1289,7 @@ cargarMenu().then(() => {
   const g = m && (ST.pedidos || []).find(p => p.codigo === m[1]);
   if (g) verPedido(g.codigo, g.token);
   else if ((location.hash === '#admin' || (yaInstalada() && !location.hash)) && esAdmin()) abrirPanel();
-  else pintarEnCurso();
+  else { mostrar(VISTA); pintarEnCurso(); }
   iniciarAdmin();
   setTimeout(() => ofrecerInstalar('inicio'), 4500);
 });

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Empanadas Real · Pedidos",
-  "short_name": "Empanadas Real",
+  "name": "Haz tu pedido · Empanadas Real",
+  "short_name": "Haz tu pedido",
   "description": "Pide empanadas, frituras y picaderas para eventos de Empanadas Real.",
   "lang": "es",
   "dir": "ltr",
@@ -11,14 +11,47 @@
   "orientation": "portrait",
   "background_color": "#8f1515",
   "theme_color": "#8f1515",
-  "categories": ["food", "shopping"],
+  "categories": [
+    "food",
+    "shopping"
+  ],
   "icons": [
-    { "src": "../iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "../iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "../iconos/icono-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "../iconos/icono-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "../iconos/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../iconos/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../iconos/icono-mask-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "../iconos/icono-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Pedir para un evento", "short_name": "Eventos", "url": "./#para-eventos", "icons": [{ "src": "../iconos/icono-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Pedir para un evento",
+      "short_name": "Eventos",
+      "url": "./#para-eventos",
+      "icons": [
+        {
+          "src": "../iconos/icono-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -1,13 +1,19 @@
 {
-  "version": "1.10",
-  "nombre": "Pedidos en el teléfono",
+  "version": "1.11",
+  "nombre": "Ubicación en el mapa",
   "fecha": "2026-12-16",
   "novedades": [
-    "Tu página de pedidos se puede instalar en el teléfono: a tus clientes les sale un aviso para tenerla en su pantalla de inicio.",
-    "Si la instalas tú y entras con tu cuenta de administrador, se abre directo en tu panel de pedidos.",
-    "Tu cuenta de administrador ahora también está en Configuraciones, más fácil de encontrar."
+    "Tus clientes entran a su cuenta (o la crean) antes de ver el menú y hacer su pedido.",
+    "En los pedidos a domicilio, el cliente comparte su ubicación exacta con un toque o pega un enlace de Google Maps.",
+    "Cada pedido con ubicación trae el botón Cómo llegar, que abre la ruta en Google Maps.",
+    "Con Mandar al delivery le envías por WhatsApp el pedido, la dirección y la ruta."
   ],
   "historial": [
+    {
+      "version": "1.10",
+      "nombre": "Pedidos en el teléfono",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.9",
       "nombre": "Eventos y administrador",

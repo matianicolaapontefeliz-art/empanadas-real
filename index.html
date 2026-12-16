@@ -702,6 +702,11 @@ main.entra{animation:vistaIn .32s var(--ease)}
 .wped .wd span{display:inline-flex;align-items:center;gap:6px}
 .wped .wnota{margin-top:8px;font-size:14px;background:#fef3c7;color:#713f12;border-radius:10px;padding:8px 10px}
 .wped .wb{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wped .wmap{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.wped .wmap .btn{flex:1;min-width:140px}
+.wped .wmap .ir{background:#0a58ca;border-color:#0a58ca;color:#fff}
+.wped .wmap .ir:hover{background:#0848a8}
+.wped .wsin{margin-top:6px;font-size:13px;color:var(--ink3,#6b7280)}
 .wped .wb .btn{flex:1;min-width:130px}
 .west{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 10px;background:#f3f4f6;color:var(--ink2)}
 .west.nuevo{background:#fef3c7;color:#92400e}.west.aceptado,.west.preparando{background:#dbeafe;color:#1e40af}.west.listo{background:#ede9fe;color:#5b21b6}.west.entregado{background:var(--ok-bg);color:var(--ok)}.west.rechazado{background:var(--bad-bg);color:var(--bad)}
@@ -802,6 +807,8 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   bolsa: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   llama: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>',
+  ruta: '<path d="M12 2.5l8.5 8.5-8.5 8.5L3.5 11z"/><path d="M9 13v-2a1.5 1.5 0 0 1 1.5-1.5H15M13 7.5l2 2-2 2"/>',
   casa: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   herramienta: '<path d="M15 4a5 5 0 0 0-4.6 6.9L4 17.3V20h2.7l6.4-6.4A5 5 0 0 0 20 9l-3 1-2-2 1-3z"/>',
   megafono: '<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
@@ -4107,6 +4114,8 @@ function tarjetaWeb(w) {
     <div class="wi">${d.items.map(i => `<div><span><b>${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${money(i.cant * i.precio)}</span></div>`).join('')}</div>
     <div class="wd"><span>${ic(dom ? 'proveedores' : 'tienda', 16)}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${ic('billete', 16)}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
     ${dom ? `<div class="wd" style="margin-top:4px"><span>${ic('casa', 16)}${esc(d.direccion)}${d.referencia ? ' · ' + esc(d.referencia) : ''}</span></div>` : ''}
+    ${dom && d.ubicacion ? `<div class="wmap"><a class="btn sm ir" href="${esc(rutaMapa(d.ubicacion))}" target="_blank" rel="noopener">${ic('ruta', 16)}Cómo llegar</a><a class="btn line sm" href="https://wa.me/?text=${encodeURIComponent(textoDelivery(w))}" target="_blank" rel="noopener">${ic('mensaje', 16)}Mandar al delivery</a></div>`
+      : dom ? '<div class="wsin">Sin ubicación en el mapa: guíate por la dirección o llama al cliente.</div>' : ''}
     ${d.nota ? `<div class="wnota">${esc(d.nota)}</div>` : ''}
     ${w.estado === 'rechazado' && w.motivo ? `<div class="small" style="margin-top:8px;color:var(--bad)">Motivo: ${esc(w.motivo)}</div>` : ''}
     <div class="wb">${w.estado === 'nuevo' ? `<button class="btn ok" onclick="aceptarWeb('${w.id}')">${ic('check', 18)}Aceptar</button><button class="btn line" onclick="rechazarWeb('${w.id}')">Rechazar</button>`
@@ -4284,12 +4293,19 @@ async function aceptarWeb(id) {
   toast('Pedido ' + w.codigo + ' aceptado. Quedó en Por cobrar.');
 }
 /* Convierte un pedido en línea aceptado en una venta pendiente (Por cobrar) */
+/* Ubicación del cliente: abre Google Maps con la ruta hasta su casa */
+const rutaMapa = u => u && u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}` : (u && /^https:\/\//.test(u.link || '') ? u.link : '');
+function textoDelivery(w) {
+  const d = w.datos;
+  return [`Pedido ${w.codigo} · ${money(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, `${d.nombre} · ${telBonito(telWa(d.tel))}`,
+    d.direccion + (d.referencia ? ' (' + d.referencia + ')' : ''), d.ubicacion ? 'Cómo llegar: ' + rutaMapa(d.ubicacion) : ''].filter(Boolean).join('\n');
+}
 function crearVentaWeb(w) {
   if (w.movId || S.movimientos.some(m => m.pedidoWeb === w.id)) return;
   const d = w.datos;
   const items = d.items.map(i => { const p = S.productos.find(x => x.id === i.id); return { productoId: p ? p.id : i.id, nombre: i.nombre, cant: i.cant, precio: i.precio, costo: p ? p.costo || 0 : 0 }; });
   for (const i of items) { const p = S.productos.find(x => x.id === i.productoId); if (p && p.stock != null) p.stock -= i.cant; }
-  const nota = 'Pedido en línea ' + w.codigo + (d.tipo === 'evento' && d.evento ? ' · Evento: ' + fechaEvento(d.evento) : '') + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
+  const nota = 'Pedido en línea ' + w.codigo + (d.tipo === 'evento' && d.evento ? ' · Evento: ' + fechaEvento(d.evento) : '') + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') + (d.ubicacion && rutaMapa(d.ubicacion) ? ' · Mapa: ' + rutaMapa(d.ubicacion) : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
   const mov = { id: uid(), tipo: 'venta', fecha: ahora(), items, libre: 0, libreDesc: '', descuento: 0, total: redondear(d.total),
     costo: redondear(items.reduce((a, i) => a + i.cant * (i.costo || 0), 0)), metodo: d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo', estado: 'pendiente',
     cliente: d.nombre, nota, recibido: 0, pedido: true, pedidoWeb: w.id, num: (S.config.numFactura = (S.config.numFactura || 0) + 1) };
@@ -4666,7 +4682,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.10', nombre: 'Pedidos en el teléfono' };
+const VERSION = { num: '1.11', nombre: 'Ubicación en el mapa' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
