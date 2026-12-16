@@ -1,0 +1,15 @@
+{
+  "name": "Empanadas Real · Ventas y gastos",
+  "short_name": "Empanadas Real",
+  "description": "Ventas, caja, inventario y gastos de Empanadas Real",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8f1515",
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
