@@ -710,6 +710,52 @@ main.entra{animation:vistaIn .32s var(--ease)}
 .wchk{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-weight:600}
 .wchk:last-child{border-bottom:0}
 .razones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* ===== Eventos, historial y administrador (1.9) ===== */
+.evlist{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.evrow{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s,box-shadow .2s,transform .12s var(--press)}
+.evrow:active{transform:scale(.99)}
+@media (hover:hover){.evrow:hover{border-color:#d1d5db;box-shadow:var(--shadow)}}
+.evrow.off{opacity:.6}
+.evrow .av{width:56px;height:56px;border-radius:14px;flex:none}
+.evrow .evn{flex:1;min-width:0}
+.evrow .t{font-weight:800;font-size:16px}
+.evrow .s{font-size:13.5px;color:var(--muted)}
+.evops{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.evop{background:#faf7f2;border:1px solid #efe5d4;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.35}
+.evop b{display:block;font-size:12.5px;color:var(--ink2)}
+@media (max-width:700px){.evrow{flex-wrap:wrap}.evops{width:100%;justify-content:flex-start;order:3}}
+.evtabla{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.evtabla .evh{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.evtabla .evl{font-weight:800;display:flex;align-items:center;gap:8px}
+.evtabla .in{min-width:0}
+@media (max-width:520px){.evtabla{grid-template-columns:1fr 1fr 1fr}.evtabla .evh:first-child{display:none}.evtabla .evl{grid-column:1/-1;margin-top:6px}}
+.evbase{margin-bottom:6px}
+.wev{display:flex;align-items:center;gap:8px;margin-top:10px;background:#fbf4e4;border:1px solid #efdcb0;border-radius:12px;padding:8px 10px;font-size:14px;color:#5c0b0b;font-weight:700}
+.tagev{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.05em;border-radius:6px;padding:1px 6px;background:#8f1515;color:#fff;vertical-align:1px;margin-left:6px}
+.hhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hhead .av{width:48px;height:48px;font-size:20px}
+.hhead .t{font-weight:800;font-size:18px}
+.hhead .s{font-size:14px;color:var(--muted)}
+.hhead .hacc{margin-left:auto;display:flex;gap:6px}
+.hkpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.hkpis div{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.hkpis span{display:block;font-size:12.5px;color:var(--muted);font-weight:700}
+.hkpis b{font-size:18px;font-weight:900}
+.hmes{font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.hrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;transition:background .15s}
+.hrow:last-child{border-bottom:0}
+@media (hover:hover){button.hrow:hover{background:#fafafa}}
+.hrow .hf{flex:none;width:64px;font-size:13px;color:var(--muted);line-height:1.3}
+.hrow .hf b{display:block;color:var(--ink);font-size:14px}
+.hrow .hd{flex:1;min-width:0}
+.hrow .hd .t{font-weight:700;font-size:14.5px}
+.hrow .hd .s{font-size:12.5px;color:var(--muted)}
+.hrow .hm{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hrow .hm b{font-size:15px}
+.admbox{display:flex;gap:12px;align-items:flex-start;background:#231b16;color:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
+.admbox svg{color:#f5c400;flex:none;margin-top:2px}
+.admbox b{color:#fde68a}
 </style>
 </head>
 <body>
@@ -763,6 +809,7 @@ const IC = {
   minus: '<path d="M5 12h14"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   web: '<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 13.5l1.8 1.8 3.4-3.6"/>',
+  fiesta: '<path d="M4 21h16M5.5 21v-6.5A1.5 1.5 0 0 1 7 13h10a1.5 1.5 0 0 1 1.5 1.5V21"/><path d="M5.5 17c1.6 1 3.2 1 4.8 0s3.2-1 4.8 0 2.4.7 3.4.3"/><path d="M12 13v-2.5"/><path d="M12 8c.9-.8.9-1.9 0-3-.9 1.1-.9 2.2 0 3z"/>',
   candado: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   escudo: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   entra: '<path d="M7 17L17 7M8 7h9v9"/>',
@@ -1346,10 +1393,11 @@ function datosIniciales() {
     supers: [],
     facturasSuper: [],
     pedidosWeb: [],
+    eventos: [],
   };
 }
 function cargar() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.productos && d.movimientos) { d.contactos ||= []; d.trabajadores ||= []; d.cierres ||= []; d.bandeja ||= []; d.supers ||= []; d.facturasSuper ||= []; d.pedidosWeb ||= []; if (d.caja === undefined) d.caja = null; if (d.config.negocio === 'Mis Empanadas') d.config.negocio = 'Empanadas Real';
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.productos && d.movimientos) { d.contactos ||= []; d.trabajadores ||= []; d.cierres ||= []; d.bandeja ||= []; d.supers ||= []; d.facturasSuper ||= []; d.pedidosWeb ||= []; d.eventos ||= []; if (d.caja === undefined) d.caja = null; if (d.config.negocio === 'Mis Empanadas') d.config.negocio = 'Empanadas Real';
     if (!d.config.dib2d) { d.config.estiloImg = '2d'; d.config.dib2d = true; } /* el dueño pidió los productos en 2D */
     /* Empanadas Real no vende refresco: se quita una sola vez (las ventas pasadas se conservan) */
     if (!d.config.sinRefresco) { d.productos = d.productos.filter(x => !/^refrescos?$/i.test(x.nombre.trim())); d.config.sinRefresco = true; }
@@ -3047,6 +3095,7 @@ function abrirPago(ids) {
 
 /* ---------- Inventario ---------- */
 function vInventario() {
+  if (UI.invTab === 'ev') return vInvEventos();
   const mes = [hoy().slice(0, 8) + '01', '9999-12-31'], vendidos = {};
   S.movimientos.filter(m => m.tipo === 'venta' && enRango(m, mes)).forEach(m => m.items.forEach(i => vendidos[i.productoId] = (vendidos[i.productoId] || 0) + i.cant));
   const conStock = S.productos.filter(p => p.stock != null);
@@ -3071,7 +3120,7 @@ function vInventario() {
   return {
     titulo: 'Inventario',
     acciones: `${S.productos.length ? `<button class="btn line" onclick="contarInventario()">${ic('caja', 18)}Contar<span class="hide-m">&nbsp;inventario</span></button>` : ''}<button class="btn dark" onclick="abrirProducto()">${ic('plus', 18)}Crear producto</button>`,
-    html: `<div class="kpis">
+    html: `${tabsInv()}<div class="kpis">
       <div class="kpi"><span class="ico y">${ic('empanada', 24)}</span><div><div class="lbl">Productos</div><div class="val num">${S.productos.length}</div></div></div>
       <div class="kpi"><span class="ico n">${ic('caja', 24)}</span><div><div class="lbl">Unidades que hay</div><div class="val num">${conStock.length ? unid : '—'}</div></div></div>
       <div class="kpi"><span class="ico g">${ic('billete', 24)}</span><div><div class="lbl">Costo del inventario</div><div class="val num">${conStock.length ? money(valor) : '—'}</div></div></div>
@@ -3254,7 +3303,7 @@ function vistaContactos(tipo) {
   const filas = lista.map(c => {
     const msg = encodeURIComponent(`Hola ${c.n}, te recuerdo que tienes un saldo pendiente de ${money(c.deuda)} con ${S.config.negocio}. ¡Gracias!`);
     const sub = c.tel ? c.tel : c.cant ? `Último: ${fechaCorta(c.ultima.slice(0, 10))}` : venta ? 'Sin compras todavía' : 'Sin gastos todavía';
-    return `<div class="trow" onclick="abrirContacto('${tipo}', ${esc(JSON.stringify(c.n))})">
+    return `<div class="trow" onclick="abrirHistorial('${tipo}', ${esc(JSON.stringify(c.n))})">
       <div class="c-con">${avatar(c.n, 'c-' + c.n)}<div><div class="t">${esc(c.n)}</div><div class="s">${esc(sub)}</div><div class="s m-only num">${c.cant} ${venta ? 'compras' : 'gastos'} · ${money(c.total)}</div></div></div>
       <div class="d-only num">${c.cant}</div>
       <div class="d-only num" style="font-weight:700">${money(c.total)}</div>
@@ -3823,7 +3872,7 @@ $('#fileIn').addEventListener('change', e => {
     if (!d.productos || !d.movimientos || !d.config) throw new Error();
     if (!copiaSegura(d)) { aviso('Ese archivo tiene datos raros y no se restauró, por seguridad. Usa una copia descargada desde la app.'); return; }
     if (!confirm('Esto reemplazará tus datos actuales por los de la copia (' + d.movimientos.length + ' movimientos). ¿Continuar?')) return;
-    d.contactos ||= []; d.trabajadores ||= []; d.cierres ||= []; d.bandeja ||= []; d.supers ||= []; d.facturasSuper ||= []; d.pedidosWeb ||= []; if (d.caja === undefined) d.caja = null; S = d; V = null; guardar(); render(); toast('Copia restaurada');
+    d.contactos ||= []; d.trabajadores ||= []; d.cierres ||= []; d.bandeja ||= []; d.supers ||= []; d.facturasSuper ||= []; d.pedidosWeb ||= []; d.eventos ||= []; if (d.caja === undefined) d.caja = null; S = d; V = null; guardar(); render(); toast('Copia restaurada');
   }).catch(() => aviso('El archivo no es una copia válida.')).finally(() => e.target.value = '');
 });
 function borrarTodo() {
@@ -4033,7 +4082,8 @@ function vEnLinea() {
   else if (tab === 'clientes') { cuerpo = '<div id="wClientes"><div class="card">Cargando clientes…</div></div>'; setTimeout(cargarClientesWeb, 0); }
   else {
     const l = (tab === 'nuevos' ? nuevos : tab === 'curso' ? curso : fin.slice().sort((a, b) => b.actualizado - a.actualizado).slice(0, 60));
-    cuerpo = l.length ? l.sort((a, b) => tab === 'fin' ? 0 : a.creado - b.creado).map(tarjetaWeb).join('')
+    const orden = w => w.datos.tipo === 'evento' && w.datos.evento ? w.datos.evento.fecha + w.datos.evento.hora : '0';
+    cuerpo = l.length ? l.sort((a, b) => tab === 'fin' ? 0 : tab === 'curso' ? orden(a).localeCompare(orden(b)) || a.creado - b.creado : a.creado - b.creado).map(tarjetaWeb).join('')
       : `<div class="empty"><div class="art">${ic('web', 28)}</div><b>${tab === 'nuevos' ? 'No hay pedidos nuevos' : tab === 'curso' ? 'No hay pedidos en curso' : 'Todavía no hay pedidos terminados'}</b><p class="small">${tab === 'nuevos' ? (t.abierto ? 'Cuando un cliente pida desde la página, aparece aquí con un sonido.' : 'La tienda está cerrada. Ábrela con el botón de arriba para recibir pedidos.') : ''}</p></div>`;
   }
   return {
@@ -4049,9 +4099,10 @@ function tarjetaWeb(w) {
   const d = w.datos, dom = d.entrega === 'domicilio', h = new Date(w.creado * 1000);
   const sig = { aceptado: ['preparando', 'Empezar a preparar'], preparando: ['listo', dom ? 'Salió para entregar' : 'Listo para recoger'], listo: ['entregado', 'Entregado'] }[w.estado];
   return `<div class="wped ${w.estado === 'nuevo' ? 'nuevo' : ''}">
-    <div class="wh"><div><div class="wc">${esc(w.codigo)} · ${hora12(ymd(h) + 'T' + pad(h.getHours()) + ':' + pad(h.getMinutes()))}</div><div class="wn">${esc(d.nombre)}</div>
+    <div class="wh"><div><div class="wc">${esc(w.codigo)}${d.tipo === 'evento' ? '<span class="tagev">EVENTO</span>' : ''} · ${hora12(ymd(h) + 'T' + pad(h.getHours()) + ':' + pad(h.getMinutes()))}</div><div class="wn">${esc(d.nombre)}</div>
       <a class="small" style="color:var(--ink2);font-weight:700" href="${linkWa(d.tel, 'Hola ' + d.nombre.split(' ')[0] + ', es sobre tu pedido ' + w.codigo + ' de ' + S.config.negocio + '.')}" target="_blank" rel="noopener">${esc(telBonito(telWa(d.tel)))}</a></div>
       <div class="wt"><span class="west ${w.estado}">${W_EST[w.estado]}</span><br><b class="num">${money(d.total)}</b></div></div>
+    ${d.tipo === 'evento' && d.evento ? `<div class="wev">${ic('reloj', 16)}<span>Para el ${esc(fechaEvento(d.evento))}</span></div>` : ''}
     <div class="wi">${d.items.map(i => `<div><span><b>${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${money(i.cant * i.precio)}</span></div>`).join('')}</div>
     <div class="wd"><span>${ic(dom ? 'proveedores' : 'tienda', 16)}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${ic('billete', 16)}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
     ${dom ? `<div class="wd" style="margin-top:4px"><span>${ic('casa', 16)}${esc(d.direccion)}${d.referencia ? ' · ' + esc(d.referencia) : ''}</span></div>` : ''}
@@ -4062,7 +4113,7 @@ function tarjetaWeb(w) {
       ${w.movId && S.movimientos.some(m => m.id === w.movId && pendiente(m)) ? `<button class="btn line" onclick="abrirPago(['${w.movId}'])">Confirmar pago</button>` : ''}</div></div>`;
 }
 async function abrirCerrarTienda() {
-  const t = tienda(); t.abierto = !t.abierto; guardar(); render();
+  const t = tienda(); t.abierto = !t.abierto; t.abiertoCambio = Date.now(); guardar(); render();
   const ok = await publicarMenu(true);
   if (ok) toast(t.abierto ? 'Tienda abierta: ya pueden pedir' : 'Tienda cerrada: no entran pedidos nuevos');
 }
@@ -4085,7 +4136,15 @@ function ajustesTienda() {
     <div class="card" style="max-width:720px"><h3>Productos en la página</h3><p class="small muted" style="margin-top:0">Quita la marca a los que no quieres vender por internet. Los agotados en Inventario salen como "Agotado" solos.</p>
       ${S.productos.map(p => chk('tP-' + p.id, !(t.ocultos || []).includes(p.id), `${esc(p.nombre)} <span class="muted" style="margin-left:auto">${money(p.precio)}</span>`)).join('')}
     </div>
-    <div style="max-width:720px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px"><button class="btn vino big" onclick="guardarTienda()">Guardar y publicar</button><a class="btn line big" href="${URL_PEDIR}" target="_blank" rel="noopener">Ver mi página</a></div>`;
+    <div class="card" style="max-width:720px"><h3>Pedidos para eventos</h3><p class="small muted" style="margin-top:0">Tu página tendrá una sección <b>Para eventos</b> donde piden picaderas en plato individual o bandeja, fritas o crudas, para una fecha. Los productos se crean en <b>Inventario → Para eventos</b>${(S.eventos || []).length ? ` (tienes ${S.eventos.length})` : ''}.</p>
+      ${chk('tEv', t.eventos && t.eventos.on, 'Recibir pedidos <b>para eventos</b>')}
+      <label class="f" for="tEvAnt">¿Con cuánta anticipación?</label>
+      <select class="in" id="tEvAnt">${[0, 1, 2, 3, 5, 7].map(n => `<option value="${n}" ${((t.eventos && t.eventos.anticipacion != null) ? t.eventos.anticipacion : 1) === n ? 'selected' : ''}>${n ? n + ' día' + (n > 1 ? 's' : '') + ' antes' : 'El mismo día'}</option>`).join('')}</select>
+      <label class="f" for="tEvNota">Nota para los clientes <span class="muted" style="font-weight:500">(opcional)</span></label><input class="in" id="tEvNota" maxlength="200" value="${esc((t.eventos && t.eventos.nota) || '')}" placeholder="Ej: Para pedidos de más de 5 bandejas, escríbenos por WhatsApp">
+      <p class="small muted">Los pedidos para eventos entran aunque la tienda esté cerrada en ese momento, porque son para otro día.</p>
+    </div>
+    <div style="max-width:720px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px"><button class="btn vino big" onclick="guardarTienda()">Guardar y publicar</button><a class="btn line big" href="${URL_PEDIR}" target="_blank" rel="noopener">Ver mi página</a></div>
+    ${tarjetaAdmin()}<div style="height:30px"></div>`;
 }
 async function guardarTienda() {
   const t = tienda(), v = id => ($('#' + id)?.value || '').trim();
@@ -4095,19 +4154,21 @@ async function guardarTienda() {
   t.horario = { on: $('#tHor').checked, desde: v('tDesde') || '08:00', hasta: v('tHasta') || '18:00' };
   t.banco = v('tBanco'); t.tipoCuenta = v('tTipo'); t.cuenta = v('tCta'); t.titular = v('tTit'); t.whatsapp = v('tWa').replace(/\D/g, '');
   t.ocultos = S.productos.filter(p => !$('#tP-' + p.id)?.checked).map(p => p.id);
+  t.eventos = { on: $('#tEv').checked, anticipacion: +$('#tEvAnt').value || 0, nota: v('tEvNota') };
+  if (t.eventos.on && !(S.eventos || []).some(e => e.activo !== false)) toast('Eventos activados. Crea tus picaderas en Inventario → Para eventos.');
   guardar();
   if (await publicarMenu(true)) toast('Guardado y publicado en tu página');
 }
 /* Foto pequeña de cada producto para la página (se sube solo si cambió) */
 function hashTxt(t) { let h = 2166136261; for (let i = 0; i < t.length; i += Math.max(1, Math.floor(t.length / 4000))) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + t.length.toString(36); }
-function miniatura(src, fondo, cubrir) {
+function miniatura(src, fondo, cubrir, W = 480, H = 360) {
   return new Promise(ok => {
     const im = new Image();
     im.onload = () => {
-      const c = document.createElement('canvas'); c.width = 480; c.height = 360; const g = c.getContext('2d');
-      g.fillStyle = fondo || '#fbf4e4'; g.fillRect(0, 0, 480, 360);
-      const r = cubrir ? Math.max(480 / im.width, 360 / im.height) : Math.min(400 / im.width, 300 / im.height);
-      const w = im.width * r, h = im.height * r; g.drawImage(im, (480 - w) / 2, (360 - h) / 2, w, h);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+      g.fillStyle = fondo || '#fbf4e4'; g.fillRect(0, 0, W, H);
+      const r = cubrir ? Math.max(W / im.width, H / im.height) : Math.min(W * .83 / im.width, H * .83 / im.height);
+      const w = im.width * r, h = im.height * r; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
       ok(c.toDataURL('image/jpeg', .84).split(',')[1]);
     };
     im.onerror = () => ok(null); im.src = src;
@@ -4118,24 +4179,35 @@ async function publicarMenu(avisar) {
   if (!waListo()) { if (avisar) aviso('Conecta el servidor en Configuraciones primero.'); return false; }
   if (publicando) return publicando;
   publicando = (async () => {
-    const t = tienda(), subidas = JSON.parse(localStorage.getItem(KEY + '_imgsWeb') || '{}'), imagenes = {};
-    const productos = [];
+    const t = tienda(), subidas = JSON.parse(localStorage.getItem(KEY + '_imgsWeb') || '{}'), imagenes = {}, fuentes = {};
+    const foto = async (p, ancho) => {
+      const k = dibujoDe(p), f = p.foto, fondo = f ? '' : DIBUJOS[k]?.[1] || '#fbf4e4', src = f || dibSrc(k);
+      const idImg = 'i' + hashTxt(src + fondo + (ancho ? 'w' : ''));
+      fuentes[idImg] = [src, fondo, !!f, ancho];
+      if (!subidas[idImg] && !imagenes[idImg]) { const datos = ancho ? await miniatura(src, fondo, !!f, 640, 360) : await miniatura(src, fondo, !!f); if (datos) imagenes[idImg] = { tipo: 'image/jpeg', datos }; }
+      return [idImg, fondo];
+    };
+    const productos = [], eventos = [];
     for (const p of S.productos) {
       if ((t.ocultos || []).includes(p.id)) continue;
-      const k = dibujoDe(p), foto = p.foto, fondo = foto ? '' : DIBUJOS[k]?.[1] || '#fbf4e4', src = foto || dibSrc(k);
-      const idImg = 'i' + hashTxt(src + fondo);
-      if (!subidas[idImg]) { const datos = await miniatura(src, fondo, !!foto); if (datos) imagenes[idImg] = { tipo: 'image/jpeg', datos }; }
+      const [idImg, fondo] = await foto(p);
       productos.push({ id: p.id, nombre: p.nombre, precio: p.precio, categoria: catDe(p), img: idImg, fondo, agotado: p.stock != null && p.stock <= 0 });
     }
+    if (t.eventos && t.eventos.on) for (const e of S.eventos || []) {
+      if (e.activo === false) continue;
+      const [idImg, fondo] = await foto(e, true);
+      eventos.push({ id: e.id, nombre: e.nombre, desc: e.desc || '', img: idImg, fondo, plato: e.plato, bandeja: e.bandeja });
+    }
     const cfg = { negocio: S.config.negocio, moneda: S.config.moneda, decimales: S.config.decimales, abierto: !!t.abierto, horario: t.horario, recoger: t.recoger !== false, domicilio: t.domicilio !== false,
-      notaDomicilio: t.notaDomicilio || '', direccionLocal: t.direccionLocal || '', banco: t.banco || '', tipoCuenta: t.tipoCuenta || '', cuenta: t.cuenta || '', titular: t.titular || '', whatsapp: t.whatsapp || '' };
+      notaDomicilio: t.notaDomicilio || '', direccionLocal: t.direccionLocal || '', banco: t.banco || '', tipoCuenta: t.tipoCuenta || '', cuenta: t.cuenta || '', titular: t.titular || '', whatsapp: t.whatsapp || '',
+      eventos: t.eventos && t.eventos.on ? { on: true, anticipacion: t.eventos.anticipacion || 0, nota: t.eventos.nota || '' } : null };
     try {
-      let r = await waApi('/menu', { config: cfg, productos, imagenes });
-      if (r.faltanImagenes && r.faltanImagenes.length) { /* el servidor perdió alguna foto: se reenvían todas */
-        for (const p of productos) if (r.faltanImagenes.includes(p.img)) { const sp = S.productos.find(x => x.id === p.id); const d = await miniatura(sp.foto || dibSrc(dibujoDe(sp)), p.fondo, !!sp.foto); if (d) imagenes[p.img] = { tipo: 'image/jpeg', datos: d }; }
-        r = await waApi('/menu', { config: cfg, productos, imagenes });
+      let r = await waApi('/menu', { config: cfg, productos, eventos, imagenes });
+      if (r.faltanImagenes && r.faltanImagenes.length) { /* el servidor perdió alguna foto: se reenvían */
+        for (const id of r.faltanImagenes) { const f = fuentes[id]; if (!f || imagenes[id]) continue; const d = f[3] ? await miniatura(f[0], f[1], f[2], 640, 360) : await miniatura(f[0], f[1], f[2]); if (d) imagenes[id] = { tipo: 'image/jpeg', datos: d }; }
+        r = await waApi('/menu', { config: cfg, productos, eventos, imagenes });
       }
-      const hechas = {}; productos.forEach(p => hechas[p.img] = 1); localStorage.setItem(KEY + '_imgsWeb', JSON.stringify(hechas));
+      const hechas = {}; [...productos, ...eventos].forEach(p => hechas[p.img] = 1); localStorage.setItem(KEY + '_imgsWeb', JSON.stringify(hechas));
       localStorage.setItem(KEY + '_firmaWeb', firmaMenu());
       return true;
     } catch (e) { if (avisar) aviso('No se pudo publicar: ' + e.message); return false; }
@@ -4144,7 +4216,9 @@ async function publicarMenu(avisar) {
 }
 function firmaMenu() {
   const t = S.config.tienda; if (!t) return '';
-  return hashTxt(JSON.stringify([t, S.config.negocio, S.config.moneda, S.productos.map(p => [p.id, p.nombre, p.precio, catDe(p), p.stock != null && p.stock <= 0, p.foto ? hashTxt(p.foto) : dibujoDe(p)])]));
+  const { abiertoCambio, ...tt } = t;
+  return hashTxt(JSON.stringify([tt, S.config.negocio, S.config.moneda, S.productos.map(p => [p.id, p.nombre, p.precio, catDe(p), p.stock != null && p.stock <= 0, p.foto ? hashTxt(p.foto) : dibujoDe(p)]),
+    (S.eventos || []).map(e => [e.id, e.nombre, e.desc, e.plato, e.bandeja, e.activo, e.foto ? hashTxt(e.foto) : dibujoDe(e)])]));
 }
 /* Si cambias un producto o un precio, la página se actualiza sola */
 function quizasPublicar() {
@@ -4156,8 +4230,13 @@ function quizasPublicar() {
 async function revisarWeb() {
   if (!waListo() || document.hidden || revisarWeb.ocupado) return;
   revisarWeb.ocupado = true;
+  const inicio = Date.now();
   try {
     const j = await waApi('/pedidos?desde=' + (S.config.webDesde || 0));
+    const t = S.config.tienda;
+    if (t && j.abierto != null && !!t.abierto !== j.abierto && !publicando && !((t.abiertoCambio || 0) > inicio - 5000)) {
+      t.abierto = j.abierto; localStorage.setItem(KEY + '_firmaWeb', firmaMenu()); guardar(); render();
+    }
     const llegaron = [];
     for (const p of j.pedidos || []) {
       const ya = S.pedidosWeb.find(w => w.id === p.id);
@@ -4166,6 +4245,10 @@ async function revisarWeb() {
       S.config.webDesde = Math.max(S.config.webDesde || 0, p.actualizado);
     }
     if (S.pedidosWeb.length > 400) S.pedidosWeb = S.pedidosWeb.slice(-400);
+    /* Pedidos que aceptaste desde tu panel de administrador (en el celular): se vuelven venta aquí */
+    const desdePanel = S.pedidosWeb.filter(w => ['aceptado', 'preparando', 'listo', 'entregado'].includes(w.estado) && !w.movId && !w.aceptando && !S.movimientos.some(m => m.pedidoWeb === w.id));
+    desdePanel.forEach(w => crearVentaWeb(w));
+    if (desdePanel.length) { guardar(); render(); toast(desdePanel.length > 1 ? desdePanel.length + ' pedidos aceptados desde tu panel pasaron a Por cobrar' : 'Pedido ' + desdePanel[0].codigo + ' aceptado desde tu panel: quedó en Por cobrar'); }
     if ((j.pedidos || []).length) { guardar(); render(); }
     if (llegaron.length) {
       sonarPedido();
@@ -4192,12 +4275,20 @@ async function estadoWeb(id, estado, motivo) {
   return true;
 }
 async function aceptarWeb(id) {
-  const w = S.pedidosWeb.find(x => x.id === id); if (!w || w.movId) return;
-  if (!(await estadoWeb(id, 'aceptado'))) return;
+  const w = S.pedidosWeb.find(x => x.id === id); if (!w || w.movId || w.aceptando) return;
+  w.aceptando = true;
+  try { if (!(await estadoWeb(id, 'aceptado'))) return; } finally { delete w.aceptando; }
+  crearVentaWeb(w);
+  guardar(); render(); quizasPublicar();
+  toast('Pedido ' + w.codigo + ' aceptado. Quedó en Por cobrar.');
+}
+/* Convierte un pedido en línea aceptado en una venta pendiente (Por cobrar) */
+function crearVentaWeb(w) {
+  if (w.movId || S.movimientos.some(m => m.pedidoWeb === w.id)) return;
   const d = w.datos;
   const items = d.items.map(i => { const p = S.productos.find(x => x.id === i.id); return { productoId: p ? p.id : i.id, nombre: i.nombre, cant: i.cant, precio: i.precio, costo: p ? p.costo || 0 : 0 }; });
   for (const i of items) { const p = S.productos.find(x => x.id === i.productoId); if (p && p.stock != null) p.stock -= i.cant; }
-  const nota = 'Pedido en línea ' + w.codigo + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
+  const nota = 'Pedido en línea ' + w.codigo + (d.tipo === 'evento' && d.evento ? ' · Evento: ' + fechaEvento(d.evento) : '') + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
   const mov = { id: uid(), tipo: 'venta', fecha: ahora(), items, libre: 0, libreDesc: '', descuento: 0, total: redondear(d.total),
     costo: redondear(items.reduce((a, i) => a + i.cant * (i.costo || 0), 0)), metodo: d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo', estado: 'pendiente',
     cliente: d.nombre, nota, recibido: 0, pedido: true, pedidoWeb: w.id, num: (S.config.numFactura = (S.config.numFactura || 0) + 1) };
@@ -4205,8 +4296,6 @@ async function aceptarWeb(id) {
   let reg = S.contactos.find(c => c.tipo === 'venta' && (telWa(c.telefono) === telWa(d.tel) || clave(c.nombre) === clave(d.nombre)));
   if (!reg) { reg = { id: uid(), tipo: 'venta', nombre: d.nombre, nota: '' }; S.contactos.push(reg); }
   if (!reg.telefono) reg.telefono = d.tel;
-  guardar(); render(); quizasPublicar();
-  toast('Pedido ' + w.codigo + ' aceptado. Quedó en Por cobrar.');
 }
 function rechazarWeb(id) {
   const w = S.pedidosWeb.find(x => x.id === id); if (!w) return;
@@ -4225,6 +4314,7 @@ async function cargarClientesWeb() {
     box.innerHTML = `<div class="card" style="max-width:820px"><h3>Clientes con cuenta (${j.cuentas.length})</h3>
       <p class="small muted" style="margin-top:0">Las contraseñas están cifradas: nadie puede verlas. Si un cliente olvida la suya, genérale una nueva y mándasela por WhatsApp.</p>
       ${j.cuentas.length ? j.cuentas.map(c => `<div class="wchk" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(c.nombre)}</b><br><span class="small muted">${esc(telBonito(telWa(c.tel)))} · ${c.pedidos} pedido${c.pedidos === 1 ? '' : 's'}${c.direccion ? ' · ' + esc(c.direccion) : ''}</span></div>
+        ${c.admin ? `<span class="badge n">${ic('escudo', 14)}Administrador</span>` : `<button class="btn line sm" onclick="historialTel('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Ver compras</button>`}
         <button class="btn line sm" onclick="nuevaClaveCliente('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Nueva contraseña</button></div>`).join('') : '<p class="muted">Todavía nadie ha creado su cuenta.</p>'}</div>`;
   } catch (e) { box.innerHTML = `<div class="card">No se pudo cargar: ${esc(e.message)}</div>`; }
 }
@@ -4244,6 +4334,164 @@ async function nuevaClaveCliente(tel, nombre) {
 setInterval(revisarWeb, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) revisarWeb(); });
 setTimeout(revisarWeb, 3000);
+
+/* ============ Productos para eventos (picaderas fritas o crudas, plato o bandeja) ============ */
+function tabsInv() {
+  const t = UI.invTab === 'ev' ? 'ev' : 'prod';
+  return `<div class="utabs">${[['prod', 'Productos', S.productos.length], ['ev', 'Para eventos', (S.eventos || []).length]].map(([k, l, n]) =>
+    `<button class="${t === k ? 'on' : ''}" onclick="UI.invTab='${k}';render()">${l}${n ? ` <span class="c">${n}</span>` : ''}</button>`).join('')}</div><div style="height:14px"></div>`;
+}
+function vInvEventos() {
+  const t = tienda(), on = !!(t.eventos && t.eventos.on);
+  const op = (e, f, n) => e[f] && (e[f].frita || e[f].cruda) ? `<div class="evop"><b>${n}${e[f].piezas ? ' · ' + e[f].piezas + ' uds' : ''}</b>${[e[f].frita && 'Frita ' + money(e[f].frita), e[f].cruda && 'Cruda ' + money(e[f].cruda)].filter(Boolean).join(' · ')}</div>` : '';
+  const filas = (S.eventos || []).map(e => `<div class="evrow ${e.activo === false ? 'off' : ''}" onclick="abrirEvento('${e.id}')">${imgProd(e, 'av')}
+      <div class="evn"><div class="t">${esc(e.nombre)}</div>${e.desc ? `<div class="s">${esc(e.desc)}</div>` : ''}${e.activo === false ? '<span class="badge n" style="margin-top:4px">No se muestra en la página</span>' : ''}</div>
+      <div class="evops">${op(e, 'plato', 'Plato individual')}${op(e, 'bandeja', 'Bandeja')}</div>
+      <button class="btn del sm" onclick="event.stopPropagation();borrarEvento('${e.id}')" aria-label="Eliminar ${esc(e.nombre)}" title="Eliminar">${ic('basura', 16)}</button></div>`).join('');
+  return {
+    titulo: 'Inventario',
+    acciones: `<button class="btn dark" onclick="abrirEvento()">${ic('plus', 18)}Crear<span class="hide-m">&nbsp;producto para eventos</span></button>`,
+    html: `${tabsInv()}
+      ${!on ? `<div class="hint">La sección <b>Para eventos</b> está apagada en tu página de pedidos. Actívala en <b>Pedidos en línea → Ajustes → Pedidos para eventos</b>.</div>` : ''}
+      <div class="evlist">${filas || vacio('fiesta', 'Crea tus picaderas para eventos: por ejemplo <b>Mini empanadas</b>, <b>Kipes</b> o <b>Bollitos</b>.<br>Cada una puede venderse en <b>plato individual</b> o en <b>bandeja</b>, <b>frita</b> o <b>cruda</b>.')}</div>
+      <p class="small muted">Lo que pongas aquí sale en tu página de pedidos, en la sección <b>Para eventos</b>. Cuando aceptas un pedido de evento, queda en <b>Por cobrar</b> como cualquier venta.</p>`,
+  };
+}
+function abrirEvento(id) {
+  const e = id ? (S.eventos || []).find(x => x.id === id) : null;
+  const o = f => ({ piezas: e && e[f] ? e[f].piezas || '' : '', frita: e && e[f] ? e[f].frita || '' : '', cruda: e && e[f] ? e[f].cruda || '' : '' });
+  P = { id: e ? e.id : null, evento: true, dibujo: e ? e.dibujo || '' : '', categoria: 'Eventos', foto: e ? e.foto || '' : '', nombre: e ? e.nombre : '', desc: e ? e.desc || '' : '', activo: e ? e.activo !== false : true, plato: o('plato'), bandeja: o('bandeja') };
+  const celda = (f, k, ph) => `<input class="in num" type="number" min="0" step="any" inputmode="decimal" aria-label="${f === 'plato' ? 'Plato individual' : 'Bandeja'}: ${k === 'piezas' ? 'unidades' : 'precio ' + k}" placeholder="${ph}" value="${esc(P[f][k])}" oninput="P.${f}.${k}=this.value">`;
+  $('#dlg').innerHTML = `<div class="dlg">
+    ${cabeceraDlg(e ? 'Editar producto para eventos' : 'Crear producto para eventos')}
+    <div class="dlg-b">
+      ${!e && S.productos.length ? `<label class="f">Empezar desde uno de tus productos <span class="muted" style="font-weight:500">(opcional)</span></label>
+        <div class="chips evbase">${S.productos.map(p => `<button type="button" onclick="basarEvento('${p.id}')">${esc(p.nombre)}</button>`).join('')}</div>` : ''}
+      <label class="f" for="pNombre">Nombre *</label>
+      <input class="in" id="pNombre" placeholder="Ej: Mini empanadas de pollo" value="${esc(P.nombre)}" oninput="P.nombre=this.value;if(!P.dibujo)$('#pDibs').innerHTML=dibPicker()">
+      <label class="f" for="pDesc">Descripción <span class="muted" style="font-weight:500">(opcional)</span></label>
+      <input class="in" id="pDesc" maxlength="160" placeholder="Ej: Empanaditas tamaño cóctel, perfectas para picar" value="${esc(P.desc)}" oninput="P.desc=this.value">
+      <label class="f">Foto</label>
+      <div class="fotobox" id="pFoto">${cajaFoto()}</div>
+      <label class="f">Diseño <span class="muted" style="font-weight:500">(se ve cuando no tiene foto)</span></label>
+      <div class="dibs" id="pDibs">${dibPicker()}</div>
+      <label class="f">Precios</label>
+      <p class="small muted" style="margin:0 0 10px">Deja en blanco lo que no vendes. Por ejemplo, si no vendes bandejas crudas, deja ese precio vacío.</p>
+      <div class="evtabla">
+        <div class="evh"></div><div class="evh">Unidades</div><div class="evh">Frita</div><div class="evh">Cruda</div>
+        <div class="evl">Plato individual</div>${celda('plato', 'piezas', 'Ej: 10')}${celda('plato', 'frita', 'RD$')}${celda('plato', 'cruda', 'RD$')}
+        <div class="evl">Bandeja</div>${celda('bandeja', 'piezas', 'Ej: 50')}${celda('bandeja', 'frita', 'RD$')}${celda('bandeja', 'cruda', 'RD$')}
+      </div>
+      <label class="f" style="display:flex;gap:10px;align-items:center;margin-top:18px"><input type="checkbox" ${P.activo ? 'checked' : ''} onchange="P.activo=this.checked"> Mostrar en la página de pedidos</label>
+    </div>
+    <div class="dlg-f">
+      ${e ? `<button class="btn del" onclick="borrarEvento('${e.id}')">${ic('basura', 18)}Eliminar</button>` : ''}
+      <button class="btn dark big" onclick="guardarEvento()">${e ? 'Guardar cambios' : 'Crear producto'}</button>
+    </div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  setTimeout(() => $('#pNombre')?.focus(), 50);
+}
+function basarEvento(pid) {
+  const p = S.productos.find(x => x.id === pid); if (!p) return;
+  P.nombre = p.nombre; P.foto = p.foto || ''; P.dibujo = p.dibujo || dibujoDe(p);
+  $('#pNombre').value = P.nombre; $('#pFoto').innerHTML = cajaFoto(); $('#pDibs').innerHTML = dibPicker();
+  $$('.evbase button').forEach(b => b.classList.toggle('on', b.textContent === p.nombre));
+}
+function guardarEvento() {
+  const nombre = (P.nombre || '').trim();
+  if (!nombre) return aviso('Escribe el nombre.');
+  const op = f => { const o = { piezas: Math.max(0, Math.round(num(P[f].piezas))), frita: Math.max(0, redondear(num(P[f].frita))), cruda: Math.max(0, redondear(num(P[f].cruda))) }; return o.frita || o.cruda ? o : null; };
+  const plato = op('plato'), bandeja = op('bandeja');
+  if (!plato && !bandeja) return aviso('Pon al menos un precio: plato individual o bandeja, frita o cruda.');
+  const ev = { id: P.id || uid(), nombre, desc: (P.desc || '').trim(), foto: P.foto || '', dibujo: P.dibujo || '', plato, bandeja, activo: P.activo !== false };
+  S.eventos ||= [];
+  const i = S.eventos.findIndex(x => x.id === ev.id);
+  if (i >= 0) S.eventos[i] = ev; else S.eventos.push(ev);
+  guardar(); cerrar(); render();
+  toast(tienda().eventos?.on ? 'Guardado. Tu página se actualiza sola.' : 'Guardado. Activa los eventos en Pedidos en línea → Ajustes para que salga en tu página.');
+}
+function borrarEvento(id) {
+  const e = (S.eventos || []).find(x => x.id === id); if (!e) return;
+  const avisar = conDeshacer('"' + e.nombre + '" eliminado');
+  S.eventos = S.eventos.filter(x => x.id !== id);
+  guardar(); if ($('#dlg').open) cerrar(); render(); avisar();
+}
+const fechaEvento = ev => parseYmd(ev.fecha).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + hora12('0000-00-00T' + ev.hora) + (ev.personas ? ' · ' + ev.personas + ' personas' : '');
+
+/* ============ Historial de compras de un cliente (o gastos de un proveedor) ============ */
+function abrirHistorial(tipo, nombre, tel) {
+  const venta = tipo === 'venta', campo = campoDe(tipo);
+  const c = contactos(tipo).find(x => clave(x.n) === clave(nombre)) || { n: nombre, tel: tel || '' };
+  const telC = c.tel || tel || '';
+  const movs = S.movimientos.filter(m => m.tipo === tipo && clave(m[campo]) === clave(c.n)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const web = venta && telC ? (S.pedidosWeb || []).filter(w => !w.movId && telWa(w.datos.tel) === telWa(telC)).sort((a, b) => b.creado - a.creado) : [];
+  const veces = {}; movs.forEach(m => (m.items || []).forEach(i => veces[i.nombre] = (veces[i.nombre] || 0) + i.cant));
+  const fav = Object.entries(veces).sort((a, b) => b[1] - a[1])[0];
+  const total = movs.reduce((a, m) => a + m.total, 0), pend = movs.filter(pendiente), deuda = pend.reduce((a, m) => a + m.total, 0);
+  let mes = '';
+  const filas = movs.slice(0, 300).map(m => {
+    const mm = m.fecha.slice(0, 7), cab = mm !== mes ? `<div class="hmes">${parseYmd(mm + '-01').toLocaleDateString('es', { month: 'long', year: 'numeric' })}</div>` : '';
+    mes = mm;
+    return cab + `<button class="hrow" onclick="cerrar();${venta ? `abrirVenta('${m.id}')` : `abrirGasto('${m.id}')`}">
+      <div class="hf"><b>${fechaCorta(m.fecha.slice(0, 10))}</b>${hora12(m.fecha)}</div>
+      <div class="hd"><div class="t">${esc(venta ? resumenItems(m) : (m.concepto || 'Gasto'))}${m.pedidoWeb ? '<span class="tagev" style="background:#1f2937">En línea</span>' : ''}</div><div class="s">${esc(m.metodo || '')}${m.nota ? ' · ' + esc(m.nota.slice(0, 80)) : ''}</div></div>
+      <div class="hm"><b class="num">${money(m.total)}</b>${pendiente(m) ? `<span class="badge y">${venta ? 'Por cobrar' : 'Por pagar'}</span>` : '<span class="badge">Pagado</span>'}</div></button>`;
+  }).join('');
+  $('#dlg').innerHTML = `<div class="dlg">
+    ${cabeceraDlg(venta ? 'Historial de compras' : 'Historial de gastos')}
+    <div class="dlg-b">
+      <div class="hhead">${avatar(c.n, 'c-' + c.n)}<div><div class="t">${esc(c.n)}</div><div class="s">${telC ? esc(telBonito(telWa(telC))) : 'Sin teléfono'}</div></div>
+        <div class="hacc">${telC ? `<a class="btn line sm" href="${linkWa(telC, 'Hola ' + c.n.split(' ')[0] + ', ')}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" title="WhatsApp">${ic('mensaje', 16)}</a>` : ''}<button class="btn line sm" onclick="$('#dlg').close();abrirContacto('${tipo}', ${esc(JSON.stringify(c.n))})">Editar</button></div></div>
+      <div class="hkpis"><div><span>${venta ? 'Compras' : 'Gastos'}</span><b class="num">${movs.length}</b></div><div><span>Total</span><b class="num">${money(total)}</b></div><div><span>${venta ? 'Te debe' : 'Le debes'}</span><b class="num" style="color:${deuda ? 'var(--warn)' : 'inherit'}">${money(deuda)}</b></div></div>
+      ${fav ? `<p class="small" style="margin:4px 0 0">Lo que más ${venta ? 'pide' : 'te vende'}: <b>${esc(fav[0])}</b> (${fav[1]} en total)</p>` : ''}
+      ${web.length ? `<div class="hmes">Pedidos en línea sin venta</div>${web.map(w => `<div class="hrow"><div class="hf"><b>${esc(w.codigo)}</b></div><div class="hd"><div class="t">${esc(w.datos.items.map(i => i.cant + ' ' + i.nombre).join(', '))}</div><div class="s">${W_EST[w.estado] || ''}${w.motivo ? ' · ' + esc(w.motivo) : ''}</div></div><div class="hm"><b class="num">${money(w.datos.total)}</b></div></div>`).join('')}` : ''}
+      ${filas || `<p class="muted" style="margin-top:16px">${venta ? 'Todavía no tiene compras registradas.' : 'Todavía no hay gastos registrados.'}</p>`}
+    </div>
+    <div class="dlg-f">${deuda ? `<button class="btn ${venta ? 'ok' : 'bad'} big" onclick="cerrar();abrirPago(${esc(JSON.stringify(pend.map(m => m.id)))})">${venta ? 'Cobrar' : 'Pagar'} ${money(deuda)}</button>` : ''}<button class="btn line big" onclick="cerrar()">Cerrar</button></div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+function historialTel(tel, nombre) {
+  const c = contactos('venta').find(x => x.tel && telWa(x.tel) === telWa(tel)) || contactos('venta').find(x => clave(x.n) === clave(nombre));
+  abrirHistorial('venta', c ? c.n : nombre, tel);
+}
+
+/* ============ Cuenta de administrador (entra en la página de pedidos y ve el panel) ============ */
+function tarjetaAdmin() {
+  const t = tienda();
+  return `<div class="card" style="max-width:720px"><h3 style="display:flex;align-items:center;gap:8px">${ic('escudo', 20)}Tu cuenta de administrador</h3>
+    <p class="small muted" style="margin-top:0">Con esta cuenta entras a tu página de pedidos desde cualquier celular y te sale el <b>panel de administrador</b>: ves los pedidos, los aceptas o rechazas, avisas cuando están listos y abres o cierras la tienda. Los que aceptes allí pasan solos a <b>Por cobrar</b> aquí.</p>
+    ${t.adminTel ? `<div class="admbox">${ic('escudo', 20)}<div>Cuenta lista: <b class="num">${esc(telBonito(telWa(t.adminTel)))}</b>${t.adminNombre ? ' · ' + esc(t.adminNombre) : ''}<br><span style="font-size:13.5px;color:#e5e7eb">En tu página toca <b>Entrar</b> y usa ese número con tu contraseña.</span></div></div>` : ''}
+    <div class="grid2"><div><label class="f" for="adNom">Tu nombre</label><input class="in" id="adNom" maxlength="60" autocomplete="name" value="${esc(t.adminNombre || '')}" placeholder="Ej: Matías"></div>
+      <div><label class="f" for="adTel">Tu teléfono</label><input class="in" id="adTel" type="tel" inputmode="tel" maxlength="16" value="${esc(t.adminTel || t.whatsapp || '')}" placeholder="809-000-0000"></div></div>
+    <div class="grid2"><div><label class="f" for="adCla">${t.adminTel ? 'Contraseña nueva' : 'Contraseña'}</label><input class="in" id="adCla" type="password" autocomplete="new-password" maxlength="100" placeholder="8 caracteres o más"></div>
+      <div><label class="f" for="adCla2">Repite la contraseña</label><input class="in" id="adCla2" type="password" autocomplete="new-password" maxlength="100"></div></div>
+    <p class="small muted">Usa una contraseña que no uses en otro lado. Esta app no la guarda: solo tú la sabes.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn dark" onclick="crearAdmin()">${t.adminTel ? 'Cambiar contraseña' : 'Crear mi cuenta de administrador'}</button>
+      ${t.adminTel ? `<a class="btn line" href="${URL_PEDIR}#admin" target="_blank" rel="noopener">Abrir mi panel</a><button class="btn del" onclick="quitarAdmin()">Quitar</button>` : ''}</div></div>`;
+}
+async function crearAdmin() {
+  const t = tienda(), tel = $('#adTel').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), nombre = $('#adNom').value.trim(), a = $('#adCla').value, b = $('#adCla2').value;
+  if (tel.length !== 10) return aviso('Escribe tu teléfono completo (10 números).');
+  if (a.length < 8) return aviso('La contraseña debe tener 8 caracteres o más.');
+  if (a !== b) return aviso('Las dos contraseñas no son iguales.');
+  if (/^(.)\1+$/.test(a) || /^(12345678|123456789|87654321|contraseña|password|empanadas?)\d*$/i.test(a) || a.replace(/\D/g, '') === tel) return aviso('Esa contraseña es muy fácil de adivinar. Usa otra con letras y números.');
+  try {
+    await waApi('/admin-cuenta', { tel, nombre, clave: a });
+    t.adminTel = tel; t.adminNombre = nombre; guardar(); render();
+    $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Cuenta de administrador lista')}<div class="dlg-b">
+      <p style="margin-top:0">Ya puedes entrar como administrador desde cualquier celular:</p>
+      <ol style="padding-left:20px;line-height:1.7"><li>Abre tu página de pedidos.</li><li>Toca <b>Entrar</b>.</li><li>Pon <b class="num">${esc(telBonito(telWa(tel)))}</b> y tu contraseña.</li></ol>
+      <p class="small muted">Si ya habías entrado antes con ese número, tienes que volver a entrar.</p></div>
+      <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Cerrar</button><a class="btn dark big" href="${URL_PEDIR}#admin" target="_blank" rel="noopener" onclick="cerrar()">Abrir mi página</a></div></div>`;
+    $('#dlg').showModal();
+  } catch (e) { aviso('No se pudo: ' + e.message); }
+}
+async function quitarAdmin() {
+  const t = tienda();
+  if (!confirm('¿Quitar la cuenta de administrador? Esa cuenta seguirá existiendo, pero ya no verá el panel.')) return;
+  try { await waApi('/admin-cuenta', { tel: t.adminTel, quitar: true }); delete t.adminTel; delete t.adminNombre; guardar(); render(); toast('Cuenta de administrador quitada'); }
+  catch (e) { aviso('No se pudo: ' + e.message); }
+}
 
 /* ============ Seguridad: PIN y candado ============ */
 const PIN_KEY = KEY + '_pin', FALLOS_KEY = KEY + '_pinFallos', ACT_KEY = KEY + '_actividad';
@@ -4417,7 +4665,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.8', nombre: 'Aviso de actualización' };
+const VERSION = { num: '1.9', nombre: 'Eventos y administrador' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

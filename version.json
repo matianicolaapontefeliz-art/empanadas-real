@@ -1,13 +1,20 @@
 {
-  "version": "1.8",
-  "nombre": "Aviso de actualización",
+  "version": "1.9",
+  "nombre": "Eventos y administrador",
   "fecha": "2026-12-16",
   "novedades": [
-    "Cuando haya una versión nueva, te sale una ventana con lo nuevo y el botón Actualizar ahora.",
-    "Mientras no actualices, el menú muestra Actualización lista y el botón del menú tiene un punto amarillo.",
-    "Trae también el menú completo de la versión 1.7, por si no lo agregaste."
+    "Pedidos para eventos: tus clientes piden picaderas en plato individual o bandeja, fritas o crudas, para una fecha.",
+    "En Inventario hay una pestaña nueva, Para eventos, para crear esas picaderas con sus precios.",
+    "Tu cuenta de administrador: entras a tu página desde cualquier celular y manejas los pedidos desde un panel.",
+    "Al tocar un cliente ves su historial de compras: qué pidió, cuánto gastó y lo que te debe.",
+    "La página de pedidos tiene un diseño nuevo del menú, más claro y fácil de usar."
   ],
   "historial": [
+    {
+      "version": "1.8",
+      "nombre": "Aviso de actualización",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.7",
       "nombre": "Menú completo",
