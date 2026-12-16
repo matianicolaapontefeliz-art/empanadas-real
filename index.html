@@ -576,6 +576,13 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 .verhist li{padding:6px 0;border-top:1px solid var(--line)}
 .side .ver{margin-top:auto;flex:none;font-size:11.5px;color:var(--muted);text-align:center;padding:8px 0 0;background:none;border:0}
 .side .instalar + .ver{margin-top:0}
+.side .actualizar{margin-top:auto;flex:none;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1.5px solid #c9a227;background:#5c0b0b;color:#fff;font-weight:800;text-align:left;transition:transform .12s var(--press)}
+.side .actualizar:active{transform:scale(.97)}
+.side .actualizar small{display:block;font-weight:600;color:#f6dfa0;font-size:12px}
+.side .actualizar .ai{width:34px;height:34px;border-radius:9px;flex:none;display:grid;place-items:center;background:#c9a227;color:#3b0707}
+.side .actualizar ~ .instalar{margin-top:8px}
+.side .actualizar ~ .ver{margin-top:0}
+.burger-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#f5c400;border:2px solid #8f1515}
 
 /* ===== Candado (PIN) ===== */
 #candado{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 28%,#b02020,#5c0b0b 70%);color:#fff}
@@ -1785,11 +1792,11 @@ function render() {
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nWeb ? `<span class="cnt nuevo" title="Pedidos nuevos">${nWeb}</span>` : nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
     return `<button class="nav ${UI.vista === k ? 'on' : ''}" onclick="ir('${k}')" ${UI.vista === k ? 'aria-current="page"' : ''}><span class="ti">${ic(i, 19)}</span>${l}${extra}</button>`;
-  }).join('') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/icono-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
+  }).join('') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/icono-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
   const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, enlinea: vEnLinea, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
-  $('#pageH').innerHTML = `<button class="hamb" onclick="menu(true)" aria-label="Abrir menú">${ic('menu', 24)}</button><img class="mlogo" src="${logoSrc()}" alt="" ${LOGO_ERR}><h1>${vista.titulo}</h1><div class="acts">${vista.acciones || ''}</div>`;
+  $('#pageH').innerHTML = `<button class="hamb" onclick="menu(true)" aria-label="${NUEVA ? 'Abrir menú (hay una actualización)' : 'Abrir menú'}" style="position:relative">${ic('menu', 24)}${NUEVA ? '<span class="burger-dot" aria-hidden="true"></span>' : ''}</button><img class="mlogo" src="${logoSrc()}" alt="" ${LOGO_ERR}><h1>${vista.titulo}</h1><div class="acts">${vista.acciones || ''}</div>`;
   $('#main').innerHTML = vista.html;
   if (UI.vista === 'vender') { gridProds(); cartRender(); }
 }
@@ -4410,7 +4417,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.7', nombre: 'Menú completo' };
+const VERSION = { num: '1.8', nombre: 'Aviso de actualización' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
@@ -4422,7 +4429,10 @@ async function leerVersion() {
 async function buscarVersion(aMano) {
   const v = await leerVersion();
   if (!v) { if (aMano) toast(location.protocol.startsWith('http') ? 'Sin internet: no se pudo revisar' : 'Abre la app instalada o el enlace para buscar actualizaciones'); return; }
-  if (esMasNueva(v.version, VERSION.num)) { NUEVA = v; avisoVersion(aMano); }
+  if (esMasNueva(v.version, VERSION.num)) {
+    const antes = NUEVA && NUEVA.version; NUEVA = v; avisoVersion(aMano);
+    if (antes !== v.version) { render(); ofrecerAvisoNueva(); }
+  }
   else if (aMano) toast('Ya tienes la versión más reciente (' + VERSION.num + ')');
 }
 function avisoVersion(forzar) {
@@ -4435,6 +4445,29 @@ function avisoVersion(forzar) {
     <button class="act" onclick="actualizarApp()">Actualizar</button>
     <button class="no" onclick="saltarVersion()" aria-label="Ahora no">${ic('x', 18)}</button>`;
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('ver')));
+}
+function abrirAvisoNueva() {
+  if (!NUEVA) return;
+  const lista = (NUEVA.novedades || []).slice(0, 6);
+  $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg('Hay una actualización')}
+    <div class="dlg-b"><div class="hero"><img src="iconos/icono-192.png" alt=""><span class="verchip">Versión ${esc(NUEVA.version)}</span><h3>${esc(NUEVA.nombre || '')}</h3></div>
+    ${lista.length ? `<p class="f" style="margin-top:14px">Lo nuevo</p><ul class="novs">${lista.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    <p class="small muted">Tienes la versión ${VERSION.num}. Tus ventas y datos no se borran al actualizar.</p>
+    <button class="btn vino big" style="width:100%;margin-top:8px" onclick="cerrar();actualizarApp()">${ic('descargar', 18)}Actualizar ahora</button>
+    <button class="btn line big" style="width:100%;margin-top:8px" onclick="cerrar()">Más tarde</button></div></div>`;
+  $('#dlg').showModal();
+}
+/* La ventana sale sola una vez por versión nueva; el aviso del menú queda hasta actualizar */
+function ofrecerAvisoNueva() {
+  let visto = ''; try { visto = localStorage.getItem(KEY + '_avisoVer') || ''; } catch (e) {}
+  if (!NUEVA || visto === NUEVA.version) return;
+  const intento = n => {
+    const intro = $('#intro');
+    if (BLOQ || (intro && !intro.classList.contains('fuera')) || $('#dlg').open || ventaEnCurso()) { if (n < 1200) setTimeout(() => intento(n + 1), 500); return; }
+    try { localStorage.setItem(KEY + '_avisoVer', NUEVA.version); } catch (e) {}
+    abrirAvisoNueva();
+  };
+  intento(0);
 }
 function saltarVersion() {
   try { sessionStorage.setItem(KEY + '_saltarVer', NUEVA.version); } catch (e) {}
@@ -4475,7 +4508,7 @@ async function abrirNovedades(recien) {
     const intento = n => { const intro = $('#intro'); if (BLOQ || (intro && !intro.classList.contains('fuera')) || $('#dlg').open) { if (n < 240) setTimeout(() => intento(n + 1), 500); return; } abrirNovedades(true); };
     setTimeout(() => intento(0), 800);
   }
-  setTimeout(() => buscarVersion(false), 4000);
+  setTimeout(() => buscarVersion(false), 1500);
   setInterval(() => buscarVersion(false), 15 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscarVersion(false); });
 })();

@@ -1,12 +1,18 @@
 {
-  "version": "1.7",
-  "nombre": "Menú completo",
+  "version": "1.8",
+  "nombre": "Aviso de actualización",
   "fecha": "2026-12-16",
   "novedades": [
-    "Agrega de un toque tu menú completo: empanadas de harina, empanadas de yuca y frituras, a RD$40.",
-    "Tu página de pedidos se actualiza sola con los productos nuevos."
+    "Cuando haya una versión nueva, te sale una ventana con lo nuevo y el botón Actualizar ahora.",
+    "Mientras no actualices, el menú muestra Actualización lista y el botón del menú tiene un punto amarillo.",
+    "Trae también el menú completo de la versión 1.7, por si no lo agregaste."
   ],
   "historial": [
+    {
+      "version": "1.7",
+      "nombre": "Menú completo",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.6",
       "nombre": "Pedidos en línea",
