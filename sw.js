@@ -1,7 +1,7 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.5';
+const CACHE = 'empanadas-real-1.6';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
@@ -18,7 +18,9 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.endsWith('/version.json')) return; // siempre directo del servidor, sin guardar
-  const clave = req.mode === 'navigate' ? 'index.html' : req;
+  if (url.pathname.includes('/pedir/')) return; // la página de los clientes no es parte de la app
+  const esApp = req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname);
+  const clave = esApp ? 'index.html' : req;
   e.respondWith(
     fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(clave, copia)); }
