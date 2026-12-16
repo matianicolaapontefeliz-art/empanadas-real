@@ -553,6 +553,26 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 .qrbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .qrbox img{width:168px;height:168px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
 .qrbox .link{font-size:13px;word-break:break-all;color:var(--muted)}
+
+/* ===== Aviso de versión nueva ===== */
+.nuevaver{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;z-index:40;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 20px);padding:10px 10px 10px 14px;border-radius:14px;background:#5c0b0b;color:#fff;box-shadow:0 14px 34px rgba(60,6,6,.35);border:1px solid #c9a227;transform:translate(-50%,-140%);transition:transform .45s var(--ease)}
+.nuevaver.ver{transform:translate(-50%,0)}
+.nuevaver .t{min-width:0;line-height:1.25}
+.nuevaver .t b{display:block;font-size:14.5px}
+.nuevaver .t span{font-size:12.5px;color:#f6dfa0}
+.nuevaver .act{flex:none;border:0;border-radius:10px;padding:9px 14px;font-weight:800;background:linear-gradient(#ffe27a,#f5c400);color:#4a0808}
+.nuevaver .no{flex:none;border:0;background:none;color:#f6dfa0;width:32px;height:32px;border-radius:8px;display:grid;place-items:center}
+.nuevaver .no:hover{background:rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){.nuevaver{transition:none}}
+.inst .hero .verchip{margin-top:8px}
+.novs{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.novs li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff8dc;border:1px solid #f0d27a}
+.novs li::before{content:"★";color:#b7791f;font-size:14px;line-height:1.5}
+.verchip{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;background:#8f1515;color:#fff;font-weight:800;font-size:12.5px}
+.verhist{margin:10px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--muted)}
+.verhist li{padding:6px 0;border-top:1px solid var(--line)}
+.side .ver{margin-top:auto;flex:none;font-size:11.5px;color:var(--muted);text-align:center;padding:8px 0 0;background:none;border:0}
+.side .instalar + .ver{margin-top:0}
 </style>
 </head>
 <body>
@@ -1584,7 +1604,7 @@ function render() {
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
     return `<button class="nav ${UI.vista === k ? 'on' : ''}" onclick="ir('${k}')">${ic(i)}${l}${extra}</button>`;
-  }).join('') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/icono-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '');
+  }).join('') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/icono-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
   const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
@@ -3369,6 +3389,10 @@ function vConfig() {
       </div>
       <div style="margin-top:16px"><button class="btn dark" onclick="guardarCfg()">Guardar cambios</button></div>
     </div>
+    <div class="card" style="max-width:720px"><h3>Versión de la app</h3>
+      <div class="row" style="flex-wrap:wrap;gap:10px"><span class="verchip">Versión ${VERSION.num}</span><b>${VERSION.nombre}</b></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn line sm" onclick="buscarVersion(true)">${ic('girar', 16)}Buscar actualización</button><button class="btn line sm" onclick="abrirNovedades()">Ver lo nuevo</button></div>
+    </div>
     <div class="card" style="max-width:720px"><h3>Instalar la app en el celular</h3>
       <div class="qrbox"><img src="iconos/qr-instalar.svg" alt="Código QR para instalar la app">
         <div style="flex:1;min-width:200px"><p style="margin-top:0">Abre la <b>cámara del celular</b>, apunta a este código y toca el enlace. La app te muestra el botón <b>Instalar</b>.</p>
@@ -3804,6 +3828,78 @@ function escenaIntro(canvas, img) {
   };
 }
 
+
+/* ============ Versiones y actualizaciones ============ */
+/* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
+const VERSION = { num: '1.3', nombre: 'Avisos de actualización' };
+let NUEVA = null;
+if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+const numVer = v => String(v).split('.').map(n => +n || 0);
+const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function leerVersion() {
+  if (!location.protocol.startsWith('http')) return null;
+  try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; }
+}
+async function buscarVersion(aMano) {
+  const v = await leerVersion();
+  if (!v) { if (aMano) toast(location.protocol.startsWith('http') ? 'Sin internet: no se pudo revisar' : 'Abre la app instalada o el enlace para buscar actualizaciones'); return; }
+  if (esMasNueva(v.version, VERSION.num)) { NUEVA = v; avisoVersion(aMano); }
+  else if (aMano) toast('Ya tienes la versión más reciente (' + VERSION.num + ')');
+}
+function avisoVersion(forzar) {
+  if (!NUEVA) return;
+  let saltada = ''; try { saltada = sessionStorage.getItem(KEY + '_saltarVer') || ''; } catch (e) {}
+  if (!forzar && saltada === NUEVA.version) return;
+  let d = $('#nuevaver');
+  if (!d) { d = document.createElement('div'); d.id = 'nuevaver'; d.className = 'nuevaver'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
+  d.innerHTML = `<div class="t"><b>Versión nueva: ${esc(NUEVA.version)}</b><span>${esc(NUEVA.nombre || '')}</span></div>
+    <button class="act" onclick="actualizarApp()">Actualizar</button>
+    <button class="no" onclick="saltarVersion()" aria-label="Ahora no">${ic('x', 18)}</button>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('ver')));
+}
+function saltarVersion() {
+  try { sessionStorage.setItem(KEY + '_saltarVer', NUEVA.version); } catch (e) {}
+  $('#nuevaver')?.classList.remove('ver');
+  toast('Puedes actualizar luego desde Configuraciones');
+}
+function ventaEnCurso() { return !!(V && (Object.values(V.cant || {}).some(n => n > 0) || V.libre > 0)); }
+async function actualizarApp() {
+  if (ventaEnCurso() && !confirm('Tienes una venta sin terminar. Si actualizas ahora se pierde. ¿Actualizar de todos modos?')) return;
+  const d = $('#nuevaver'); if (d) d.querySelector('.t span').textContent = 'Actualizando…';
+  try { localStorage.setItem(KEY + '_reciénActualizada', NUEVA ? NUEVA.version : ''); } catch (e) {}
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) {
+      await reg.update();
+      const nuevo = reg.installing || reg.waiting;
+      if (nuevo) await new Promise(ok => { const t = setTimeout(ok, 4000); navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(t); ok(); }, { once: true }); });
+    }
+  } catch (e) {}
+  const u = new URL(location.href); u.searchParams.set('v', NUEVA ? NUEVA.version : Date.now());
+  location.replace(u.href);
+}
+async function abrirNovedades(recien) {
+  const v = await leerVersion();
+  const misma = v && v.version === VERSION.num;
+  const lista = misma && v.novedades ? `<ul class="novs">${v.novedades.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
+  const hist = v && v.historial ? `<p class="f" style="margin-top:18px">Versiones anteriores</p><ul class="verhist">${v.historial.map(h => `<li><b>${esc(h.version)}</b> · ${esc(h.nombre)}</li>`).join('')}</ul>` : '';
+  $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg(recien ? '¡App actualizada!' : 'Lo nuevo')}
+    <div class="dlg-b"><div class="hero"><img src="iconos/icono-192.png" alt=""><span class="verchip">Versión ${VERSION.num}</span><h3>${VERSION.nombre}</h3></div>
+    ${lista}${hist}
+    ${v && esMasNueva(v.version, VERSION.num) ? `<button class="btn vino big" style="width:100%;margin-top:16px" onclick="cerrar();NUEVA=${esc(JSON.stringify({ version: v.version, nombre: v.nombre }))};actualizarApp()">Actualizar a la ${esc(v.version)}</button>` : ''}
+    ${recien ? `<button class="btn dark big" style="width:100%;margin-top:16px" onclick="cerrar()">Entendido</button>` : ''}</div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+}
+(function iniciarVersiones() {
+  let recien = ''; try { recien = localStorage.getItem(KEY + '_reciénActualizada') || ''; localStorage.removeItem(KEY + '_reciénActualizada'); } catch (e) {}
+  if (recien && recien === VERSION.num) {
+    const intento = n => { const intro = $('#intro'); if ((intro && !intro.classList.contains('fuera')) || $('#dlg').open) { if (n < 60) setTimeout(() => intento(n + 1), 500); return; } abrirNovedades(true); };
+    setTimeout(() => intento(0), 800);
+  }
+  setTimeout(() => buscarVersion(false), 4000);
+  setInterval(() => buscarVersion(false), 15 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscarVersion(false); });
+})();
 
 /* ============ Instalar la app ============ */
 const URL_APP = 'https://matianicolaapontefeliz-art.github.io/empanadas-real/';
