@@ -1,15 +1,18 @@
 {
-  "version": "1.9",
-  "nombre": "Eventos y administrador",
+  "version": "1.10",
+  "nombre": "Pedidos en el teléfono",
   "fecha": "2026-12-16",
   "novedades": [
-    "Pedidos para eventos: tus clientes piden picaderas en plato individual o bandeja, fritas o crudas, para una fecha.",
-    "En Inventario hay una pestaña nueva, Para eventos, para crear esas picaderas con sus precios.",
-    "Tu cuenta de administrador: entras a tu página desde cualquier celular y manejas los pedidos desde un panel.",
-    "Al tocar un cliente ves su historial de compras: qué pidió, cuánto gastó y lo que te debe.",
-    "La página de pedidos tiene un diseño nuevo del menú, más claro y fácil de usar."
+    "Tu página de pedidos se puede instalar en el teléfono: a tus clientes les sale un aviso para tenerla en su pantalla de inicio.",
+    "Si la instalas tú y entras con tu cuenta de administrador, se abre directo en tu panel de pedidos.",
+    "Tu cuenta de administrador ahora también está en Configuraciones, más fácil de encontrar."
   ],
   "historial": [
+    {
+      "version": "1.9",
+      "nombre": "Eventos y administrador",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.8",
       "nombre": "Aviso de actualización",

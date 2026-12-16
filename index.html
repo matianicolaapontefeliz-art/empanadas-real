@@ -3627,6 +3627,7 @@ function vConfig() {
       <div style="margin-top:16px"><button class="btn dark" onclick="guardarCfg()">Guardar cambios</button></div>
     </div>
     <div class="card" style="max-width:720px"><h3>Seguridad</h3>${tarjetaSeguridad()}</div>
+    ${waListo() ? tarjetaAdmin() : ''}
     <div class="card" style="max-width:720px"><h3>Versión de la app</h3>
       <div class="row" style="flex-wrap:wrap;gap:10px"><span class="verchip">Versión ${VERSION.num}</span><b>${VERSION.nombre}</b></div>
       <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn line sm" onclick="buscarVersion(true)">${ic('girar', 16)}Buscar actualización</button><button class="btn line sm" onclick="abrirNovedades()">Ver lo nuevo</button></div>
@@ -4665,7 +4666,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.9', nombre: 'Eventos y administrador' };
+const VERSION = { num: '1.10', nombre: 'Pedidos en el teléfono' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

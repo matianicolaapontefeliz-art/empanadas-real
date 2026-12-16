@@ -10,6 +10,11 @@
 <title>Haz tu pedido · Empanadas Real</title>
 <link rel="icon" href="../iconos/icono-192.png">
 <link rel="apple-touch-icon" href="../iconos/icono-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Empanadas Real">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(e){}}</script>
 <style>
 @font-face{font-family:"Nunito";font-style:normal;font-weight:400 900;font-display:swap;src:url("../fuentes/nunito-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -306,6 +311,33 @@ textarea.in{min-height:76px;resize:vertical}
 .toast.ver{opacity:1;transform:translate(-50%,0)}
 .esq{border-radius:18px;background:linear-gradient(90deg,#efe6d8 0%,#f7f0e4 50%,#efe6d8 100%);background-size:200% 100%;animation:brillo 1.2s linear infinite;aspect-ratio:3/4}
 @keyframes brillo{to{background-position:-200% 0}}
+/* Aviso para instalar */
+.inst{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--borde);border-radius:22px;box-shadow:0 22px 48px rgba(35,27,22,.24),0 2px 8px rgba(35,27,22,.08);padding:14px 14px 14px 16px;transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s,bottom .45s var(--ease)}
+.inst.ver{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s,bottom .45s var(--ease)}
+.conbarra .inst{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px)}
+.inst-a{display:flex;align-items:center;gap:13px}
+.inst-a img{width:54px;height:54px;border-radius:15px;flex:none;box-shadow:0 4px 12px rgba(35,27,22,.18)}
+.inst-a .tx{flex:1;min-width:0}
+.inst-a b{display:block;font-size:16.5px;font-weight:900;line-height:1.25}
+.inst-a span{display:block;font-size:14px;color:var(--suave);line-height:1.35;margin-top:2px}
+.inst-x{flex:none;align-self:flex-start;width:38px;height:38px;margin:-6px -6px 0 0;border:0;border-radius:50%;background:transparent;color:var(--suave);display:grid;place-items:center}
+.inst-x:active{background:#f2ebe0}
+.inst-b{display:flex;gap:8px;margin-top:12px}
+.inst-b button{flex:1;min-height:46px;border-radius:14px;font-weight:900;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s var(--press)}
+.inst-b button:active{transform:scale(.97)}
+.inst-b .no{border:1px solid var(--borde);background:#fff;color:var(--tinta2)}
+.inst-b .si{border:0;background:linear-gradient(160deg,#a51b1b,var(--vino) 55%,#6e0f0f);color:#fff}
+.ihero{display:flex;align-items:center;gap:14px;padding:4px 0 6px}
+.ihero img{width:64px;height:64px;border-radius:18px;box-shadow:0 6px 16px rgba(35,27,22,.18)}
+.ihero b{display:block;font-size:18px;font-weight:900}
+.ihero span{color:var(--suave);font-size:14.5px}
+.ipasos{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ipasos li{display:flex;align-items:center;gap:12px;background:#faf6ef;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.4}
+.ipasos .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--vino);color:#fff;font-weight:900;font-size:14px;display:grid;place-items:center}
+.ipasos .i{flex:none;width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid var(--borde);display:grid;place-items:center;color:#0a66d8}
+.ipasos .i svg{width:20px;height:20px}
+.inst-pie{display:inline-flex;align-items:center;gap:7px;margin-top:12px;border:1px solid var(--borde);background:#fff;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;color:var(--vino-o)}
+.inst-pie svg{width:18px;height:18px;color:var(--vino)}
 footer{text-align:center;color:var(--suave);font-size:13.5px;padding:10px 16px 140px;line-height:1.7}
 footer a{color:var(--vino);font-weight:800}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -335,6 +367,7 @@ footer a{color:var(--vino);font-weight:800}
 
 <dialog class="hoja" id="hoja" aria-labelledby="hojaT"></dialog>
 <div class="toast" id="toast" role="status"></div>
+<aside class="inst" id="inst" aria-label="Instalar la app" aria-hidden="true"></aside>
 
 <script>
 'use strict';
@@ -363,6 +396,10 @@ const ICO = {
   llama: svg('<path d="M12 3c.8 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1-3.5 2.2-4.5 0 1.8.8 3 2 3.2C11 8.5 10.8 6 12 3z"/>'),
   sarten: svg('<circle cx="9" cy="13" r="6.5"/><path d="M15.5 13H22"/><path d="M7 11.5c.8-.8 2-1 3-.5"/>'),
   cal: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  bajar: svg('<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>', 20, 2.4),
+  compartir: svg('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-1"/>', 20),
+  cuadromas: svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>', 20),
+  puntos: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
   escudo: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 18),
   chat: svg('<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.3z"/>', 20),
   tel: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>', 20),
@@ -606,6 +643,7 @@ const totalDe = ev => lineasDe(ev).reduce((a, l) => a + l.precio * l.cant, 0);
 function pintarBarra(salto) {
   const ev = MODO === 'eventos', ls = lineasDe(ev), n = ls.reduce((a, l) => a + l.cant, 0), b = $('#barra');
   b.classList.toggle('ver', n > 0 && VISTA === 'tienda');
+  document.body.classList.toggle('conbarra', n > 0 && VISTA === 'tienda');
   $('#bTxt').textContent = ev ? 'Ver pedido del evento' : 'Ver mi pedido';
   b.setAttribute('aria-label', (ev ? 'Ver pedido del evento' : 'Ver mi pedido') + ', ' + n + ' en total');
   $('#bCnt').textContent = n; $('#bTot').textContent = dinero(totalDe(ev));
@@ -614,7 +652,7 @@ function pintarBarra(salto) {
 function pintarPie() {
   if (!MENU) return;
   const formas = [MENU.recoger && 'recoges en el local', MENU.domicilio && 'te lo llevamos a domicilio'].filter(Boolean).join(' o ');
-  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}`;
+  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}`;
 }
 /* Qué se ve: la tienda, el seguimiento de un pedido o el panel del administrador */
 function mostrar(v) {
@@ -798,6 +836,7 @@ function verPedido(codigo, token, recien) {
   $('#seguimiento').innerHTML = '<div class="tarjeta"><div class="esq" style="aspect-ratio:auto;height:180px"></div></div>';
   scrollTo(0, 0);
   revisarPedido();
+  if (recien) setTimeout(() => ofrecerInstalar('pedido'), 2500);
 }
 function volverMenu() {
   const venia = VISTA;
@@ -920,6 +959,7 @@ function pintarPanel() {
     <div class="ptabs" role="tablist">${[['nuevos', 'Nuevos'], ['curso', 'En curso'], ['fin', 'Terminados']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="ADM.tab='${k}';pintarPanel()">${t}${k !== 'fin' && g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
     ${ADM.vistos === null && !ADM.error ? '<div class="esq" style="aspect-ratio:auto;height:180px"></div>' : l.length ? l.map(tarjetaAdm).join('') : `<div class="vacio">${vacios[tab]}</div>`}
     <p class="ayuda" style="text-align:center;margin-top:18px">Los pedidos que aceptes aquí pasan solos a <b>Por cobrar</b> en tu app la próxima vez que la abras.</p>
+    ${yaInstalada() ? '' : `<button class="cta sec2" style="margin-top:10px" onclick="abrirInstalar()">${ICO.bajar}Instalar el panel en este teléfono</button>`}
     <button class="cta sec2" style="margin-top:10px" onclick="volverMenu()">Ver la página como cliente</button></div>`;
 }
 function tarjetaAdm(p) {
@@ -973,6 +1013,91 @@ function sonar() {
   } catch (e) {}
 }
 
+/* ============ Instalar en el teléfono ============ */
+let INST = null, INST_ESPERA = '';
+const KI = 'er_instalar_v1';
+const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const enOtraApp = () => /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter/i.test(navigator.userAgent);
+const esTelefono = () => matchMedia('(pointer: coarse)').matches;
+const soportaAviso = 'onbeforeinstallprompt' in window;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); INST = e;
+  if (INST_ESPERA) { const m = INST_ESPERA; INST_ESPERA = ''; ofrecerInstalar(m); }
+});
+addEventListener('appinstalled', () => {
+  INST = null; ocultarInstalar(); if ($('#hoja').dataset.v === 'instalar') cerrarHoja();
+  try { localStorage.setItem(KI, 'instalada'); } catch (e) {}
+  pintarPie(); if (VISTA === 'panel') pintarPanel();
+  toast('¡Listo! Búscala en tu pantalla de inicio');
+});
+function textoInstalar() {
+  return esAdmin() ? ['Instala tu panel en el teléfono', 'Ábrelo a un toque para ver y aceptar los pedidos.']
+    : ['Instala Empanadas Real', 'Pide en dos toques, sin buscar el enlace.'];
+}
+/* Sale sola: al rato de entrar y después de enviar un pedido. Si dicen "Ahora no", espera unos días. */
+function ofrecerInstalar(motivo) {
+  if (yaInstalada() || !location.protocol.startsWith('http')) return;
+  if (motivo === 'inicio' && !esTelefono()) return;
+  let ult = ''; try { ult = localStorage.getItem(KI) || ''; } catch (e) {}
+  if (ult === 'instalada' && !INST) return;
+  const espera = motivo === 'pedido' ? 864e5 : 3 * 864e5;
+  if (+ult && Date.now() - +ult < espera) return;
+  if (soportaAviso && !INST && !enOtraApp()) { INST_ESPERA = motivo; return; } // el navegador aún no dice que se puede instalar
+  if ($('#hoja').open) { setTimeout(() => ofrecerInstalar(motivo), 4000); return; }
+  const [t, d] = textoInstalar(), e = $('#inst');
+  e.innerHTML = `<div class="inst-a"><img src="../iconos/icono-192.png" alt="" width="54" height="54"><div class="tx"><b>${t}</b><span>${d}</span></div>
+    <button class="inst-x" onclick="noInstalar()" aria-label="Cerrar">${ICO.x}</button></div>
+    <div class="inst-b"><button class="no" onclick="noInstalar()">Ahora no</button><button class="si" onclick="instalarYa()">${ICO.bajar}Instalar</button></div>`;
+  e.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => e.classList.add('ver'));
+}
+function ocultarInstalar() { const e = $('#inst'); e.classList.remove('ver'); e.setAttribute('aria-hidden', 'true'); }
+function noInstalar() { ocultarInstalar(); try { localStorage.setItem(KI, String(Date.now())); } catch (e) {} }
+async function instalarYa() {
+  ocultarInstalar();
+  if (!INST) return abrirInstalar();
+  const ev = INST; INST = null;
+  try {
+    ev.prompt();
+    const r = await ev.userChoice;
+    if (r && r.outcome === 'accepted') toast('Instalando… aparecerá en tu pantalla de inicio');
+    else try { localStorage.setItem(KI, String(Date.now())); } catch (e) {}
+  } catch (e) { abrirInstalar(); }
+}
+function abrirInstalar() {
+  ocultarInstalar();
+  if (INST) return instalarYa();
+  try { localStorage.setItem(KI, String(Date.now())); } catch (e) {} // ya vio los pasos: no se lo repetimos enseguida
+  const paso = (n, ico, txt) => `<li><span class="n">${n}</span><span>${txt}</span>${ico ? `<span class="i" style="margin-left:auto">${ico}</span>` : ''}</li>`;
+  const [t] = textoInstalar();
+  let pasos, nota = '';
+  if (enOtraApp()) {
+    pasos = paso(1, ICO.puntos, 'Toca el menú <b>⋯</b> o <b>⋮</b>, arriba a la derecha')
+      + paso(2, '', `Elige <b>Abrir en ${esIOS() ? 'Safari' : 'Chrome'}</b> (o “Abrir en el navegador”)`)
+      + paso(3, '', 'Ahí te sale el botón para instalarla');
+    nota = 'Desde Instagram, Facebook o TikTok no se puede instalar: primero ábrela en tu navegador.';
+  } else if (esIOS()) {
+    pasos = paso(1, ICO.compartir, 'Toca <b>Compartir</b>. En los iPhone nuevos, primero toca <b>⋯</b> abajo a la derecha')
+      + paso(2, ICO.cuadromas, 'Baja y toca <b>Agregar a pantalla de inicio</b>')
+      + paso(3, '', 'Toca <b>Agregar</b>, arriba a la derecha');
+    nota = 'La primera vez que la abras desde tu pantalla, entra con tu número y tu contraseña.';
+  } else if (esTelefono()) {
+    pasos = paso(1, ICO.puntos, 'Toca el menú <b>⋮</b> de Chrome, arriba a la derecha')
+      + paso(2, ICO.cuadromas, 'Toca <b>Instalar app</b> o <b>Agregar a pantalla principal</b>')
+      + paso(3, '', 'Toca <b>Instalar</b>');
+    nota = 'Si la abriste desde WhatsApp, primero toca <b>⋮ → Abrir en Chrome</b>.';
+  } else {
+    pasos = paso(1, ICO.bajar, 'En la barra de arriba, a la derecha, toca el ícono <b>Instalar</b>')
+      + paso(2, ICO.puntos, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>')
+      + paso(3, '', 'Toca <b>Instalar</b>');
+  }
+  abrirHoja('instalar', 'Instala la app', `<div class="ihero"><img src="../iconos/icono-192.png" alt="" width="64" height="64"><div><b>${t}</b><span>Queda en tu pantalla de inicio con el logo, como cualquier app.</span></div></div>
+    <ol class="ipasos">${pasos}</ol>${nota ? `<p class="ayuda" style="margin-top:14px">${nota}</p>` : ''}`,
+    '<button class="cta" onclick="cerrarHoja()">Entendido</button>');
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+
 /* ============ Inicio ============ */
 pintarCuenta();
 if (/^#(para-)?eventos$/.test(location.hash)) MODO = 'eventos';
@@ -980,9 +1105,10 @@ cargarMenu().then(() => {
   const m = location.hash.match(/^#pedido-(ER-[\w-]+)$/);
   const g = m && (ST.pedidos || []).find(p => p.codigo === m[1]);
   if (g) verPedido(g.codigo, g.token);
-  else if (location.hash === '#admin' && esAdmin()) abrirPanel();
+  else if ((location.hash === '#admin' || (yaInstalada() && !location.hash)) && esAdmin()) abrirPanel();
   else pintarEnCurso();
   iniciarAdmin();
+  setTimeout(() => ofrecerInstalar('inicio'), 4500);
 });
 setInterval(() => { if (VISTA === 'tienda' && !document.hidden && !$('#hoja').open) api('/menu').then(m => { MENU = normalizar(m); pintarEstado(); }).catch(() => {}); }, 60000);
 </script>
