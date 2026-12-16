@@ -1,0 +1,10 @@
+{
+  "version": "1.12",
+  "nombre": "Delivery",
+  "fecha": "2026-12-16",
+  "novedades": [
+    "Panel de entregas para el delivery: ve los pedidos a domicilio, la ruta en Google Maps y marca cuando sale y cuando entrega.",
+    "Ves quién lleva cada pedido.",
+    "Aviso para actualizar Haz tu pedido cuando hay una versión nueva."
+  ]
+}

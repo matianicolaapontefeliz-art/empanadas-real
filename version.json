@@ -1,14 +1,19 @@
 {
-  "version": "1.11",
-  "nombre": "Ubicación en el mapa",
+  "version": "1.12",
+  "nombre": "Delivery y frases",
   "fecha": "2026-12-16",
   "novedades": [
-    "Tus clientes entran a su cuenta (o la crean) antes de ver el menú y hacer su pedido.",
-    "En los pedidos a domicilio, el cliente comparte su ubicación exacta con un toque o pega un enlace de Google Maps.",
-    "Cada pedido con ubicación trae el botón Cómo llegar, que abre la ruta en Google Maps.",
-    "Con Mandar al delivery le envías por WhatsApp el pedido, la dirección y la ruta."
+    "Cuentas para tus delivery: los creas en Configuraciones y ellos ven los pedidos a domicilio con la ruta en Google Maps.",
+    "Ves quién lleva cada pedido y cuándo lo entregó.",
+    "Nueva bienvenida al abrir la app: tu logo y una de 20 frases motivadoras de Brian Tracy.",
+    "La app Haz tu pedido ahora avisa cuando hay una versión nueva para actualizar."
   ],
   "historial": [
+    {
+      "version": "1.11",
+      "nombre": "Ubicación en el mapa",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.10",
       "nombre": "Pedidos en el teléfono",

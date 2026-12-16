@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.workers.dev http://127.0.0.1:8799; font-src 'self'; connect-src https://*.workers.dev http://127.0.0.1:8799; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com https://maps.google.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.workers.dev http://127.0.0.1:8799; font-src 'self'; connect-src 'self' https://*.workers.dev http://127.0.0.1:8799; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.google.com https://maps.google.com">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#8f1515">
 <meta name="description" content="Pide tus empanadas, frituras y picaderas para eventos de Empanadas Real. Recoge en el local o recíbelas en tu casa.">
@@ -363,6 +363,41 @@ textarea.in{min-height:76px;resize:vertical}
 .pc-mapa .dl{background:#fff;border:1px solid var(--borde);color:var(--vino-o)}
 .pc-mapa .dl svg{color:#15803d}
 .pc-sinmapa{margin-top:8px;font-size:13px;color:var(--suave)}
+/* Panel del delivery */
+.ptabs.dos{grid-template-columns:1fr 1fr}
+.rep-hola{margin:8px 0 0;color:var(--tinta2);font-size:15px}
+.pcard.mio{border:2px solid var(--vino)}
+.pcard.otro{opacity:.6}
+.rep-pago{display:flex;align-items:center;gap:8px;margin-top:10px;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;background:#eef4ff;color:#1e3a8a}
+.rep-pago.cobrar{background:#fef3c7;color:#713f12}
+.rep-pago svg{flex:none;width:20px;height:20px}
+.rep-dir{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.rep-dir>svg{flex:none;width:22px;height:22px;color:var(--vino);margin-top:1px}
+.rep-dir b{display:block;font-size:16px;line-height:1.3}
+.rep-dir span{display:block;font-size:14px;color:var(--suave)}
+.rep-est{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;font-weight:900;background:#f2ebe0;color:var(--tinta2)}
+.rep-est.ok{background:var(--ok-bg);color:var(--ok)}
+.rep-est svg{width:20px;height:20px}
+.rep-caja{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px;margin-bottom:12px}
+.rep-caja>svg{flex:none;width:28px;height:28px;color:var(--ok)}
+.rep-caja b{font-size:18px}
+.rep-caja span{display:block;font-size:13.5px;color:var(--suave)}
+.pc-rep{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--tinta2);font-weight:700}
+.pc-rep svg,.rep-cli svg{flex:none;width:20px;height:20px;color:var(--vino)}
+.rep-cli{display:flex;align-items:center;gap:10px;background:#f5efe4;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px;color:var(--tinta2)}
+/* Aviso de versión nueva */
+.nver{position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:70;max-width:520px;margin:0 auto;background:var(--tinta);color:#fff;border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(35,27,22,.3);transform:translateY(calc(-100% - 30px));opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s}
+.nver.ver{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s}
+.nver>svg{flex:none;width:26px;height:26px;color:var(--oro)}
+.nver .tx{flex:1;min-width:0;line-height:1.3}
+.nver b{display:block;font-size:15.5px;font-weight:900}
+.nver span{display:block;font-size:13px;color:#d6cfc8}
+.nver .si{flex:none;border:0;border-radius:12px;background:var(--oro);color:#3b0707;font-weight:900;padding:11px 14px;display:flex;align-items:center;gap:6px;transition:transform .12s var(--press)}
+.nver .si:active{transform:scale(.95)}
+.nver .x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#bdb4ab;display:grid;place-items:center;margin-right:-4px}
+.nver .spin{width:16px;height:16px;border-color:rgba(59,7,7,.25);border-top-color:#3b0707}
+.ver-app{display:block;margin-top:6px;font-size:12.5px;color:var(--suave)}
+.ver-app .link{font-size:12.5px;padding:2px 0}
 /* Aviso para instalar */
 .inst{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--borde);border-radius:22px;box-shadow:0 22px 48px rgba(35,27,22,.24),0 2px 8px rgba(35,27,22,.08);padding:14px 14px 14px 16px;transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s,bottom .45s var(--ease)}
 .inst.ver{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s,bottom .45s var(--ease)}
@@ -404,7 +439,7 @@ footer a{color:var(--vino);font-weight:800}
   </div>
   <div class="estado" id="estadoNeg"></div>
 </header>
-<div class="admbar oculto" id="admBar"><div class="admbar-in"><span id="admIco"></span><span id="admTxt">Modo administrador</span><button onclick="abrirPanel()">Abrir panel</button></div></div>
+<div class="admbar oculto" id="admBar"><div class="admbar-in"><span id="admIco"></span><span id="admTxt">Modo administrador</span><button id="admBtn" onclick="abrirPanel()">Abrir panel</button></div></div>
 <div class="encurso oculto" id="enCurso"></div>
 <div class="pegado" id="pegado">
   <div class="modos oculto" id="modos"><div class="modos-in" id="modosIn" role="group" aria-label="Qué quieres pedir"></div></div>
@@ -415,12 +450,14 @@ footer a{color:var(--vino);font-weight:800}
 <main id="eventos" class="oculto"></main>
 <section class="seg-pedido oculto" id="seguimiento" aria-live="polite"></section>
 <section class="oculto" id="panel"></section>
+<section class="oculto" id="reparto"></section>
 <footer id="pie"></footer>
 <button class="barra" id="barra" onclick="abrirCarrito()"><span class="cnt num" id="bCnt">0</span><span class="t" id="bTxt">Ver mi pedido</span><span class="tot num" id="bTot"></span></button>
 
 <dialog class="hoja" id="hoja" aria-labelledby="hojaT"></dialog>
 <div class="toast" id="toast" role="status"></div>
 <aside class="inst" id="inst" aria-label="Instalar la app" aria-hidden="true"></aside>
+<aside class="nver" id="nver" role="status" aria-hidden="true"></aside>
 
 <script>
 'use strict';
@@ -453,6 +490,7 @@ const ICO = {
   mira: svg('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', 20),
   ruta: svg('<path d="M12 2.5l8.5 8.5-8.5 8.5L3.5 11z"/><path d="M9 13v-2a1.5 1.5 0 0 1 1.5-1.5H15M13 7.5l2 2-2 2"/>', 20),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 24),
+  nuevo: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>', 22),
   bajar: svg('<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>', 20, 2.4),
   compartir: svg('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-1"/>', 20),
   cuadromas: svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>', 20),
@@ -710,7 +748,7 @@ function pintarBarra(salto) {
 function pintarPie() {
   if (!MENU) return;
   const formas = [MENU.recoger && 'recoges en el local', MENU.domicilio && 'te lo llevamos a domicilio'].filter(Boolean).join(' o ');
-  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}`;
+  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}<span class="ver-app">Haz tu pedido · versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></span>`;
 }
 /* Qué se ve: la tienda, el seguimiento de un pedido o el panel del administrador */
 const sinCuenta = () => !ST.cuenta || !ST.token;
@@ -726,6 +764,7 @@ function mostrar(v) {
   $('#pegado').classList.toggle('oculto', !t);
   $('#seguimiento').classList.toggle('oculto', v !== 'seguimiento');
   $('#panel').classList.toggle('oculto', v !== 'panel');
+  $('#reparto').classList.toggle('oculto', v !== 'reparto');
   $('#pie').classList.toggle('oculto', v !== 'tienda');
   if (!t) $('#enCurso').classList.add('oculto');
   pintarAdminBar(); pintarBarra();
@@ -923,7 +962,7 @@ function enterEnvia(raiz, btn) { raiz.querySelectorAll('.in').forEach(i => i.add
 /* Antes de ver el menú, el cliente entra a su cuenta o la crea */
 function pintarBienvenida(modo) {
   const box = $('#bienvenida');
-  modo = modo || box.dataset.modo || (ST.yaTuvo ? 'entrar' : 'registro');
+  modo = modo || box.dataset.modo || (ST.yaTuvo || /^#(entregas|admin)$/.test(location.hash) ? 'entrar' : 'registro');
   const reg = modo === 'registro';
   box.dataset.modo = modo; box.dataset.listo = '1';
   const cats = MENU ? [...new Set(MENU.productos.map(p => p.categoria).filter(Boolean))].sort((a, b) => pesoCat(a) - pesoCat(b)) : [];
@@ -967,12 +1006,14 @@ async function enviarCuenta(modo, para, pre = 'a') {
     if (para === 'entrada') {
       vibrar(20); ADM = null;
       if (r.cuenta.admin) { toast('Entraste como administrador'); abrirPanel(); return; }
+      if (r.cuenta.delivery) { toast('Entraste como delivery'); REP = null; abrirReparto(); return; }
       mostrar('tienda'); scrollTo(0, 0); pintarEnCurso();
       toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
       setTimeout(() => ofrecerInstalar('inicio'), 6000);
       return;
     }
     if (r.cuenta.admin) { toast('Entraste como administrador'); ADM = null; if (para === 'pedir') abrirCarrito(); else abrirPanel(); return; }
+    if (r.cuenta.delivery) { toast('Entraste como delivery'); REP = null; if (para === 'pedir') abrirCarrito(); else abrirReparto(); return; }
     toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
     if (para === 'pedir') abrirCarrito(); else abrirMiCuenta();
   } catch (e) { b.disabled = false; b.innerHTML = txtB; err(e.message); }
@@ -982,10 +1023,10 @@ const ESTADO_CLS = { entregado: 'ok', rechazado: 'mal', nuevo: '', aceptado: 'va
 async function abrirMiCuenta() {
   const c = ST.cuenta;
   abrirHoja('micuenta', 'Mi cuenta', `
-    ${c.admin ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirPanel()">${ICO.escudo}Abrir panel de administrador</button>` : ''}
-    <p style="margin:0"><b style="font-size:18px">${esc(c.nombre)}</b><br><span class="num" style="color:var(--suave)">${telBonito(c.tel)}</span>${c.admin ? `<br><span class="badge-adm">${ICO.escudo}Administrador</span>` : ''}</p>
+    ${c.admin ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirPanel()">${ICO.escudo}Abrir panel de administrador</button>` : c.delivery ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirReparto()">${ICO.moto}Abrir mis entregas</button>` : ''}
+    <p style="margin:0"><b style="font-size:18px">${esc(c.nombre)}</b><br><span class="num" style="color:var(--suave)">${telBonito(c.tel)}</span>${c.admin ? `<br><span class="badge-adm">${ICO.escudo}Administrador</span>` : c.delivery ? `<br><span class="badge-adm">${ICO.moto}Delivery</span>` : ''}</p>
     <label class="l">Mis pedidos</label><div class="hist" id="hist"><div class="esq" style="aspect-ratio:auto;height:60px"></div></div>`,
-    '<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button>');
+    `<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button><p class="ver-app" style="text-align:center">Versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></p>`);
   try {
     const r = await api('/cuenta', null, true);
     ST.cuenta = r.cuenta; guardar(); pintarCuenta(); pintarAdminBar();
@@ -997,8 +1038,8 @@ async function abrirMiCuenta() {
 async function salir() {
   try { await api('/cuenta/salir', {}, true); } catch (e) {}
   ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); cerrarHoja();
-  ADM = null; clearTimeout(cargarPanel.t); pintarAdminBar();
-  if (VISTA === 'panel') volverMenu(); else if (VISTA === 'tienda') { mostrar('tienda'); scrollTo(0, 0); }
+  ADM = null; clearTimeout(cargarPanel.t); REP = null; clearTimeout(cargarReparto.t); pintarAdminBar();
+  if (VISTA === 'panel' || VISTA === 'reparto') volverMenu(); else if (VISTA === 'tienda') { mostrar('tienda'); scrollTo(0, 0); }
   toast('Saliste de tu cuenta');
 }
 
@@ -1022,7 +1063,7 @@ function volverMenu() {
   history.replaceState(null, '', location.pathname + location.search + (MODO === 'eventos' ? '#para-eventos' : ''));
   pintarModos(); pintarCats(); pintarEnCurso();
 }
-addEventListener('popstate', () => { if (SEG || VISTA === 'panel') volverMenu(); });
+addEventListener('popstate', () => { if (SEG || VISTA === 'panel' || VISTA === 'reparto') volverMenu(); });
 async function revisarPedido() {
   if (!SEG) return;
   clearTimeout(revisarPedido.t);
@@ -1053,6 +1094,7 @@ function pintarSeguimiento(p) {
     <div class="codigo">Pedido ${esc(p.codigo)}${evt ? ' · Evento' : ''}</div>
     <h1 class="titulo-est">${titulo}</h1><p class="sub-est">${sub}</p>
     ${evt ? `<div class="evbox">${ICO.cal}<div><b>Para tu evento</b><br>${fechaEv(p.evento.fecha)} · ${horaBonita(p.evento.hora)}${p.evento.personas ? ' · ' + p.evento.personas + ' personas' : ''}</div></div>` : ''}
+    ${dom && p.repartidor && ['aceptado', 'preparando', 'listo'].includes(p.estado) ? `<div class="rep-cli">${ICO.moto}<span><b>${esc(p.repartidor)}</b> ${p.estado === 'listo' ? 'va en camino con tu pedido' : 'llevará tu pedido'}</span></div>` : ''}
     ${p.estado === 'rechazado' ? `<div class="rechazo">${p.motivo ? 'Motivo: ' + esc(p.motivo) : 'Escríbenos si tienes dudas.'}</div>` : `<ol class="pasos">${pasos.map((x, k) => `<li class="${k < i || p.estado === 'entregado' ? 'hecho' : k === i ? 'ahora' : ''}"><span class="bo">${k < i || p.estado === 'entregado' ? ICO.ok : k + 1}</span><span class="tx"><b>${x[1]}</b><span>${x[2]}</span></span></li>`).join('')}</ol>`}
     ${p.pago === 'transferencia' && ['aceptado', 'preparando', 'listo'].includes(p.estado) && MENU && MENU.transferencia ? `<div class="cuenta-banco">Transfiere <b class="num">${dinero(p.total)}</b> a:<br>${cuentaHTML()}<br><span style="font-size:13px;color:var(--suave)">Manda el comprobante por WhatsApp.</span></div>` : ''}
     <div class="detalle">${p.items.map(x => `<div class="r"><span>${x.cant} × ${esc(x.nombre)}</span><span class="num">${dinero(x.precio * x.cant)}</span></div>`).join('')}
@@ -1082,9 +1124,17 @@ let ADM = null;
 const EST_ADM = { nuevo: 'Nuevo', aceptado: 'Aceptado', preparando: 'Preparando', listo: 'Listo', entregado: 'Entregado', rechazado: 'Rechazado' };
 const esAdmin = () => !!(ST.cuenta && ST.cuenta.admin && ST.token);
 function pintarAdminBar() {
-  const bar = $('#admBar');
-  bar.classList.toggle('oculto', !esAdmin() || VISTA === 'panel');
-  if (!esAdmin()) return;
+  const bar = $('#admBar'), adm = esAdmin(), del = !adm && esDelivery();
+  bar.classList.toggle('oculto', !(adm || del) || VISTA === 'panel' || VISTA === 'reparto');
+  if (del) {
+    const n = REP ? REP.pedidos.filter(p => p.estado !== 'entregado' && !p.datos.repartidor).length : 0;
+    $('#admIco').innerHTML = ICO.moto;
+    $('#admTxt').innerHTML = n ? `<b>${n}</b> pedido${n > 1 ? 's' : ''} para llevar` : 'Modo delivery';
+    $('#admBtn').textContent = 'Mis entregas'; $('#admBtn').onclick = abrirReparto;
+    return;
+  }
+  if (!adm) return;
+  $('#admBtn').textContent = 'Abrir panel'; $('#admBtn').onclick = abrirPanel;
   $('#admIco').innerHTML = ICO.escudo;
   const n = ADM ? ADM.pedidos.filter(p => p.estado === 'nuevo').length : 0;
   $('#admTxt').innerHTML = n ? `<b>${n}</b> pedido${n > 1 ? 's' : ''} nuevo${n > 1 ? 's' : ''} por aceptar` : 'Modo administrador';
@@ -1150,6 +1200,7 @@ function tarjetaAdm(p) {
     ${dom ? `<div class="pc-dir">${esc(d.direccion)}${d.referencia ? ' · ' + esc(d.referencia) : ''}</div>` : ''}
     ${dom && d.ubicacion ? `<div class="pc-mapa"><a class="ir" href="${esc(linkRuta(d.ubicacion))}" target="_blank" rel="noopener">${ICO.ruta}Cómo llegar</a><a class="dl" href="https://wa.me/?text=${encodeURIComponent(textoDelivery(p))}" target="_blank" rel="noopener">${ICO.chat}Mandar al delivery</a></div>`
       : dom ? '<div class="pc-sinmapa">Sin ubicación en el mapa: guíate por la dirección o llama al cliente.</div>' : ''}
+    ${dom && d.repartidor ? `<div class="pc-rep">${ICO.moto}<span>${p.estado === 'entregado' ? 'Lo entregó' : p.estado === 'listo' ? 'En camino con' : 'Lo lleva'} <b>${esc(String(d.repartidor.nombre || '').split(' ')[0])}</b></span></div>` : ''}
     ${d.nota ? `<div class="pc-nota">${esc(d.nota)}</div>` : ''}
     ${p.estado === 'rechazado' && p.motivo ? `<div class="pc-mot">Motivo: ${esc(p.motivo)}</div>` : ''}
     <div class="pc-c"><span class="num">${telBonito(tel)}</span><a href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent('Hola ' + pn + ', es sobre tu pedido ' + p.codigo + '.')}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a ${esc(d.nombre)}">${ICO.chat}WhatsApp</a><a href="tel:${tel}" aria-label="Llamar a ${esc(d.nombre)}">${ICO.tel}Llamar</a></div>
@@ -1196,6 +1247,144 @@ function sonar() {
   } catch (e) {}
 }
 
+/* ============ Panel del delivery ============ */
+let REP = null;
+const esDelivery = () => !!(ST.cuenta && ST.cuenta.delivery && ST.token);
+function iniciarReparto() { if (!esDelivery() || esAdmin() || REP) return; REP = { tab: 'pend', pedidos: [], yo: null, vistos: null, error: '' }; cargarReparto(); }
+function abrirReparto() {
+  if (!esDelivery()) return;
+  cerrarHoja(); SEG = null; clearTimeout(revisarPedido.t);
+  mostrar('reparto'); history.replaceState(null, '', location.pathname + location.search + '#entregas'); scrollTo(0, 0);
+  if (!REP) REP = { tab: 'pend', pedidos: [], yo: null, vistos: null, error: '' };
+  pintarReparto(); cargarReparto();
+}
+async function cargarReparto() {
+  clearTimeout(cargarReparto.t);
+  if (!esDelivery() || !REP) return;
+  try {
+    const r = await api('/reparto/pedidos', null, true);
+    if (!REP) return;
+    const pend = r.pedidos.filter(p => p.estado !== 'entregado');
+    if (REP.vistos) { const ll = pend.filter(p => !REP.vistos.has(p.id)); if (ll.length) { sonar(); toast(ll.length > 1 ? ll.length + ' pedidos nuevos para entregar' : 'Nuevo pedido para entregar: ' + ll[0].datos.nombre); } }
+    REP.vistos = new Set(r.pedidos.map(p => p.id));
+    Object.assign(REP, { pedidos: r.pedidos, yo: r.yo, error: '' });
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) { if (ST.cuenta) { ST.cuenta.delivery = false; guardar(); } REP = null; pintarAdminBar(); if (VISTA === 'reparto') { volverMenu(); toast(e.message); } return; }
+    if (REP) REP.error = e.message;
+  }
+  pintarAdminBar(); if (VISTA === 'reparto') pintarReparto();
+  cargarReparto.t = setTimeout(cargarReparto, VISTA === 'reparto' && !document.hidden ? 15000 : 45000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && REP && VISTA === 'reparto') cargarReparto(); });
+function gruposRep() {
+  const yo = REP.yo && REP.yo.tel, P = REP.pedidos;
+  const peso = p => p.datos.repartidor ? (p.datos.repartidor.tel === yo ? 0 : 2) : 1;
+  const cuando = p => p.datos.tipo === 'evento' && p.datos.evento ? p.datos.evento.fecha + p.datos.evento.hora : '0';
+  return {
+    pend: P.filter(p => p.estado !== 'entregado').sort((a, b) => peso(a) - peso(b) || cuando(a).localeCompare(cuando(b)) || a.creado - b.creado),
+    hechos: P.filter(p => p.estado === 'entregado' && p.datos.repartidor && p.datos.repartidor.tel === yo).sort((a, b) => b.actualizado - a.actualizado),
+  };
+}
+function pintarReparto() {
+  if (!REP) return;
+  const g = gruposRep(), tab = REP.tab, l = g[tab], pn = String((REP.yo && REP.yo.nombre) || (ST.cuenta && ST.cuenta.nombre) || '').split(' ')[0];
+  const cobrado = g.hechos.filter(p => p.datos.pago !== 'transferencia').reduce((a, p) => a + p.datos.total, 0);
+  const vacios = { pend: 'No hay pedidos para entregar ahora. Cuando el negocio acepte uno a domicilio, suena y aparece aquí.', hechos: 'Todavía no has entregado pedidos hoy.' };
+  $('#reparto').innerHTML = `<div class="pnl">
+    <div class="pnl-h"><div><div class="codigo">${ICO.moto}Delivery</div><h1>Entregas</h1></div></div>
+    <p class="rep-hola">Hola, ${esc(pn)}. Aquí salen los pedidos a domicilio que el negocio ya aceptó.</p>
+    ${REP.error ? `<div class="error">${esc(REP.error)}</div>` : ''}
+    <div class="ptabs dos" role="tablist">${[['pend', 'Por entregar'], ['hechos', 'Entregados hoy']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="REP.tab='${k}';pintarReparto()">${t}${g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
+    ${tab === 'hechos' && cobrado ? `<div class="rep-caja">${ICO.billete}<div>Cobraste <b class="num">${dinero(cobrado)}</b> en efectivo<span>Entrégaselo al negocio al terminar.</span></div></div>` : ''}
+    ${REP.vistos === null && !REP.error ? '<div class="esq" style="aspect-ratio:auto;height:200px"></div>' : l.length ? l.map(tarjetaRep).join('') : `<div class="vacio">${vacios[tab]}</div>`}
+    ${yaInstalada() ? '' : `<button class="cta sec2" style="margin-top:18px" onclick="abrirInstalar()">${ICO.bajar}Instalar en este teléfono</button>`}
+    <button class="cta sec2" style="margin-top:10px" onclick="volverMenu()">Ver el menú</button></div>`;
+}
+function tarjetaRep(p) {
+  const d = p.datos, yo = REP.yo && REP.yo.tel, r = d.repartidor, mio = !!(r && r.tel === yo), otro = !!(r && !mio), hecho = p.estado === 'entregado';
+  const tel = String(d.tel || '').replace(/\D/g, ''), pn = String(d.nombre || '').split(' ')[0], efectivo = d.pago !== 'transferencia';
+  const ruta = d.ubicacion ? linkRuta(d.ubicacion) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.direccion);
+  const EST = { aceptado: 'Aceptado', preparando: 'En la cocina', listo: 'En camino', entregado: 'Entregado' };
+  const quien = r ? String(r.nombre || '').split(' ')[0] : '';
+  const hora = ts => new Date(ts * 1000).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
+  let acc;
+  if (hecho) acc = `<div class="rep-est ok">${ICO.ok}Entregado${r && r.entrego ? ' a las ' + hora(r.entrego) : ''}</div>`;
+  else if (otro) acc = `<div class="rep-est">${ICO.moto}Lo lleva ${esc(quien)}</div>`;
+  else if (!mio) acc = `<button class="bt vino" onclick="accionRep('${p.id}','tomar')">${ICO.moto}Lo llevo yo</button>`;
+  else if (p.estado !== 'listo') acc = `<button class="bt vino" onclick="accionRep('${p.id}','salir')">${ICO.ruta}Salí a entregarlo</button><button class="bt" onclick="accionRep('${p.id}','soltar')">No lo llevo</button>`;
+  else acc = `<button class="bt ok" onclick="confirmarEntrega('${p.id}')">${ICO.ok}Ya lo entregué</button>`;
+  return `<article class="pcard${mio && !hecho ? ' mio' : ''}${otro ? ' otro' : ''}" id="rp-${p.id}">
+    <div class="pc-h"><div><div class="codigo">${esc(p.codigo)} · ${hace(p.creado)}</div><b class="pc-n">${esc(d.nombre)}</b></div>
+      <div class="pc-t"><span class="est ${esc(p.estado)}">${EST[p.estado] || esc(p.estado)}</span><b class="num">${dinero(d.total)}</b></div></div>
+    ${d.tipo === 'evento' && d.evento ? `<div class="pc-ev">${ICO.cal}<span><b>Evento:</b> ${fechaEv(d.evento.fecha)} · ${horaBonita(d.evento.hora)}</span></div>` : ''}
+    ${hecho ? '' : `<div class="rep-pago${efectivo ? ' cobrar' : ''}">${efectivo ? ICO.billete : ICO.banco}<span>${efectivo ? `Cobrar <b class="num">${dinero(d.total)}</b> en efectivo` : 'Paga por transferencia: no cobres efectivo'}</span></div>`}
+    <div class="rep-dir">${ICO.pin}<div><b>${esc(d.direccion)}</b>${d.referencia ? `<span>${esc(d.referencia)}</span>` : ''}</div></div>
+    ${hecho || otro ? '' : `<div class="pc-mapa"><a class="ir" href="${esc(ruta)}" target="_blank" rel="noopener">${ICO.ruta}${d.ubicacion ? 'Cómo llegar' : 'Buscar la dirección en el mapa'}</a></div>
+    ${d.ubicacion ? '' : '<div class="pc-sinmapa">El cliente no compartió su ubicación: llámalo si no encuentras la casa.</div>'}`}
+    <ul class="pc-items">${d.items.map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span></li>`).join('')}</ul>
+    ${d.nota ? `<div class="pc-nota">${esc(d.nota)}</div>` : ''}
+    ${hecho || otro ? '' : `<div class="pc-c"><span class="num">${telBonito(tel)}</span><a href="tel:${tel}" aria-label="Llamar a ${esc(d.nombre)}">${ICO.tel}Llamar</a><a href="https://wa.me/${waNum(tel)}?text=${encodeURIComponent('Hola ' + pn + ', soy el delivery de ' + ((MENU && MENU.negocio) || 'Empanadas Real') + '. Voy con tu pedido ' + p.codigo + '.')}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a ${esc(d.nombre)}">${ICO.chat}WhatsApp</a></div>`}
+    <div class="pc-b">${acc}</div></article>`;
+}
+function confirmarEntrega(id) {
+  const p = REP && REP.pedidos.find(x => x.id === id); if (!p) return;
+  const d = p.datos, efectivo = d.pago !== 'transferencia';
+  abrirHoja('entrega', '¿Ya lo entregaste?', `<p style="margin:0;color:var(--tinta2);font-size:16px">Pedido <b>${esc(p.codigo)}</b> para <b>${esc(d.nombre)}</b>.</p>
+    ${efectivo ? `<div class="rep-pago cobrar" style="margin-top:14px">${ICO.billete}<span>Confirma que cobraste <b class="num">${dinero(d.total)}</b> en efectivo.</span></div>` : '<p class="ayuda">Este pedido se paga por transferencia.</p>'}`,
+    `<button class="cta" style="background:var(--ok)" onclick="accionRep('${p.id}','entregado')">${efectivo ? 'Sí, entregado y cobrado' : 'Sí, ya lo entregué'}</button>`);
+}
+async function accionRep(id, acc) {
+  const btns = document.querySelectorAll('#rp-' + CSS.escape(id) + ' button.bt, #hoja .cta'); btns.forEach(b => b.disabled = true);
+  try {
+    const r = await api('/reparto/' + acc, { id }, true);
+    const p = REP.pedidos.find(x => x.id === id);
+    if (p) { p.estado = r.estado; if (r.repartidor) p.datos.repartidor = r.repartidor; else delete p.datos.repartidor; p.actualizado = Math.floor(Date.now() / 1000); }
+    cerrarHoja(); vibrar(20);
+    toast({ tomar: 'Este pedido lo llevas tú', soltar: 'Lo soltaste: otro delivery lo puede llevar', salir: 'El cliente ya ve que vas en camino', entregado: '¡Entregado! Buen trabajo' }[acc]);
+    pintarReparto(); pintarAdminBar();
+  } catch (e) { cerrarHoja(); toast(e.message); btns.forEach(b => b.disabled = false); if (e.status === 409) cargarReparto(); }
+}
+
+/* ============ Versiones: aviso para actualizar ============ */
+const VERSION_PEDIR = { num: '1.12', nombre: 'Delivery' };
+const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
+const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let NUEVA = null;
+async function buscarVersion(aMano) {
+  if (!location.protocol.startsWith('http')) return;
+  let v = null;
+  try { const r = await fetch('version.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = await r.json(); } catch (e) {}
+  if (!v) { if (aMano) toast('Sin internet: no se pudo revisar'); return; }
+  if (esMasNueva(v.version, VERSION_PEDIR.num)) {
+    NUEVA = v;
+    let saltada = ''; try { saltada = sessionStorage.getItem('er_saltarVer') || ''; } catch (e) {}
+    if (aMano || saltada !== v.version) mostrarNueva();
+  } else if (aMano) toast('Ya tienes la versión más reciente (' + VERSION_PEDIR.num + ')');
+}
+function mostrarNueva() {
+  if (!NUEVA) return;
+  const e = $('#nver');
+  e.innerHTML = `${ICO.nuevo}<div class="tx"><b>Hay una versión nueva</b><span>${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</span></div>
+    <button class="si" id="nverBtn" onclick="actualizarApp()">Actualizar</button><button class="x" onclick="saltarNueva()" aria-label="Ahora no">${ICO.x}</button>`;
+  e.setAttribute('aria-hidden', 'false');
+  ocultarInstalar();
+  requestAnimationFrame(() => e.classList.add('ver'));
+}
+function saltarNueva() { const e = $('#nver'); e.classList.remove('ver'); e.setAttribute('aria-hidden', 'true'); try { sessionStorage.setItem('er_saltarVer', NUEVA.version); } catch (e) {} }
+async function actualizarApp() {
+  const b = $('#nverBtn'); if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span>Un momento'; }
+  try { sessionStorage.setItem('er_actualizada', NUEVA ? NUEVA.version : '1'); } catch (e) {}
+  try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 3000))]); } catch (e) {}
+  location.reload();
+}
+(function avisarActualizada() {
+  let v = ''; try { v = sessionStorage.getItem('er_actualizada') || ''; sessionStorage.removeItem('er_actualizada'); } catch (e) {}
+  if (v) setTimeout(() => toast('¡Listo! Ya tienes la versión ' + VERSION_PEDIR.num), 900);
+})();
+setTimeout(() => buscarVersion(false), 2500);
+setInterval(() => buscarVersion(false), 15 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscarVersion(false); });
+
 /* ============ Instalar en el teléfono ============ */
 let INST = null, INST_ESPERA = '';
 const KI = 'er_instalar_v1';
@@ -1216,11 +1405,12 @@ addEventListener('appinstalled', () => {
 });
 function textoInstalar() {
   return esAdmin() ? ['Instala tu panel en el teléfono', 'Ábrelo a un toque para ver y aceptar los pedidos.']
+    : esDelivery() ? ['Instala tus entregas en el teléfono', 'Ábrelas a un toque y te suena cuando hay un pedido.']
     : ['Instala Empanadas Real', 'Pide en dos toques, sin buscar el enlace.'];
 }
 /* Sale sola: al rato de entrar y después de enviar un pedido. Si dicen "Ahora no", espera unos días. */
 function ofrecerInstalar(motivo) {
-  if (yaInstalada() || !location.protocol.startsWith('http') || sinCuenta()) return;
+  if (yaInstalada() || !location.protocol.startsWith('http') || sinCuenta() || $('#nver').classList.contains('ver')) return;
   if (motivo === 'inicio' && !esTelefono()) return;
   let ult = ''; try { ult = localStorage.getItem(KI) || ''; } catch (e) {}
   if (ult === 'instalada' && !INST) return;
@@ -1289,8 +1479,9 @@ cargarMenu().then(() => {
   const g = m && (ST.pedidos || []).find(p => p.codigo === m[1]);
   if (g) verPedido(g.codigo, g.token);
   else if ((location.hash === '#admin' || (yaInstalada() && !location.hash)) && esAdmin()) abrirPanel();
+  else if ((location.hash === '#entregas' || (yaInstalada() && !location.hash)) && esDelivery()) abrirReparto();
   else { mostrar(VISTA); pintarEnCurso(); }
-  iniciarAdmin();
+  iniciarAdmin(); iniciarReparto();
   setTimeout(() => ofrecerInstalar('inicio'), 4500);
 });
 setInterval(() => { if (VISTA === 'tienda' && !document.hidden && !$('#hoja').open) api('/menu').then(m => { MENU = normalizar(m); pintarEstado(); }).catch(() => {}); }, 60000);
