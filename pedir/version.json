@@ -1,9 +1,21 @@
 {
-  "version": "1.18",
-  "nombre": "Privacidad y borrar cuenta",
+  "version": "1.19",
+  "nombre": "Mis compras y bienvenida",
   "fecha": "2026-12-16",
   "novedades": [
-    "Nueva política de privacidad: qué datos guardamos y para qué.",
-    "En Mi cuenta puedes borrar tu cuenta cuando quieras."
+    "Nuevo botón «Mis compras»: ve todos tus pedidos, lo que pediste y cuánto pagaste, y repite cualquier pedido con un toque.",
+    "Al abrir la app te recibimos con una frase de agradecimiento.",
+    "Los delivery tienen su sección «Pedidos», con el mapa de cada cliente para llevarle su pedido."
+  ],
+  "historial": [
+    {
+      "version": "1.18",
+      "nombre": "Privacidad y borrar cuenta",
+      "fecha": "2026-12-16",
+      "novedades": [
+        "Nueva política de privacidad: qué datos guardamos y para qué.",
+        "En Mi cuenta puedes borrar tu cuenta cuando quieras."
+      ]
+    }
   ]
 }

@@ -4547,7 +4547,7 @@ async function guardarDelivery(nombre, tel, clave) {
   await waApi('/delivery-cuenta', { tel, nombre, clave });
   const t = tienda(); t.repartidores = (t.repartidores || []).filter(r => r.tel !== tel); t.repartidores.push({ tel, nombre }); guardar(); render();
   const pn = nombre.split(' ')[0];
-  const msg = `Hola ${pn}, ya tienes tu cuenta de delivery de ${S.config.negocio}.\n\n1. Abre: ${URL_PEDIR}#entregas\n2. Toca "Ya tengo cuenta"\n3. Número: ${telBonito(telWa(tel))}\n   Contraseña: ${clave}\n\nAhí te salen los pedidos para entregar, con la ruta en Google Maps hasta la casa del cliente.`;
+  const msg = `Hola ${pn}, ya tienes tu cuenta de delivery de ${S.config.negocio}.\n\n1. Abre: ${URL_PEDIR}#entregas\n2. Toca "Ya tengo cuenta"\n3. Número: ${telBonito(telWa(tel))}\n   Contraseña: ${clave}\n\nAhí, en «Pedidos», te salen los pedidos para llevar, con el mapa del cliente y la ruta en Google Maps hasta su casa.`;
   $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Cuenta de ' + esc(pn) + ' lista')}<div class="dlg-b">
     <p style="margin-top:0">Para entrar, ${esc(pn)} necesita su número y esta contraseña:</p>
     <div class="card" style="margin:0;text-align:center"><div class="small muted">Número</div><b class="num" style="font-size:18px">${esc(telBonito(telWa(tel)))}</b>
@@ -4749,7 +4749,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.17', nombre: 'Borrar cuentas de clientes' };
+const VERSION = { num: '1.18', nombre: 'Pedidos para el delivery' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

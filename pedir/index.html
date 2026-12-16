@@ -72,6 +72,10 @@ svg{flex:none}
 .pill i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
 .pill.cerrado i{background:#fca5a5;box-shadow:0 0 0 3px rgba(252,165,165,.25)}
 .pill.suave{background:none;padding-left:4px;color:#f6dfa0}
+.estado-p{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;min-width:0}
+.btn-compras{margin-left:auto;border:1px solid rgba(255,255,255,.3);cursor:pointer;font:inherit;font-size:13.5px;font-weight:800;transition:background .15s,transform .12s var(--press)}
+.btn-compras:active{transform:scale(.96);background:rgba(255,255,255,.22)}
+.btn-compras svg{flex:none}
 
 /* Barra del administrador */
 .admbar{background:#231b16;color:#fff}
@@ -304,6 +308,16 @@ textarea.in{min-height:76px;resize:vertical}
 .est.entregado{background:var(--ok-bg);color:var(--ok)}
 .est.rechazado{background:var(--mal-bg);color:var(--mal)}
 .pc-ev{display:flex;gap:8px;align-items:center;margin-top:10px;background:var(--crema);border:1px solid var(--crema-b);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--vino-o)}
+.cm-volver{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 0;font:inherit;font-weight:900;font-size:15px;color:var(--vino)}
+.cm-t{margin:6px 0 0;font-size:28px;font-weight:900;letter-spacing:-.01em}
+.cm-sub{margin:6px 0 0;color:var(--tinta2);font-size:15px}
+.cm-mes{margin:26px 0 10px;font-size:15px;font-weight:900;color:var(--suave)}
+.cm-f{display:block;font-size:13.5px;color:var(--suave);margin-top:2px}
+.cm-c{font-size:17px;font-weight:900}
+.cm-tot{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px;color:var(--suave)}
+.cm-tot b{font-size:20px;font-weight:900;color:var(--tinta)}
+.cm-motivo{margin:10px 0 0;font-size:14px;background:var(--mal-bg);color:var(--mal);border-radius:10px;padding:8px 10px}
+.pc-items li.mas{color:var(--suave);justify-content:flex-start}
 .pc-items{list-style:none;margin:12px 0 0;padding:10px 12px;background:#faf7f2;border-radius:12px;font-size:14.5px}
 .pc-items li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
 .pc-d{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--tinta2);font-weight:700}
@@ -387,6 +401,12 @@ textarea.in{min-height:76px;resize:vertical}
 /* Panel del delivery */
 .ptabs.dos{grid-template-columns:1fr 1fr}
 .rep-hola{margin:8px 0 0;color:var(--tinta2);font-size:15px}
+.rep-mapa{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--borde);background:#e8eef0}
+.rep-mapa iframe{display:block;width:100%;height:200px;border:0}
+.rep-resumen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.rep-resumen div{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px 14px}
+.rep-resumen b{display:block;font-size:24px;line-height:1.1;color:var(--vino-o)}
+.rep-resumen span{display:block;font-size:13px;color:var(--suave);margin-top:2px}
 .pcard.mio{border:2px solid var(--vino)}
 .pcard.otro{opacity:.6}
 .rep-pago{display:flex;align-items:center;gap:8px;margin-top:10px;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;background:#eef4ff;color:#1e3a8a}
@@ -468,6 +488,31 @@ textarea.in{min-height:76px;resize:vertical}
 .inst-pie svg{width:18px;height:18px;color:var(--vino)}
 footer{text-align:center;color:var(--suave);font-size:13.5px;padding:10px 16px 140px;line-height:1.7}
 footer a{color:var(--vino);font-weight:800}
+/* Bienvenida al abrir: logo y una frase de agradecimiento */
+#intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#fff;background:radial-gradient(130% 90% at 50% 22%,#b01c20 0%,#7a0f12 42%,#3a0607 78%,#1f0304 100%);transition:opacity .6s ease,transform .6s var(--ease);-webkit-tap-highlight-color:transparent;user-select:none}
+#intro.fuera{opacity:0;transform:scale(1.05);pointer-events:none}
+#intro .luz{position:absolute;left:50%;top:30%;width:120vmax;height:120vmax;transform:translate(-50%,-50%) scale(.6);border-radius:50%;background:radial-gradient(circle,rgba(255,214,64,.26) 0%,rgba(255,214,64,.08) 32%,rgba(255,214,64,0) 60%);opacity:0;animation:frLuz 2.4s var(--ease) .1s forwards;pointer-events:none}
+#intro .fr-in{position:relative;width:min(92vw,600px);text-align:center;padding:0 22px;margin-top:-4vh}
+#intro .fr-logo{position:relative;width:min(42vw,176px);aspect-ratio:1;margin:0 auto}
+#intro .fr-logo img{position:absolute;inset:9%;width:82%;height:82%;border-radius:50%;object-fit:cover;background:#000;border:4px solid #fff3c4;box-shadow:0 18px 40px rgba(0,0,0,.4);opacity:0;transform:scale(.82) rotate(-8deg);animation:frLogo .9s cubic-bezier(.2,1.3,.4,1) .15s forwards}
+#intro .fr-logo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#intro .fr-logo circle{fill:none;stroke:#f5c400;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:frAnillo 1.3s cubic-bezier(.65,0,.35,1) .35s forwards}
+#intro .fr-comilla{display:block;height:34px;margin-top:26px;font-family:Georgia,"Times New Roman",serif;font-size:76px;line-height:1;color:#f5c400;opacity:0;animation:frSube .5s ease .8s forwards}
+#intro .fr-q{margin:6px 0 0;font-size:clamp(22px,5.8vw,30px);line-height:1.36;font-weight:800;letter-spacing:-.005em;text-wrap:balance}
+#intro .fr-q .w{display:inline-block;opacity:0;transform:translateY(10px);filter:blur(6px);animation:frPalabra .55s var(--ease) forwards;animation-delay:calc(1s + var(--i) * 60ms)}
+#intro .fr-firma{display:inline-flex;align-items:center;gap:12px;margin-top:22px;font-size:14px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#f5c400;opacity:0;animation:frSube .6s ease forwards;animation-delay:var(--fin)}
+#intro .fr-firma::before,#intro .fr-firma::after{content:"";width:28px;height:1.5px;background:currentColor;opacity:.6}
+#intro .fr-pie{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#intro .fr-barra{width:132px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#intro .fr-barra i{display:block;height:100%;background:#f5c400;transform-origin:left;transform:scaleX(0);animation:frLlena var(--dur) linear forwards}
+#intro .fr-toca{font-size:13px;font-weight:700;color:rgba(255,255,255,.66)}
+@keyframes frLuz{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes frLogo{to{opacity:1;transform:none}}
+@keyframes frAnillo{to{stroke-dashoffset:0}}
+@keyframes frSube{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes frPalabra{to{opacity:1;transform:none;filter:none}}
+@keyframes frLlena{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01ms!important;animation-delay:0s!important}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -478,7 +523,7 @@ footer a{color:var(--vino);font-weight:800}
     <div class="marca"><div class="m1">EMPANADAS</div><div class="m2" id="nomNeg">Real</div><div class="m3" id="lema">Haz tu pedido aquí</div></div>
     <button class="btn-cuenta" id="btnCuenta" onclick="abrirCuenta()"><span class="av" id="avCuenta" aria-hidden="true"></span><span id="txtCuenta">Entrar</span></button>
   </div>
-  <div class="estado" id="estadoNeg"></div>
+  <div class="estado"><div class="estado-p" id="estadoNeg"></div><button class="pill btn-compras oculto" id="btnCompras" onclick="abrirCompras()"></button></div>
 </header>
 <div class="admbar oculto" id="admBar"><div class="admbar-in"><span id="admIco"></span><span id="admTxt">Modo administrador</span><button id="admBtn" onclick="abrirPanel()">Abrir panel</button></div></div>
 <div class="encurso oculto" id="enCurso"></div>
@@ -492,6 +537,7 @@ footer a{color:var(--vino);font-weight:800}
 <section class="seg-pedido oculto" id="seguimiento" aria-live="polite"></section>
 <section class="oculto" id="panel"></section>
 <section class="oculto" id="reparto"></section>
+<section class="oculto" id="compras"></section>
 <footer id="pie"></footer>
 <button class="barra" id="barra" onclick="abrirCarrito()"><span class="cnt num" id="bCnt">0</span><span class="t" id="bTxt">Ver mi pedido</span><span class="tot num" id="bTot"></span></button>
 
@@ -526,6 +572,8 @@ const ICO = {
   bandeja: svg('<path d="M2.5 16h19l-1.6 3.2H4.1z"/><path d="M5 16a7 7 0 0 1 14 0"/><path d="M12 6.5V9"/>'),
   llama: svg('<path d="M12 3c.8 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2.2 1-3.5 2.2-4.5 0 1.8.8 3 2 3.2C11 8.5 10.8 6 12 3z"/>'),
   sarten: svg('<circle cx="9" cy="13" r="6.5"/><path d="M15.5 13H22"/><path d="M7 11.5c.8-.8 2-1 3-.5"/>'),
+  atras: svg('<path d="m15 6-6 6 6 6"/>', 18, 2.6),
+  recibo: svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>', 16, 2.2),
   cal: svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   pin: svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>', 22),
   mira: svg('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', 20),
@@ -825,6 +873,7 @@ function mostrar(v) {
   $('#seguimiento').classList.toggle('oculto', v !== 'seguimiento');
   $('#panel').classList.toggle('oculto', v !== 'panel');
   $('#reparto').classList.toggle('oculto', v !== 'reparto');
+  $('#compras').classList.toggle('oculto', v !== 'compras');
   $('#pie').classList.toggle('oculto', v !== 'tienda');
   if (!t) $('#enCurso').classList.add('oculto');
   pintarAdminBar(); pintarBarra();
@@ -1009,6 +1058,8 @@ function pintarCuenta() {
   $('#txtCuenta').textContent = c ? c.nombre.split(' ')[0] : 'Entrar';
   $('#avCuenta').innerHTML = c ? esc(c.nombre.trim().charAt(0).toUpperCase()) : ICO.persona;
   $('#btnCuenta').setAttribute('aria-label', c ? 'Mi cuenta: ' + c.nombre : 'Entrar o crear cuenta');
+  const bc = $('#btnCompras'); bc.innerHTML = ICO.recibo + 'Mis compras';
+  bc.classList.toggle('oculto', !c || !ST.token || !!c.admin || !!c.delivery);
 }
 function camposCuenta(reg, pre) {
   return `${reg ? `<label class="l" for="${pre}Nom">Tu nombre</label><input class="in" id="${pre}Nom" autocomplete="name" maxlength="60" placeholder="Nombre y apellido">` : ''}
@@ -1083,17 +1134,18 @@ const ESTADO_CLS = { entregado: 'ok', rechazado: 'mal', nuevo: '', aceptado: 'va
 async function abrirMiCuenta() {
   const c = ST.cuenta;
   abrirHoja('micuenta', 'Mi cuenta', `
-    ${c.admin ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirPanel()">${ICO.escudo}Abrir panel de administrador</button>` : c.delivery ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirReparto()">${ICO.moto}Abrir mis entregas</button>` : ''}
+    ${c.admin ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirPanel()">${ICO.escudo}Abrir panel de administrador</button>` : c.delivery ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirReparto()">${ICO.moto}Ir a Pedidos</button>` : ''}
     <p style="margin:0"><b style="font-size:18px">${esc(c.nombre)}</b><br><span class="num" style="color:var(--suave)">${telBonito(c.tel)}</span>${c.admin ? `<br><span class="badge-adm">${ICO.escudo}Administrador</span>` : c.delivery ? `<br><span class="badge-adm">${ICO.moto}Delivery</span>` : ''}</p>
     ${filaAvisos()}
-    <label class="l">Mis pedidos</label><div class="hist" id="hist"><div class="esq" style="aspect-ratio:auto;height:60px"></div></div>`,
+    <label class="l">Mis compras</label><div class="hist" id="hist"><div class="esq" style="aspect-ratio:auto;height:60px"></div></div>`,
     `<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button><p class="ver-app" style="text-align:center">Versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></p>
      <div class="legal"><a href="privacidad.html">Política de privacidad</a>${c.admin ? '' : '<button class="link" onclick="abrirBorrarCuenta()">Borrar mi cuenta</button>'}</div>`);
   try {
     const r = await api('/cuenta', null, true);
     ST.cuenta = r.cuenta; guardar(); pintarCuenta(); pintarAdminBar();
     if (!$('#hist')) return;
-    $('#hist').innerHTML = r.pedidos.length ? r.pedidos.map(p => `<button onclick="verPedido('${esc(p.codigo)}','${esc(p.token)}')"><div><b>${esc(p.codigo)}</b> ${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
+    $('#hist').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 3).map(p => `<button onclick="verPedido('${esc(p.codigo)}','${esc(p.token)}')"><div><b>${esc(p.codigo)}</b> ${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
+      + (c.admin || c.delivery ? '' : `<button class="cta sec2" onclick="abrirCompras()">${ICO.recibo}Ver todas mis compras</button>`)
       : '<p class="ayuda" style="margin:0">Todavía no has hecho pedidos.</p>';
   } catch (e) { if ($('#hist')) $('#hist').innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }
@@ -1134,6 +1186,85 @@ async function salir() {
   toast('Saliste de tu cuenta');
 }
 
+/* ============ Mis compras: todos los pedidos del cliente ============ */
+let COMPRAS = null;
+function abrirCompras(alAbrir) {
+  if (sinCuenta()) return abrirCuenta();
+  cerrarHoja(); SEG = null; clearTimeout(revisarPedido.t);
+  history[alAbrir ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + '#mis-compras');
+  COMPRAS = { lista: [], mas: false, resumen: null, cargando: true, error: '', y: 0 };
+  mostrar('compras'); scrollTo(0, 0); pintarCompras(); cargarCompras();
+}
+async function cargarCompras(mas) {
+  const C = COMPRAS; if (!C) return;
+  C.cargando = true; C.error = ''; if (mas) pintarCompras();
+  try {
+    const antes = mas && C.lista.length ? C.lista[C.lista.length - 1].creado : 0;
+    const r = await api('/cuenta/pedidos' + (antes ? '?antes=' + antes : ''), null, true);
+    if (COMPRAS !== C) return;
+    C.lista = mas ? C.lista.concat(r.pedidos) : r.pedidos; C.mas = !!r.mas; if (r.resumen) C.resumen = r.resumen;
+  } catch (e) { if (COMPRAS !== C) return; C.error = e.message; }
+  C.cargando = false; if (VISTA === 'compras') pintarCompras();
+}
+const mesDe = ts => { const m = new Date(ts * 1000).toLocaleDateString('es-DO', { month: 'long', year: 'numeric' }); return m.charAt(0).toUpperCase() + m.slice(1); };
+function lineasRepetibles(p) {
+  if (!MENU) return [];
+  return (p.items || []).map(i => {
+    if (p.tipo === 'evento') {
+      const e = MENU.eventos && MENU.eventos.productos.find(x => x.id === i.id);
+      return e && i.formato && e[i.formato] && +e[i.formato][i.coccion] > 0 ? { ev: true, k: claveEv(i.id, i.formato, i.coccion), cant: i.cant } : null;
+    }
+    const pr = MENU.productos.find(x => x.id === i.id);
+    return pr && !pr.agotado ? { ev: false, k: i.id, cant: i.cant } : null;
+  }).filter(Boolean);
+}
+function tarjetaCompra(p) {
+  const its = p.items || [], max = 4, ev = p.tipo === 'evento', d = new Date(p.creado * 1000);
+  const fecha = d.toLocaleDateString('es-DO', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
+  const como = (p.entrega === 'domicilio' ? 'A domicilio' : 'Recogido en el local') + ' · ' + (p.pago === 'transferencia' ? 'Transferencia' : 'Efectivo');
+  const repetir = !['nuevo'].includes(p.estado) && lineasRepetibles(p).length > 0;
+  return `<article class="pcard">
+    <div class="pc-h"><div><b class="cm-c num">${esc(p.codigo)}</b>${ev ? ' <span class="tag-ev">Evento</span>' : ''}<span class="cm-f">${esc(fecha)}</span></div>
+      <div class="pc-t"><span class="est ${esc(p.estado)}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></div></div>
+    ${ev && p.evento ? `<div class="pc-ev">${ICO.cal}<span><b>Para el evento:</b> ${fechaEv(p.evento.fecha)} · ${horaBonita(p.evento.hora)}</span></div>` : ''}
+    <ul class="pc-items">${its.slice(0, max).map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${dinero(i.precio * i.cant)}</span></li>`).join('')}${its.length > max ? `<li class="mas">y ${its.length - max} producto${its.length - max > 1 ? 's' : ''} más</li>` : ''}</ul>
+    ${p.estado === 'rechazado' && p.motivo ? `<p class="cm-motivo">Motivo: ${esc(p.motivo)}</p>` : ''}
+    <div class="cm-tot"><span>${como}</span><b class="num">${dinero(p.total)}</b></div>
+    <div class="pc-b"><button class="bt" onclick="verDesdeCompras('${esc(p.codigo)}','${esc(p.token)}')">Ver detalle</button>${repetir ? `<button class="bt vino" onclick="pedirOtraVez('${esc(p.codigo)}')">Pedir otra vez</button>` : ''}</div>
+  </article>`;
+}
+function pintarCompras() {
+  const C = COMPRAS; if (!C || !$('#compras')) return;
+  const r = C.resumen; let lista = '', mes = '';
+  for (const p of C.lista) { const m = mesDe(p.creado); if (m !== mes) { lista += `<h2 class="cm-mes">${esc(m)}</h2>`; mes = m; } lista += tarjetaCompra(p); }
+  const vacio = `<div class="vacio">Todavía no has hecho pedidos. Cuando pidas, aquí verás cada compra con su fecha, lo que pediste y el total.</div><button class="cta" style="margin-top:14px" onclick="volverMenu()">Ver el menú</button>`;
+  $('#compras').innerHTML = `<div class="pnl">
+    <button class="cm-volver" onclick="volverMenu()">${ICO.atras}Volver al menú</button>
+    <h1 class="cm-t">Mis compras</h1>
+    <p class="cm-sub">Todos los pedidos que has hecho con tu cuenta, del más nuevo al más viejo.</p>
+    ${r && r.entregados ? `<div class="rep-resumen"><div><b class="num">${r.entregados}</b><span>${r.entregados === 1 ? 'pedido recibido' : 'pedidos recibidos'}</span></div><div><b class="num">${dinero(r.total)}</b><span>comprado en total</span></div></div>` : ''}
+    ${C.error ? `<div class="error">${esc(C.error)}</div><button class="cta sec2" style="margin-top:10px" onclick="cargarCompras()">Intentar de nuevo</button>` : ''}
+    ${C.lista.length ? lista : C.cargando ? '<div class="esq" style="aspect-ratio:auto;height:180px;margin-top:18px"></div><div class="esq" style="aspect-ratio:auto;height:180px;margin-top:12px"></div>' : C.error ? '' : vacio}
+    ${C.mas ? `<button class="cta sec2" style="margin-top:6px" onclick="cargarCompras(true)" ${C.cargando ? 'disabled' : ''}>${C.cargando ? '<span class="spin"></span>Cargando…' : 'Ver pedidos más viejos'}</button>` : ''}
+  </div>`;
+}
+function verDesdeCompras(codigo, token) {
+  if (COMPRAS) COMPRAS.y = scrollY;
+  verPedido(codigo, token); if (SEG) SEG.desde = 'compras';
+}
+function pedirOtraVez(codigo) {
+  const p = COMPRAS && COMPRAS.lista.find(x => x.codigo === codigo); if (!p) return;
+  const ls = lineasRepetibles(p), faltan = (p.items || []).length - ls.length;
+  if (!ls.length) return toast('Esos productos ya no están en el menú.');
+  for (const l of ls) (l.ev ? ST.carritoEv : ST.carrito)[l.k] = Math.min(99, l.cant);
+  guardar(); vibrar(20);
+  const ev = p.tipo === 'evento';
+  if (MODO !== (ev ? 'eventos' : 'menu')) MODO = ev ? 'eventos' : 'menu';
+  volverMenu(); pintarEstado(); pintarMenu(); pintarEventos(); pintarBarra(true);
+  abrirCarrito();
+  if (faltan) setTimeout(() => toast(faltan === 1 ? 'Un producto de ese pedido ya no está en el menú.' : faltan + ' productos de ese pedido ya no están en el menú.'), 400);
+}
+
 /* ============ Seguimiento ============ */
 let SEG = null;
 function verPedido(codigo, token, recien) {
@@ -1154,7 +1285,10 @@ function volverMenu() {
   history.replaceState(null, '', location.pathname + location.search + (MODO === 'eventos' ? '#para-eventos' : ''));
   pintarModos(); pintarCats(); pintarEnCurso();
 }
-addEventListener('popstate', () => { if (SEG || VISTA === 'panel' || VISTA === 'reparto') volverMenu(); });
+addEventListener('popstate', () => {
+  if (SEG && SEG.desde === 'compras' && COMPRAS) { SEG = null; clearTimeout(revisarPedido.t); mostrar('compras'); pintarCompras(); scrollTo(0, COMPRAS.y || 0); return; }
+  if (SEG || VISTA === 'panel' || VISTA === 'reparto' || VISTA === 'compras') volverMenu();
+});
 async function revisarPedido() {
   if (!SEG) return;
   clearTimeout(revisarPedido.t);
@@ -1222,7 +1356,7 @@ function pintarAdminBar() {
     const n = REP ? REP.pedidos.filter(p => p.estado !== 'entregado' && !p.datos.repartidor).length : 0;
     $('#admIco').innerHTML = ICO.moto;
     $('#admTxt').innerHTML = n ? `<b>${n}</b> pedido${n > 1 ? 's' : ''} para llevar` : 'Modo delivery';
-    $('#admBtn').textContent = 'Mis entregas'; $('#admBtn').onclick = abrirReparto;
+    $('#admBtn').textContent = 'Pedidos'; $('#admBtn').onclick = abrirReparto;
     return;
   }
   if (!adm) return;
@@ -1387,16 +1521,19 @@ function pintarReparto() {
   if (!REP) return;
   const g = gruposRep(), tab = REP.tab, l = g[tab], pn = String((REP.yo && REP.yo.nombre) || (ST.cuenta && ST.cuenta.nombre) || '').split(' ')[0];
   const cobrado = g.hechos.filter(p => p.datos.pago !== 'transferencia').reduce((a, p) => a + p.datos.total, 0);
-  const vacios = { pend: 'No hay pedidos para entregar ahora. Cuando el negocio acepte uno a domicilio, suena y aparece aquí.', hechos: 'Todavía no has entregado pedidos hoy.' };
+  const vacios = { pend: 'No hay pedidos para llevar ahora. Cuando el negocio acepte uno a domicilio, suena y aparece aquí.', hechos: 'Todavía no has entregado pedidos hoy.' };
+  const yo = REP.yo && REP.yo.tel, mios = g.pend.filter(p => p.datos.repartidor && p.datos.repartidor.tel === yo);
+  const porCobrar = mios.filter(p => p.datos.pago !== 'transferencia').reduce((a, p) => a + p.datos.total, 0);
   $('#reparto').innerHTML = `<div class="pnl">
-    <div class="pnl-h"><div><div class="codigo">${ICO.moto}Delivery</div><h1>Entregas</h1></div></div>
-    <p class="rep-hola">Hola, ${esc(pn)}. Aquí salen los pedidos a domicilio que el negocio ya aceptó.</p>
+    <div class="pnl-h"><div><div class="codigo">${ICO.moto}Delivery</div><h1>Pedidos</h1></div></div>
+    <p class="rep-hola">Hola, ${esc(pn)}. Aquí salen los pedidos a domicilio que el negocio ya aceptó, con la ubicación del cliente para llevarlos.</p>
     ${REP.error ? `<div class="error">${esc(REP.error)}</div>` : ''}
-    <div class="ptabs dos" role="tablist">${[['pend', 'Por entregar'], ['hechos', 'Entregados hoy']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="REP.tab='${k}';pintarReparto()">${t}${g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
+    ${REP.vistos === null ? '' : `<div class="rep-resumen"><div><b class="num">${mios.length}</b><span>${mios.length === 1 ? 'pedido llevas tú' : 'pedidos llevas tú'}</span></div><div><b class="num">${dinero(porCobrar)}</b><span>por cobrar en efectivo</span></div></div>`}
+    <div class="ptabs dos" role="tablist">${[['pend', 'Por llevar'], ['hechos', 'Entregados hoy']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="REP.tab='${k}';pintarReparto()">${t}${g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
     ${tab === 'hechos' && cobrado ? `<div class="rep-caja">${ICO.billete}<div>Cobraste <b class="num">${dinero(cobrado)}</b> en efectivo<span>Entrégaselo al negocio al terminar.</span></div></div>` : ''}
     ${REP.vistos === null && !REP.error ? '<div class="esq" style="aspect-ratio:auto;height:200px"></div>' : l.length ? l.map(tarjetaRep).join('') : `<div class="vacio">${vacios[tab]}</div>`}
     ${yaInstalada() ? '' : `<button class="cta sec2" style="margin-top:18px" onclick="abrirInstalar()">${ICO.bajar}Instalar en este teléfono</button>`}
-    <button class="cta sec2" style="margin-top:10px" onclick="volverMenu()">Ver el menú</button></div>`;
+    <button class="cta sec2" style="margin-top:10px" onclick="abrirMiCuenta()">${ICO.persona}Mi cuenta</button></div>`;
 }
 function tarjetaRep(p) {
   const d = p.datos, yo = REP.yo && REP.yo.tel, r = d.repartidor, mio = !!(r && r.tel === yo), otro = !!(r && !mio), hecho = p.estado === 'entregado';
@@ -1417,6 +1554,7 @@ function tarjetaRep(p) {
     ${d.tipo === 'evento' && d.evento ? `<div class="pc-ev">${ICO.cal}<span><b>Evento:</b> ${fechaEv(d.evento.fecha)} · ${horaBonita(d.evento.hora)}</span></div>` : ''}
     ${hecho ? '' : `<div class="rep-pago${efectivo ? ' cobrar' : ''}">${efectivo ? ICO.billete : ICO.banco}<span>${efectivo ? `Cobrar <b class="num">${dinero(d.total)}</b> en efectivo` : 'Paga por transferencia: no cobres efectivo'}</span></div>`}
     <div class="rep-dir">${ICO.pin}<div><b>${esc(d.direccion)}</b>${d.referencia ? `<span>${esc(d.referencia)}</span>` : ''}</div></div>
+    ${!hecho && !otro && d.ubicacion && d.ubicacion.lat != null ? `<div class="rep-mapa"><iframe loading="lazy" src="https://maps.google.com/maps?q=${+d.ubicacion.lat},${+d.ubicacion.lng}&z=16&hl=es&output=embed" referrerpolicy="no-referrer-when-downgrade" title="Ubicación de ${esc(pn)}"></iframe></div>` : ''}
     ${hecho || otro ? '' : `<div class="pc-mapa"><a class="ir" href="${esc(ruta)}" target="_blank" rel="noopener">${ICO.ruta}${d.ubicacion ? 'Cómo llegar' : 'Buscar la dirección en el mapa'}</a></div>
     ${d.ubicacion ? '' : '<div class="pc-sinmapa">El cliente no compartió su ubicación: llámalo si no encuentras la casa.</div>'}`}
     <ul class="pc-items">${d.items.map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span></li>`).join('')}</ul>
@@ -1516,7 +1654,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.18', nombre: 'Privacidad y borrar cuenta' };
+const VERSION_PEDIR = { num: '1.19', nombre: 'Mis compras y bienvenida' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
@@ -1642,6 +1780,62 @@ function abrirInstalar() {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 
 /* ============ Inicio ============ */
+/* ============ Bienvenida al abrir la app: logo y una frase de agradecimiento ============ */
+const FRASES = [
+  'Gracias por preferirnos. Cada empanada la hacemos pensando en ti.',
+  'Qué bueno verte otra vez. Tu antojo está en buenas manos.',
+  'Gracias por confiar en nosotros para llevar sabor a tu mesa.',
+  'Cada pedido tuyo nos ayuda a seguir creciendo. ¡Gracias de corazón!',
+  'Hechas a mano, con cariño y bien calientitas para ti.',
+  'Esta es tu casa de las empanadas en La Romana. ¡Qué bueno tenerte aquí!',
+  'Tu preferencia es nuestro mejor ingrediente.',
+  'Gracias por apoyar un negocio de aquí, hecho por nuestra gente.',
+  'Nos alegra que estés aquí. Pide con calma, del resto nos encargamos nosotros.',
+  'Cada mordida lleva el sabor de nuestra tierra. ¡Gracias por elegirnos!',
+  'Gracias por ser parte de la familia Empanadas Real.',
+  'Tu sonrisa al probarlas es lo que nos mueve cada día.',
+  'Preparamos cada pedido como si fuera para nuestra propia familia.',
+  'Qué alegría tenerte de vuelta. ¿Qué se te antoja hoy?',
+  'Gracias por escogernos entre tantas opciones. No te vamos a fallar.',
+  'Recién hechas, del caldero a tus manos, con el cariño de siempre.',
+  'Tu confianza nos compromete a dar lo mejor en cada pedido.',
+  'Gracias por recomendarnos con tu familia y tus amigos.',
+  'Gracias por darnos la oportunidad de alegrarte el día.',
+  'La calidad que buscas, con el cariño de siempre. ¡Gracias por preferirnos!',
+];
+/* Sale una vez cada vez que se abre la app (no al recargar ni al actualizar), y no para el equipo. */
+function bienvenida() {
+  try { if (sessionStorage.getItem('er_intro')) return; sessionStorage.setItem('er_intro', '1'); } catch (e) {}
+  if (esAdmin() || esDelivery()) return;
+  let i; try { i = parseInt(localStorage.getItem('er_frase'), 10); } catch (e) {}
+  i = Number.isInteger(i) ? (i + 1) % FRASES.length : Math.floor(Math.random() * FRASES.length);
+  try { localStorage.setItem('er_frase', i); } catch (e) {}
+  const frase = FRASES[i], palabras = frase.split(' ');
+  const fin = 1 + palabras.length * .06 + .35, dur = Math.min(7, Math.max(4.5, fin + 1.4 + frase.length * .022));
+  const d = document.createElement('div');
+  d.id = 'intro'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', frase + ' Empanadas Real');
+  d.style.setProperty('--dur', dur + 's'); d.style.setProperty('--fin', fin + 's');
+  d.innerHTML = `<div class="luz"></div>
+    <div class="fr-in">
+      <div class="fr-logo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="100"/></svg><img src="../iconos/logo-ig-512.png" alt=""></div>
+      <span class="fr-comilla" aria-hidden="true">“</span>
+      <p class="fr-q">${palabras.map((w, n) => `<span class="w" style="--i:${n}">${esc(w)}</span>`).join(' ')}</p>
+      <div class="fr-firma">Empanadas Real</div>
+    </div>
+    <div class="fr-pie"><div class="fr-barra"><i></i></div><span class="fr-toca">Toca para entrar</span></div>`;
+  document.body.appendChild(d);
+  let listo = false, t;
+  const tecla = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); salir(); } };
+  const salir = () => {
+    if (listo) return; listo = true; d.classList.add('fuera');
+    document.removeEventListener('keydown', tecla); clearTimeout(t);
+    setTimeout(() => d.remove(), 650);
+  };
+  d.addEventListener('click', salir); document.addEventListener('keydown', tecla);
+  t = setTimeout(salir, (MOV ? dur : Math.max(3.5, dur - 1.5)) * 1000);
+}
+
+bienvenida();
 pintarCuenta();
 if (/^#(para-)?eventos$/.test(location.hash)) MODO = 'eventos';
 cargarMenu().then(() => {
@@ -1649,7 +1843,8 @@ cargarMenu().then(() => {
   const g = m && (ST.pedidos || []).find(p => p.codigo === m[1]);
   if (g) verPedido(g.codigo, g.token);
   else if ((location.hash === '#admin' || (yaInstalada() && !location.hash)) && esAdmin()) abrirPanel();
-  else if ((location.hash === '#entregas' || (yaInstalada() && !location.hash)) && esDelivery()) abrirReparto();
+  else if (esDelivery() && MODO !== 'eventos') abrirReparto();
+  else if (location.hash === '#mis-compras' && !sinCuenta() && !esAdmin()) abrirCompras(true);
   else { mostrar(VISTA); pintarEnCurso(); }
   iniciarAdmin(); iniciarReparto(); revisarAvisos();
   try { if (sessionStorage.getItem('er_borrada')) { sessionStorage.removeItem('er_borrada'); setTimeout(() => toast('Tu cuenta fue borrada. Gracias por haber pedido con nosotros.'), 600); } } catch (e) {}

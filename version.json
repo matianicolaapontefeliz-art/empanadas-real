@@ -1,12 +1,21 @@
 {
-  "version": "1.17",
-  "nombre": "Borrar cuentas de clientes",
+  "version": "1.18",
+  "nombre": "Pedidos para el delivery",
   "fecha": "2026-12-16",
   "novedades": [
-    "En Pedidos en línea → Clientes hay un botón «Borrar cuenta» por si un cliente te pide por WhatsApp que borres sus datos.",
-    "Sus pedidos anteriores quedan en tus ventas, pero sin su nombre, teléfono ni dirección."
+    "Tu delivery entra directo a «Pedidos»: ve los pedidos a domicilio con el mapa del cliente y la ruta para llegar.",
+    "En Haz tu pedido, tus clientes tienen «Mis compras» con todos sus pedidos, y una frase de agradecimiento al abrir la app."
   ],
   "historial": [
+    {
+      "version": "1.17",
+      "nombre": "Borrar cuentas de clientes",
+      "fecha": "2026-12-16",
+      "novedades": [
+        "En Pedidos en línea → Clientes hay un botón «Borrar cuenta» por si un cliente te pide por WhatsApp que borres sus datos.",
+        "Sus pedidos anteriores quedan en tus ventas, pero sin su nombre, teléfono ni dirección."
+      ]
+    },
     {
       "version": "1.16",
       "nombre": "Ícono nuevo",
