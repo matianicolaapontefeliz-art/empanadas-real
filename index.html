@@ -4338,8 +4338,17 @@ async function cargarClientesWeb() {
       <p class="small muted" style="margin-top:0">Las contraseñas están cifradas: nadie puede verlas. Si un cliente olvida la suya, genérale una nueva y mándasela por WhatsApp.</p>
       ${j.cuentas.length ? j.cuentas.map(c => `<div class="wchk" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(c.nombre)}</b><br><span class="small muted">${esc(telBonito(telWa(c.tel)))} · ${c.pedidos} pedido${c.pedidos === 1 ? '' : 's'}${c.direccion ? ' · ' + esc(c.direccion) : ''}</span></div>
         ${c.admin ? `<span class="badge n">${ic('escudo', 14)}Administrador</span>` : c.delivery ? `<span class="badge n">${ic('proveedores', 14)}Delivery</span>` : `<button class="btn line sm" onclick="historialTel('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Ver compras</button>`}
-        <button class="btn line sm" onclick="nuevaClaveCliente('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Nueva contraseña</button></div>`).join('') : '<p class="muted">Todavía nadie ha creado su cuenta.</p>'}</div>`;
+        <button class="btn line sm" onclick="nuevaClaveCliente('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Nueva contraseña</button>
+        ${c.admin ? '' : `<button class="btn line sm" style="color:var(--rojo,#b42318)" onclick="borrarCuentaCliente('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Borrar cuenta</button>`}</div>`).join('') : '<p class="muted">Todavía nadie ha creado su cuenta.</p>'}</div>`;
   } catch (e) { box.innerHTML = `<div class="card">No se pudo cargar: ${esc(e.message)}</div>`; }
+}
+/* Si un cliente pide por WhatsApp que borres su cuenta (lo exigen las tiendas de apps) */
+async function borrarCuentaCliente(tel, nombre) {
+  if (!confirm('¿Borrar la cuenta de ' + nombre + '?\n\nSe borran su nombre, teléfono, dirección y contraseña. Sus pedidos anteriores quedan en tus ventas, pero sin sus datos. No se puede deshacer.')) return;
+  try {
+    await waApi('/cuenta-borrar', { tel });
+    toast('Cuenta de ' + nombre + ' borrada'); cargarClientesWeb();
+  } catch (e) { aviso('No se pudo: ' + e.message); }
 }
 async function nuevaClaveCliente(tel, nombre) {
   if (!confirm('¿Crear una contraseña nueva para ' + nombre + '? La anterior dejará de servir.')) return;
@@ -4740,7 +4749,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.16', nombre: 'Ícono nuevo' };
+const VERSION = { num: '1.17', nombre: 'Borrar cuentas de clientes' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

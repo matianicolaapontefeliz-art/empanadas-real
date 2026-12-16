@@ -1,8 +1,9 @@
 {
-  "version": "1.17",
-  "nombre": "Ícono nuevo",
+  "version": "1.18",
+  "nombre": "Privacidad y borrar cuenta",
   "fecha": "2026-12-16",
   "novedades": [
-    "Ícono nuevo con nuestro logo."
+    "Nueva política de privacidad: qué datos guardamos y para qué.",
+    "En Mi cuenta puedes borrar tu cuenta cuando quieras."
   ]
 }

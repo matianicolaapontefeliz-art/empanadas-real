@@ -1,12 +1,17 @@
 {
-  "version": "1.16",
-  "nombre": "Ícono nuevo",
+  "version": "1.17",
+  "nombre": "Borrar cuentas de clientes",
   "fecha": "2026-12-16",
   "novedades": [
-    "El ícono de la app ahora es el logo de Instagram, igual que en Haz tu pedido.",
-    "Si en tu pantalla todavía ves el ícono viejo: quita la app de la pantalla de inicio y vuelve a instalarla."
+    "En Pedidos en línea → Clientes hay un botón «Borrar cuenta» por si un cliente te pide por WhatsApp que borres sus datos.",
+    "Sus pedidos anteriores quedan en tus ventas, pero sin su nombre, teléfono ni dirección."
   ],
   "historial": [
+    {
+      "version": "1.16",
+      "nombre": "Ícono nuevo",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.15",
       "nombre": "Logo nuevo",

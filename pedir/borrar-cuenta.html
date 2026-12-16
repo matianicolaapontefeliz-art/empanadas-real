@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://empanadas-whatsapp.whatsapp-servidor.workers.dev http://127.0.0.1:8799; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>/* Nadie puede meter esta página dentro de otra para engañar con clics */ if (window.top !== window.self) { document.documentElement.style.visibility = "hidden"; try { window.top.location.replace(location.href); } catch (e) {} }</script>
+<meta name="theme-color" content="#8f1515">
+<meta name="description" content="Cómo borrar tu cuenta de Haz tu pedido, la app de Empanadas Real, y qué datos se borran.">
+<title>Borrar mi cuenta · Haz tu pedido · Empanadas Real</title>
+<link rel="icon" href="../iconos/logo-ig-192.png">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="volver" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver a Haz tu pedido</a>
+  <div class="marca"><img src="../logo.png" alt="Logo de Empanadas Real" width="56" height="56"><div><small>Haz tu pedido · Empanadas Real</small><h1>Borrar mi cuenta</h1></div></div>
+</div></header>
+<main>
+  <div class="resumen"><p>Puedes borrar tu cuenta de <b>Haz tu pedido</b> cuando quieras, gratis y sin dar explicaciones.</p></div>
+
+  <h2>Qué se borra</h2>
+  <ul>
+    <li>Tu nombre, tu número de teléfono y tu contraseña.</li>
+    <li>Tu dirección, tu referencia y tu ubicación.</li>
+    <li>Los avisos de pedidos en tu teléfono.</li>
+    <li>Los mensajes que nos hayas mandado por WhatsApp desde ese número.</li>
+  </ul>
+  <h2>Qué se queda</h2>
+  <p>Tus pedidos anteriores quedan en nuestro registro de ventas (lo que se vendió, el total y la fecha), pero <b>sin tu nombre, tu teléfono, tu dirección, tu ubicación ni tu nota</b>. Nadie podrá saber que eran tuyos.</p>
+  <p>Si tienes un pedido en curso, espera a recibirlo antes de borrar tu cuenta.</p>
+
+  <h2>Cómo borrarla</h2>
+  <div class="tarjeta"><div class="paso"><span class="n">1</span><div><h3>Desde la app</h3><p style="margin:0">Abre <b>Haz tu pedido</b>, toca tu nombre arriba (<b>Mi cuenta</b>) y abajo toca <b>Borrar mi cuenta</b>.</p></div></div></div>
+
+  <div class="tarjeta"><div class="paso"><span class="n">2</span><div style="flex:1;min-width:0"><h3>Desde aquí</h3><p style="margin:0">Escribe el teléfono y la contraseña de tu cuenta.</p>
+    <label for="tel">Teléfono</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
+    <label for="cla">Contraseña</label><input id="cla" type="password" autocomplete="current-password" maxlength="100">
+    <button class="cta" id="btn" type="button">Borrar mi cuenta para siempre</button>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </div></div></div>
+
+  <div class="tarjeta"><div class="paso"><span class="n">3</span><div><h3>Si olvidaste tu contraseña</h3><p style="margin:0">Escríbenos por WhatsApp al <a href="https://wa.me/18098714484?text=Hola%2C%20quiero%20borrar%20mi%20cuenta%20de%20Haz%20tu%20pedido." rel="noopener">809-871-4484</a> <b>desde el número de tu cuenta</b> y pídenos que la borremos. Lo hacemos en un máximo de 7 días y te avisamos.</p></div></div></div>
+
+  <p class="pie"><a href="privacidad.html">Política de privacidad</a> · Empanadas Real · La Romana, República Dominicana</p>
+</main>
+<script>
+const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const SERVIDOR = (LOCAL && new URLSearchParams(location.search).get('servidor')) || 'https://empanadas-whatsapp.whatsapp-servidor.workers.dev';
+const $ = id => document.getElementById(id);
+function decir(texto, bien) { $('msg').innerHTML = ''; const d = document.createElement('div'); d.className = 'msg ' + (bien ? 'ok' : 'mal'); d.textContent = texto; $('msg').appendChild(d); }
+async function pedir(ruta, datos, token) {
+  const h = { 'Content-Type': 'application/json' }; if (token) h.Authorization = 'Cliente ' + token;
+  let r; try { r = await fetch(SERVIDOR + ruta, { method: 'POST', headers: h, body: JSON.stringify(datos) }); }
+  catch (e) { throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error || 'No se pudo. Intenta de nuevo.');
+  return j;
+}
+async function borrar() {
+  const tel = $('tel').value.replace(/\D/g, ''), clave = $('cla').value;
+  if (tel.length < 10) { $('tel').focus(); return decir('Escribe tu número completo (10 números).'); }
+  if (!clave) { $('cla').focus(); return decir('Escribe tu contraseña.'); }
+  if (!confirm('¿Seguro que quieres borrar tu cuenta? No se puede deshacer.')) return;
+  const b = $('btn'); b.disabled = true; b.textContent = 'Borrando…';
+  try {
+    const s = await pedir('/cuenta/entrar', { tel, clave });
+    await pedir('/cuenta/borrar', { clave }, s.token);
+    /* Si en este mismo teléfono estaba abierta esa cuenta, se olvida también aquí */
+    try { const st = JSON.parse(localStorage.getItem('er_cliente_v1') || 'null'); if (st && st.cuenta && String(st.cuenta.tel).replace(/\D/g, '').endsWith(tel.slice(-10))) localStorage.removeItem('er_cliente_v1'); } catch (e) {}
+    $('tel').value = ''; $('cla').value = '';
+    b.textContent = 'Cuenta borrada';
+    decir('Listo: tu cuenta fue borrada. Gracias por haber pedido con nosotros.', true);
+  } catch (e) { b.disabled = false; b.textContent = 'Borrar mi cuenta para siempre'; decir(e.message); }
+}
+$('btn').addEventListener('click', borrar);
+$('cla').addEventListener('keydown', e => { if (e.key === 'Enter') borrar(); });
+</script>
+</body>
+</html>

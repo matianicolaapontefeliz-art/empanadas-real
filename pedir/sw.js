@@ -1,7 +1,7 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-8';
-const BASE = ['./', 'manifest.json', '../logo.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
+const CACHE = 'er-pedir-9';
+const BASE = ['./', 'manifest.json', 'legal.css', '../logo.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
 });
@@ -13,12 +13,14 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // los pedidos y el menú van directo al servidor
   if (url.pathname.endsWith('/version.json')) return; // la versión siempre se pregunta a internet
-  const nav = req.mode === 'navigate', clave = nav ? './' : req;
+  /* La pantalla principal se guarda como './'; las otras páginas (privacidad, borrar cuenta) con su propio nombre */
+  const nav = req.mode === 'navigate', raiz = nav && /\/(index\.html)?$/.test(url.pathname);
+  const clave = raiz ? './' : nav ? url.origin + url.pathname : req;
   e.respondWith(
     fetch(nav ? req.url : req, nav ? { cache: 'no-cache', credentials: 'same-origin' } : undefined).then(res => {
       if (res.ok && res.type === 'basic') { const copia = res.clone(); caches.open(CACHE).then(c => c.put(clave, copia)); }
       return res;
-    }).catch(() => caches.match(clave, { ignoreSearch: true }).then(r => r || caches.match('./')))
+    }).catch(() => caches.match(clave, { ignoreSearch: true }).then(r => r || (nav ? caches.match('./') : undefined)))
   );
 });
 

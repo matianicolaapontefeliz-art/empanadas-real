@@ -213,6 +213,11 @@ textarea.in{min-height:76px;resize:vertical}
 .cta:disabled{filter:grayscale(.6);opacity:.6;box-shadow:none}
 .cta.sec2{background:#fff;color:var(--vino-o);border:1.5px solid var(--crema-b);box-shadow:none}
 .cta.oscuro{background:#231b16;box-shadow:0 8px 20px rgba(35,27,22,.25)}
+.cta.borrar{background:#b42318;box-shadow:0 8px 20px rgba(180,35,24,.22)}
+.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:10px;font-size:12.5px}
+.legal a,.legal .link{color:var(--suave);font-weight:700;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+.borrar-lista{margin:12px 0 4px;padding-left:20px;color:var(--tinta2);line-height:1.5}
+.borrar-lista li{margin:4px 0}
 .cta.oscuro svg{color:var(--oro)}
 .link{border:0;background:none;color:var(--vino);font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .error{background:var(--mal-bg);color:var(--mal);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin-top:12px}
@@ -803,7 +808,7 @@ function pintarBarra(salto) {
 function pintarPie() {
   if (!MENU) return;
   const formas = [MENU.recoger && 'recoges en el local', MENU.domicilio && 'te lo llevamos a domicilio'].filter(Boolean).join(' o ');
-  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}<span class="ver-app">Haz tu pedido · versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></span>`;
+  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}<span class="ver-app">Haz tu pedido · versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></span><span class="legal"><a href="privacidad.html">Política de privacidad</a><a href="borrar-cuenta.html">Borrar mi cuenta</a></span>`;
 }
 /* Qué se ve: la tienda, el seguimiento de un pedido o el panel del administrador */
 const sinCuenta = () => !ST.cuenta || !ST.token;
@@ -1009,7 +1014,7 @@ function camposCuenta(reg, pre) {
   return `${reg ? `<label class="l" for="${pre}Nom">Tu nombre</label><input class="in" id="${pre}Nom" autocomplete="name" maxlength="60" placeholder="Nombre y apellido">` : ''}
     <label class="l" for="${pre}Tel">Teléfono (WhatsApp)</label><input class="in num" id="${pre}Tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
     <label class="l" for="${pre}Cla">Contraseña</label><div class="cla"><input class="in" id="${pre}Cla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}"><button type="button" onclick="verClave('${pre}Cla',this)" aria-pressed="false">Mostrar</button></div>
-    ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
+    ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p><p class="ayuda">Al crear tu cuenta aceptas nuestra <a href="privacidad.html" style="color:var(--vino);font-weight:800">política de privacidad</a>.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
     <div id="${pre}Err"></div>`;
 }
 function verClave(id, b) { const i = $('#' + id), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); }
@@ -1082,7 +1087,8 @@ async function abrirMiCuenta() {
     <p style="margin:0"><b style="font-size:18px">${esc(c.nombre)}</b><br><span class="num" style="color:var(--suave)">${telBonito(c.tel)}</span>${c.admin ? `<br><span class="badge-adm">${ICO.escudo}Administrador</span>` : c.delivery ? `<br><span class="badge-adm">${ICO.moto}Delivery</span>` : ''}</p>
     ${filaAvisos()}
     <label class="l">Mis pedidos</label><div class="hist" id="hist"><div class="esq" style="aspect-ratio:auto;height:60px"></div></div>`,
-    `<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button><p class="ver-app" style="text-align:center">Versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></p>`);
+    `<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button><p class="ver-app" style="text-align:center">Versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></p>
+     <div class="legal"><a href="privacidad.html">Política de privacidad</a>${c.admin ? '' : '<button class="link" onclick="abrirBorrarCuenta()">Borrar mi cuenta</button>'}</div>`);
   try {
     const r = await api('/cuenta', null, true);
     ST.cuenta = r.cuenta; guardar(); pintarCuenta(); pintarAdminBar();
@@ -1090,6 +1096,34 @@ async function abrirMiCuenta() {
     $('#hist').innerHTML = r.pedidos.length ? r.pedidos.map(p => `<button onclick="verPedido('${esc(p.codigo)}','${esc(p.token)}')"><div><b>${esc(p.codigo)}</b> ${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
       : '<p class="ayuda" style="margin:0">Todavía no has hecho pedidos.</p>';
   } catch (e) { if ($('#hist')) $('#hist').innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+}
+/* Borrar la cuenta (lo exigen Google Play y la App Store) */
+function abrirBorrarCuenta() {
+  abrirHoja('borrar', 'Borrar mi cuenta', `
+    <p style="margin:0;color:var(--tinta2)">Si borras tu cuenta:</p>
+    <ul class="borrar-lista">
+      <li>Se borran tu nombre, tu teléfono, tu dirección, tu ubicación y tu contraseña.</li>
+      <li>Dejarán de llegarte avisos de pedidos.</li>
+      <li>Tus pedidos anteriores quedan en el registro de ventas del negocio, pero <b>sin tus datos</b>.</li>
+      <li><b>No se puede deshacer.</b> Para volver a pedir tendrás que crear una cuenta nueva.</li>
+    </ul>
+    <label class="l" for="bCla">Escribe tu contraseña para confirmar</label><div class="cla"><input class="in" id="bCla" type="password" autocomplete="current-password" maxlength="100"><button type="button" onclick="verClave('bCla',this)" aria-pressed="false">Mostrar</button></div>
+    <div id="bErr"></div>`,
+    `<button class="cta borrar" id="bBtn" onclick="borrarMiCuenta()">Borrar mi cuenta para siempre</button>
+     <button class="cta sec2" style="margin-top:10px" onclick="abrirMiCuenta()">No, volver</button>`);
+  setTimeout(() => $('#bCla')?.focus(), 80);
+  enterEnvia($('#hoja'), '#bBtn');
+}
+async function borrarMiCuenta() {
+  const clave = $('#bCla').value, err = m => { $('#bErr').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; };
+  if (!clave) { $('#bCla').focus(); return err('Escribe tu contraseña.'); }
+  const b = $('#bBtn'), txtB = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Borrando…';
+  try {
+    await api('/cuenta/borrar', { clave }, true);
+  } catch (e) { b.disabled = false; b.innerHTML = txtB; return err(e.message); }
+  try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  try { localStorage.removeItem(K); sessionStorage.setItem('er_borrada', '1'); } catch (e) {}
+  location.replace(location.pathname);
 }
 async function salir() {
   if (ST.avisos) await quitarAvisos(true);
@@ -1482,7 +1516,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.17', nombre: 'Ícono nuevo' };
+const VERSION_PEDIR = { num: '1.18', nombre: 'Privacidad y borrar cuenta' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
@@ -1618,6 +1652,7 @@ cargarMenu().then(() => {
   else if ((location.hash === '#entregas' || (yaInstalada() && !location.hash)) && esDelivery()) abrirReparto();
   else { mostrar(VISTA); pintarEnCurso(); }
   iniciarAdmin(); iniciarReparto(); revisarAvisos();
+  try { if (sessionStorage.getItem('er_borrada')) { sessionStorage.removeItem('er_borrada'); setTimeout(() => toast('Tu cuenta fue borrada. Gracias por haber pedido con nosotros.'), 600); } } catch (e) {}
   setTimeout(() => ofrecerInstalar('inicio'), 4500);
 });
 setInterval(() => { if (VISTA === 'tienda' && !document.hidden && !$('#hoja').open) api('/menu').then(m => { MENU = normalizar(m); pintarEstado(); }).catch(() => {}); }, 60000);
