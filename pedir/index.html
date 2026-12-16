@@ -9,10 +9,10 @@
 <meta name="theme-color" content="#8f1515">
 <meta name="description" content="Pide tus empanadas, frituras y picaderas para eventos de Empanadas Real. Recoge en el local o recíbelas en tu casa.">
 <title>Haz tu pedido · Empanadas Real</title>
-<link rel="icon" href="../iconos/icono-192.png">
-<link rel="apple-touch-icon" href="../iconos/apple-icono-180.png">
-<link rel="apple-touch-icon" sizes="167x167" href="../iconos/apple-icono-167.png">
-<link rel="apple-touch-icon" sizes="152x152" href="../iconos/apple-icono-152.png">
+<link rel="icon" href="../iconos/logo-ig-192.png">
+<link rel="apple-touch-icon" href="../iconos/apple-logo-ig-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="../iconos/apple-logo-ig-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="../iconos/apple-logo-ig-152.png">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="../iconos/inicio/inicio-640x1136.jpg">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="../iconos/inicio/inicio-750x1334.jpg">
 <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="../iconos/inicio/inicio-1242x2208.jpg">
@@ -551,7 +551,7 @@ function dinero(n) {
   const d = MENU ? MENU.decimales : 0;
   return (MENU ? MENU.moneda : 'RD$') + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
-const img = p => p.img ? SERVIDOR + p.img : '../iconos/icono-192.png';
+const img = p => p.img ? SERVIDOR + p.img : '../iconos/logo-ig-192.png';
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('ver'), 2800); }
 function vibrar(ms = 12) { try { navigator.vibrate?.(ms); } catch (e) {} }
 const telBonito = t => { const d = String(t || ''); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d; };
@@ -1482,7 +1482,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.16', nombre: 'Logo nuevo' };
+const VERSION_PEDIR = { num: '1.17', nombre: 'Ícono nuevo' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
@@ -1555,7 +1555,7 @@ function ofrecerInstalar(motivo) {
   if (soportaAviso && !INST && !enOtraApp()) { INST_ESPERA = motivo; return; } // el navegador aún no dice que se puede instalar
   if ($('#hoja').open) { setTimeout(() => ofrecerInstalar(motivo), 4000); return; }
   const [t, d] = textoInstalar(), e = $('#inst');
-  e.innerHTML = `<div class="inst-a"><img src="../iconos/icono-192.png" alt="" width="54" height="54"><div class="tx"><b>${t}</b><span>${d}</span></div>
+  e.innerHTML = `<div class="inst-a"><img src="../iconos/logo-ig-192.png" alt="" width="54" height="54"><div class="tx"><b>${t}</b><span>${d}</span></div>
     <button class="inst-x" onclick="noInstalar()" aria-label="Cerrar">${ICO.x}</button></div>
     <div class="inst-b"><button class="no" onclick="noInstalar()">Ahora no</button><button class="si" onclick="instalarYa()">${ICO.bajar}Instalar</button></div>`;
   e.setAttribute('aria-hidden', 'false');
@@ -1601,7 +1601,7 @@ function abrirInstalar() {
       + paso(2, ICO.puntos, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>')
       + paso(3, '', 'Toca <b>Instalar</b>');
   }
-  abrirHoja('instalar', 'Instala la app', `<div class="ihero"><img src="../iconos/icono-192.png" alt="" width="64" height="64"><div><b>${t}</b><span>Queda en tu pantalla de inicio con el logo, como cualquier app.</span></div></div>
+  abrirHoja('instalar', 'Instala la app', `<div class="ihero"><img src="../iconos/logo-ig-192.png" alt="" width="64" height="64"><div><b>${t}</b><span>Queda en tu pantalla de inicio con el logo, como cualquier app.</span></div></div>
     <ol class="ipasos">${pasos}</ol>${nota ? `<p class="ayuda" style="margin-top:14px">${nota}</p>` : ''}`,
     '<button class="cta" onclick="cerrarHoja()">Entendido</button>');
 }

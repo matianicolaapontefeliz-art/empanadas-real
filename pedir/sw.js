@@ -1,7 +1,7 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-7';
-const BASE = ['./', 'manifest.json', '../logo.png', '../iconos/icono-192.png', '../iconos/icono-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
+const CACHE = 'er-pedir-8';
+const BASE = ['./', 'manifest.json', '../logo.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
 });
@@ -32,7 +32,7 @@ self.addEventListener('push', e => {
     if (viendo) { viendo.postMessage({ tipo: 'aviso', ...m }); return; } // la página está abierta: ella misma lo muestra
     await self.registration.showNotification(m.title || 'Empanadas Real', {
       body: m.body || 'Tu pedido cambió.', tag: m.tag || 'pedido', renotify: true, lang: 'es',
-      icon: '../iconos/icono-192.png', badge: '../iconos/insignia-96.png', vibrate: [80, 60, 80],
+      icon: '../iconos/logo-ig-192.png', badge: '../iconos/insignia-96.png', vibrate: [80, 60, 80],
       data: { url: m.url || './', codigo: m.codigo || '' },
     });
   })());

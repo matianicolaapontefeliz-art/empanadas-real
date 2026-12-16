@@ -1,12 +1,17 @@
 {
-  "version": "1.15",
-  "nombre": "Logo nuevo",
+  "version": "1.16",
+  "nombre": "Ícono nuevo",
   "fecha": "2026-12-16",
   "novedades": [
-    "El logo de Instagram ahora es el logo de la app: arriba en el menú, al abrir la app, en el ícono y en la pantalla de carga.",
-    "Para ver el ícono nuevo en el teléfono, borra la app de la pantalla de inicio y vuelve a instalarla."
+    "El ícono de la app ahora es el logo de Instagram, igual que en Haz tu pedido.",
+    "Si en tu pantalla todavía ves el ícono viejo: quita la app de la pantalla de inicio y vuelve a instalarla."
   ],
   "historial": [
+    {
+      "version": "1.15",
+      "nombre": "Logo nuevo",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.14",
       "nombre": "Más segura y mejor en el teléfono",

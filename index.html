@@ -11,9 +11,9 @@
 <title>Empanadas Real · Ventas y gastos</title>
 <link rel="icon" id="fav">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="iconos/apple-icono-180.png">
-<link rel="apple-touch-icon" sizes="167x167" href="iconos/apple-icono-167.png">
-<link rel="apple-touch-icon" sizes="152x152" href="iconos/apple-icono-152.png">
+<link rel="apple-touch-icon" href="iconos/apple-logo-ig-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="iconos/apple-logo-ig-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="iconos/apple-logo-ig-152.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Empanadas Real">
@@ -1895,7 +1895,7 @@ function render() {
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nWeb ? `<span class="cnt nuevo" title="Pedidos nuevos">${nWeb}</span>` : nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
     return `<button class="nav ${UI.vista === k ? 'on' : ''}" onclick="ir('${k}')" ${UI.vista === k ? 'aria-current="page"' : ''}><span class="ti">${ic(i, 19)}</span>${l}${extra}</button>`;
-  }).join('') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/icono-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
+  }).join('') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/logo-ig-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
   const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, enlinea: vEnLinea, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
@@ -4740,7 +4740,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.15', nombre: 'Logo nuevo' };
+const VERSION = { num: '1.16', nombre: 'Ícono nuevo' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
@@ -4773,7 +4773,7 @@ function abrirAvisoNueva() {
   if (!NUEVA) return;
   const lista = (NUEVA.novedades || []).slice(0, 6);
   $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg('Hay una actualización')}
-    <div class="dlg-b"><div class="hero"><img src="iconos/icono-192.png" alt=""><span class="verchip">Versión ${esc(NUEVA.version)}</span><h3>${esc(NUEVA.nombre || '')}</h3></div>
+    <div class="dlg-b"><div class="hero"><img src="iconos/logo-ig-192.png" alt=""><span class="verchip">Versión ${esc(NUEVA.version)}</span><h3>${esc(NUEVA.nombre || '')}</h3></div>
     ${lista.length ? `<p class="f" style="margin-top:14px">Lo nuevo</p><ul class="novs">${lista.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
     <p class="small muted">Tienes la versión ${VERSION.num}. Tus ventas y datos no se borran al actualizar.</p>
     <button class="btn vino big" style="width:100%;margin-top:8px" onclick="cerrar();actualizarApp()">${ic('descargar', 18)}Actualizar ahora</button>
@@ -4819,7 +4819,7 @@ async function abrirNovedades(recien) {
   const lista = misma && v.novedades ? `<ul class="novs">${v.novedades.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
   const hist = v && v.historial ? `<p class="f" style="margin-top:18px">Versiones anteriores</p><ul class="verhist">${v.historial.map(h => `<li><b>${esc(h.version)}</b> · ${esc(h.nombre)}</li>`).join('')}</ul>` : '';
   $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg(recien ? '¡App actualizada!' : 'Lo nuevo')}
-    <div class="dlg-b"><div class="hero"><img src="iconos/icono-192.png" alt=""><span class="verchip">Versión ${VERSION.num}</span><h3>${VERSION.nombre}</h3></div>
+    <div class="dlg-b"><div class="hero"><img src="iconos/logo-ig-192.png" alt=""><span class="verchip">Versión ${VERSION.num}</span><h3>${VERSION.nombre}</h3></div>
     ${lista}${hist}
     ${v && esMasNueva(v.version, VERSION.num) ? `<button class="btn vino big" style="width:100%;margin-top:16px" onclick="cerrar();NUEVA=${esc(JSON.stringify({ version: v.version, nombre: v.nombre }))};actualizarApp()">Actualizar a la ${esc(v.version)}</button>` : ''}
     ${recien ? `<button class="btn dark big" style="width:100%;margin-top:16px" onclick="cerrar()">Entendido</button>` : ''}</div></div>`;
@@ -4884,7 +4884,7 @@ function abrirInstalar() {
       ${paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>`;
   }
   $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg('Instalar la app')}
-    <div class="dlg-b"><div class="hero"><img src="iconos/icono-192.png" alt=""><h3>${esc(S.config.negocio)}</h3><p>Ten la app en tu pantalla de inicio, a un toque.</p></div>${cuerpo}</div></div>`;
+    <div class="dlg-b"><div class="hero"><img src="iconos/logo-ig-192.png" alt=""><h3>${esc(S.config.negocio)}</h3><p>Ten la app en tu pantalla de inicio, a un toque.</p></div>${cuerpo}</div></div>`;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 /* En el celular, ofrece instalarla una vez (al terminar la intro), o siempre si se entró con el código QR */

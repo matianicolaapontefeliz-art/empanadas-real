@@ -1,11 +1,11 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.15';
+const CACHE = 'empanadas-real-1.16';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
-  'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-mask-192.png', 'iconos/icono-mask-512.png', 'iconos/qr-instalar.svg'
+  'iconos/logo-ig-192.png', 'iconos/logo-ig-512.png', 'iconos/logo-ig-mask-192.png', 'iconos/logo-ig-mask-512.png', 'iconos/qr-instalar.svg'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
