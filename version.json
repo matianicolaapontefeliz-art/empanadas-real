@@ -1,18 +1,38 @@
 {
-  "version": "1.4",
-  "nombre": "Seguridad",
+  "version": "1.5",
+  "nombre": "Menú y toques",
   "fecha": "2026-12-16",
   "novedades": [
-    "Puedes poner un PIN para abrir la app (Configuraciones → Seguridad). Se bloquea sola si no la usas.",
-    "Si alguien prueba muchos PIN equivocados, la app lo hace esperar cada vez más.",
-    "Las copias de seguridad se revisan antes de restaurarlas, para que un archivo dañino no entre.",
-    "Los mensajes que llegan por WhatsApp se limpian antes de mostrarlos.",
-    "La app ya no deja cargar código de otras páginas ni que otra página la meta adentro."
+    "Menú más elegante: cada sección con su ícono, y la marca de la sección se desliza al cambiar.",
+    "Los botones responden al tocarlos con una onda suave, sin el destello azul.",
+    "Al cambiar de sección, el contenido entra con una transición suave.",
+    "En el celular, el menú se abre como cajón y se cierra deslizándolo con el dedo."
   ],
   "historial": [
-    { "version": "1.3", "nombre": "Avisos de actualización", "fecha": "2026-12-16" },
-    { "version": "1.2", "nombre": "Instalar en el celular", "fecha": "2026-12-16" },
-    { "version": "1.1", "nombre": "Ícono y marca", "fecha": "2026-12-16" },
-    { "version": "1.0", "nombre": "Primera versión instalable", "fecha": "2026-12-16" }
+    {
+      "version": "1.4",
+      "nombre": "Seguridad",
+      "fecha": "2026-12-16"
+    },
+    {
+      "version": "1.3",
+      "nombre": "Avisos de actualización",
+      "fecha": "2026-12-16"
+    },
+    {
+      "version": "1.2",
+      "nombre": "Instalar en el celular",
+      "fecha": "2026-12-16"
+    },
+    {
+      "version": "1.1",
+      "nombre": "Ícono y marca",
+      "fecha": "2026-12-16"
+    },
+    {
+      "version": "1.0",
+      "nombre": "Primera versión instalable",
+      "fecha": "2026-12-16"
+    }
   ]
 }
