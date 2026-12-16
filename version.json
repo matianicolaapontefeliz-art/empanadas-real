@@ -1,13 +1,19 @@
 {
-  "version": "1.13",
-  "nombre": "Horario automático",
+  "version": "1.14",
+  "nombre": "Más segura y mejor en el teléfono",
   "fecha": "2026-12-16",
   "novedades": [
-    "La tienda se abre sola a las 8:00 AM y se cierra sola a las 7:00 PM.",
-    "Si la abres o la cierras a mano, se queda así hasta la próxima hora de apertura o de cierre.",
-    "Cuando está cerrada, los clientes ven a qué hora abren."
+    "En iPhone: ícono sin esquinas negras y pantalla de carga con tu logo al abrir la app.",
+    "En Android: al instalar se ven fotos de la app y los accesos directos tienen su propio dibujo.",
+    "En Inventario se lee el nombre completo de cada producto en teléfonos pequeños.",
+    "Más seguridad: la app solo se conecta a tu servidor y no se puede meter dentro de otra página para engañar."
   ],
   "historial": [
+    {
+      "version": "1.13",
+      "nombre": "Horario automático",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.12",
       "nombre": "Delivery y frases",

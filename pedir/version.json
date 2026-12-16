@@ -1,9 +1,10 @@
 {
-  "version": "1.14",
-  "nombre": "Avisos de tu pedido",
+  "version": "1.15",
+  "nombre": "Más segura y mejor en el teléfono",
   "fecha": "2026-12-16",
   "novedades": [
-    "Activa los avisos y te llega una notificación cuando aceptamos tu pedido, cuando está listo y cuando sale para tu casa.",
-    "Funciona aunque cierres la página."
+    "Ícono y pantalla de carga nuevos en iPhone.",
+    "Al instalar en Android se ven fotos de la app.",
+    "Más seguridad."
   ]
 }

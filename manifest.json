@@ -11,17 +11,111 @@
   "orientation": "any",
   "background_color": "#8f1515",
   "theme_color": "#8f1515",
-  "categories": ["business", "finance", "productivity"],
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
   "icons": [
-    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "iconos/icono-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "iconos/icono-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "iconos/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/icono-mask-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "iconos/icono-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "iconos/insignia-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
   ],
   "shortcuts": [
-    { "name": "Vender", "short_name": "Vender", "description": "Registrar una venta", "url": "./?vista=vender", "icons": [{ "src": "iconos/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Por cobrar", "short_name": "Por cobrar", "description": "Ventas pendientes de pago", "url": "./?vista=porcobrar", "icons": [{ "src": "iconos/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Balance", "short_name": "Balance", "description": "Ingresos, gastos y caja", "url": "./?vista=balance", "icons": [{ "src": "iconos/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Inventario", "short_name": "Inventario", "description": "Cantidad de cada producto", "url": "./?vista=inventario", "icons": [{ "src": "iconos/icono-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Vender",
+      "short_name": "Vender",
+      "description": "Registrar una venta",
+      "url": "./?vista=vender",
+      "icons": [
+        {
+          "src": "iconos/atajos/atajo-vender.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Por cobrar",
+      "short_name": "Por cobrar",
+      "description": "Ventas pendientes de pago",
+      "url": "./?vista=porcobrar",
+      "icons": [
+        {
+          "src": "iconos/atajos/atajo-cobrar.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Balance",
+      "short_name": "Balance",
+      "description": "Ingresos, gastos y caja",
+      "url": "./?vista=balance",
+      "icons": [
+        {
+          "src": "iconos/atajos/atajo-balance.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "short_name": "Inventario",
+      "description": "Cantidad de cada producto",
+      "url": "./?vista=inventario",
+      "icons": [
+        {
+          "src": "iconos/atajos/atajo-inventario.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "capturas/foto-app-1.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Vende en un toque: tus empanadas con su precio"
+    },
+    {
+      "src": "capturas/foto-app-2.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Tu inventario siempre al día"
+    }
   ]
 }

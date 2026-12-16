@@ -39,6 +39,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "../iconos/insignia-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "monochrome"
     }
   ],
   "shortcuts": [
@@ -48,10 +54,34 @@
       "url": "./#para-eventos",
       "icons": [
         {
-          "src": "../iconos/icono-192.png",
-          "sizes": "192x192"
+          "src": "../iconos/atajos/atajo-evento.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "../capturas/foto-pedir-1.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Nuestro menú con precios"
+    },
+    {
+      "src": "../capturas/foto-pedir-2.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Elige cuántas quieres de cada una"
+    },
+    {
+      "src": "../capturas/foto-pedir-3.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Recógelo o te lo llevamos"
     }
   ]
 }

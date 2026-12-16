@@ -2,15 +2,36 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.workers.dev http://127.0.0.1:8799; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://empanadas-whatsapp.whatsapp-servidor.workers.dev http://127.0.0.1:8799; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
+<script>/* Nadie puede meter esta página dentro de otra para engañar con clics */ if (window.top !== window.self) { document.documentElement.style.visibility = "hidden"; try { window.top.location.replace(location.href); } catch (e) {} }</script>
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#8f1515">
 <title>Empanadas Real · Ventas y gastos</title>
 <link rel="icon" id="fav">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-icono-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="iconos/apple-icono-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="iconos/apple-icono-152.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Empanadas Real">
+<meta name="application-name" content="Empanadas Real">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="iconos/inicio/inicio-640x1136.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="iconos/inicio/inicio-750x1334.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1242x2208.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="iconos/inicio/inicio-828x1792.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1320x2868.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="iconos/inicio/inicio-1260x2736.jpg">
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <script src="libs/three.min.js"></script>
 <style>
@@ -368,6 +389,12 @@ img.av{object-fit:cover}
 .tabla.sup .c-con .t{white-space:normal}
 .tabla.sup .badge{white-space:normal}
 @media (max-width:760px){.tabla.sup .trow .c-est{grid-column:1/-1;grid-row:auto;justify-content:flex-end}}
+/* Teléfonos: en Inventario el nombre va arriba completo y los botones abajo */
+@media (max-width:480px){
+  .tabla.inv .trow{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px 14px}
+  .tabla.inv .trow .c-est{grid-column:1;grid-row:auto;justify-content:space-between}
+  .tabla.inv .c-con .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+}
 @media (min-width:761px) and (max-width:1000px){.tabla.sup .col-f{display:none}.tabla.sup .fch{display:block}
   .tabla.sup .thead,.tabla.sup .trow{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.2fr) 160px}}
 @media (min-width:1001px){.tabla.sup .thead,.tabla.sup .trow{grid-template-columns:minmax(0,2.6fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.2fr) 160px}}
@@ -4072,7 +4099,7 @@ function tarjetaWeb(w) {
   return `<div class="wped ${w.estado === 'nuevo' ? 'nuevo' : ''}">
     <div class="wh"><div><div class="wc">${esc(w.codigo)}${d.tipo === 'evento' ? '<span class="tagev">EVENTO</span>' : ''} · ${hora12(ymd(h) + 'T' + pad(h.getHours()) + ':' + pad(h.getMinutes()))}</div><div class="wn">${esc(d.nombre)}</div>
       <a class="small" style="color:var(--ink2);font-weight:700" href="${linkWa(d.tel, 'Hola ' + d.nombre.split(' ')[0] + ', es sobre tu pedido ' + w.codigo + ' de ' + S.config.negocio + '.')}" target="_blank" rel="noopener">${esc(telBonito(telWa(d.tel)))}</a></div>
-      <div class="wt"><span class="west ${w.estado}">${W_EST[w.estado]}</span><br><b class="num">${money(d.total)}</b></div></div>
+      <div class="wt"><span class="west ${esc(w.estado)}">${W_EST[w.estado] || esc(w.estado)}</span><br><b class="num">${money(d.total)}</b></div></div>
     ${d.tipo === 'evento' && d.evento ? `<div class="wev">${ic('reloj', 16)}<span>Para el ${esc(fechaEvento(d.evento))}</span></div>` : ''}
     <div class="wi">${d.items.map(i => `<div><span><b>${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${money(i.cant * i.precio)}</span></div>`).join('')}</div>
     <div class="wd"><span>${ic(dom ? 'proveedores' : 'tienda', 16)}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${ic('billete', 16)}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
@@ -4708,7 +4735,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.13', nombre: 'Horario automático' };
+const VERSION = { num: '1.14', nombre: 'Más segura y mejor en el teléfono' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
