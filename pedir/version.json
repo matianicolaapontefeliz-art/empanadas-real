@@ -1,9 +1,9 @@
 {
-  "version": "1.13",
-  "nombre": "Horario automático",
+  "version": "1.14",
+  "nombre": "Avisos de tu pedido",
   "fecha": "2026-12-16",
   "novedades": [
-    "Cuando la tienda está cerrada, ves a qué hora abrimos.",
-    "La página se actualiza sola a la hora de abrir."
+    "Activa los avisos y te llega una notificación cuando aceptamos tu pedido, cuando está listo y cuando sale para tu casa.",
+    "Funciona aunque cierres la página."
   ]
 }

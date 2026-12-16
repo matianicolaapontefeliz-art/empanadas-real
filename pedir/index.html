@@ -387,6 +387,24 @@ textarea.in{min-height:76px;resize:vertical}
 .rep-cli{display:flex;align-items:center;gap:10px;background:#f5efe4;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px;color:var(--tinta2)}
 .adm-hor{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;color:var(--tinta2)}
 .adm-hor svg{flex:none;width:18px;height:18px;color:#b45309;margin-top:2px}
+/* Avisos de mi pedido en el teléfono */
+.push{display:flex;gap:12px;align-items:flex-start;margin-top:14px;border-radius:14px;padding:12px 14px;background:#fff7e0;border:1px solid #f3d27a}
+.push>svg{flex:none;width:26px;height:26px;color:var(--vino);margin-top:2px}
+.push .tx{flex:1;min-width:0}
+.push b{display:block;font-size:16px;line-height:1.3}
+.push span{display:block;font-size:14px;color:var(--tinta2);margin-top:2px;line-height:1.4}
+.push .si{margin-top:10px;border:0;border-radius:12px;background:var(--vino);color:#fff;font-weight:900;padding:11px 16px;display:inline-flex;align-items:center;gap:8px;transition:transform .12s var(--press)}
+.push .si:active{transform:scale(.96)}
+.push .si svg{width:18px;height:18px}
+.push.ok{background:#ecfdf3;border-color:#b7ebc9;align-items:center}
+.push.ok>svg{color:#15803d;width:22px;height:22px;margin:0}
+.push.ok b{font-size:14.5px;font-weight:800;color:#14532d}
+.push.no{background:#f5efe4;border-color:var(--linea)}
+.fila-push{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--linea);border-radius:14px;background:#fff}
+.fila-push>svg{flex:none;width:22px;height:22px;color:var(--vino)}
+.fila-push div{flex:1;min-width:0;font-size:14px;color:var(--tinta2)}
+.fila-push b{display:block;font-size:15.5px;color:var(--tinta)}
+.fila-push button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;color:var(--vino)}
 /* Aviso de versión nueva */
 .nver{position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:70;max-width:520px;margin:0 auto;background:var(--tinta);color:#fff;border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(35,27,22,.3);transform:translateY(calc(-100% - 30px));opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s}
 .nver.ver{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s}
@@ -493,6 +511,7 @@ const ICO = {
   ruta: svg('<path d="M12 2.5l8.5 8.5-8.5 8.5L3.5 11z"/><path d="M9 13v-2a1.5 1.5 0 0 1 1.5-1.5H15M13 7.5l2 2-2 2"/>', 20),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 24),
   reloj: svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 20),
+  campana: svg('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 22),
   nuevo: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>', 22),
   bajar: svg('<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>', 20, 2.4),
   compartir: svg('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-1"/>', 20),
@@ -1045,6 +1064,7 @@ async function abrirMiCuenta() {
   abrirHoja('micuenta', 'Mi cuenta', `
     ${c.admin ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirPanel()">${ICO.escudo}Abrir panel de administrador</button>` : c.delivery ? `<button class="cta oscuro" style="margin-bottom:16px" onclick="abrirReparto()">${ICO.moto}Abrir mis entregas</button>` : ''}
     <p style="margin:0"><b style="font-size:18px">${esc(c.nombre)}</b><br><span class="num" style="color:var(--suave)">${telBonito(c.tel)}</span>${c.admin ? `<br><span class="badge-adm">${ICO.escudo}Administrador</span>` : c.delivery ? `<br><span class="badge-adm">${ICO.moto}Delivery</span>` : ''}</p>
+    ${filaAvisos()}
     <label class="l">Mis pedidos</label><div class="hist" id="hist"><div class="esq" style="aspect-ratio:auto;height:60px"></div></div>`,
     `<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button><p class="ver-app" style="text-align:center">Versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></p>`);
   try {
@@ -1056,6 +1076,7 @@ async function abrirMiCuenta() {
   } catch (e) { if ($('#hist')) $('#hist').innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }
 async function salir() {
+  if (ST.avisos) await quitarAvisos(true);
   try { await api('/cuenta/salir', {}, true); } catch (e) {}
   ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); cerrarHoja();
   ADM = null; clearTimeout(cargarPanel.t); REP = null; clearTimeout(cargarReparto.t); pintarAdminBar();
@@ -1115,6 +1136,7 @@ function pintarSeguimiento(p) {
     <h1 class="titulo-est">${titulo}</h1><p class="sub-est">${sub}</p>
     ${evt ? `<div class="evbox">${ICO.cal}<div><b>Para tu evento</b><br>${fechaEv(p.evento.fecha)} · ${horaBonita(p.evento.hora)}${p.evento.personas ? ' · ' + p.evento.personas + ' personas' : ''}</div></div>` : ''}
     ${dom && p.repartidor && ['aceptado', 'preparando', 'listo'].includes(p.estado) ? `<div class="rep-cli">${ICO.moto}<span><b>${esc(p.repartidor)}</b> ${p.estado === 'listo' ? 'va en camino con tu pedido' : 'llevará tu pedido'}</span></div>` : ''}
+    ${['entregado', 'rechazado'].includes(p.estado) ? '' : tarjetaAvisos()}
     ${p.estado === 'rechazado' ? `<div class="rechazo">${p.motivo ? 'Motivo: ' + esc(p.motivo) : 'Escríbenos si tienes dudas.'}</div>` : `<ol class="pasos">${pasos.map((x, k) => `<li class="${k < i || p.estado === 'entregado' ? 'hecho' : k === i ? 'ahora' : ''}"><span class="bo">${k < i || p.estado === 'entregado' ? ICO.ok : k + 1}</span><span class="tx"><b>${x[1]}</b><span>${x[2]}</span></span></li>`).join('')}</ol>`}
     ${p.pago === 'transferencia' && ['aceptado', 'preparando', 'listo'].includes(p.estado) && MENU && MENU.transferencia ? `<div class="cuenta-banco">Transfiere <b class="num">${dinero(p.total)}</b> a:<br>${cuentaHTML()}<br><span style="font-size:13px;color:var(--suave)">Manda el comprobante por WhatsApp.</span></div>` : ''}
     <div class="detalle">${p.items.map(x => `<div class="r"><span>${x.cant} × ${esc(x.nombre)}</span><span class="num">${dinero(x.precio * x.cant)}</span></div>`).join('')}
@@ -1371,8 +1393,80 @@ async function accionRep(id, acc) {
   } catch (e) { cerrarHoja(); toast(e.message); btns.forEach(b => b.disabled = false); if (e.status === 409) cargarReparto(); }
 }
 
+/* ============ Avisos en el teléfono: el cliente se entera de cada paso de su pedido ============ */
+const PUSH = { estado: '' }; /* '', 'activo', 'bloqueado', 'ios', 'no' */
+const deB64u = t => Uint8Array.from(atob(String(t).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(t).length + 3) % 4)), c => c.charCodeAt(0));
+function puedePush() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!(MENU && MENU.avisos); }
+function estadoPush() {
+  if (!(MENU && MENU.avisos)) return 'no';
+  if (esIOS() && !yaInstalada() && !('PushManager' in window)) return 'ios';
+  if (!puedePush()) return 'no';
+  if (Notification.permission === 'denied') return 'bloqueado';
+  return Notification.permission === 'granted' && ST.avisos ? 'activo' : '';
+}
+async function suscribir() {
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('sw')), 8000))]);
+  const clave = deB64u(MENU.avisos);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options && sub.options.applicationServerKey && new Uint8Array(sub.options.applicationServerKey).join() !== clave.join()) { await sub.unsubscribe().catch(() => {}); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave });
+  await api('/avisos', sub.toJSON(), true);
+  return sub;
+}
+async function activarAvisos(btn) {
+  const e = estadoPush();
+  if (e === 'ios') return abrirInstalar();
+  if (e === 'no') return toast('Este navegador no puede recibir avisos');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Un momento'; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast(perm === 'denied' ? 'Bloqueaste los avisos. Puedes activarlos en los ajustes del teléfono.' : 'No activaste los avisos'); }
+    else { await suscribir(); ST.avisos = true; guardar(); vibrar(20); toast('¡Listo! Te avisaremos en este teléfono'); }
+  } catch (err) {
+    if (err.sesion === false) return;
+    toast('No se pudieron activar los avisos. Intenta otra vez.');
+  }
+  repintarAvisos();
+}
+async function quitarAvisos(callado) {
+  ST.avisos = false; guardar();
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await api('/avisos/quitar', { endpoint: sub.endpoint }, true).catch(() => {}); await sub.unsubscribe(); } } catch (e) {}
+  if (!callado) toast('Ya no te llegarán avisos en este teléfono'); repintarAvisos();
+}
+function repintarAvisos() {
+  const t = document.getElementById('pushBox'); if (t) t.outerHTML = tarjetaAvisos();
+  const f = document.getElementById('pushFila'); if (f) f.outerHTML = filaAvisos();
+}
+function tarjetaAvisos() {
+  const e = estadoPush();
+  if (e === 'no') return '';
+  if (e === 'activo') return `<div class="push ok" id="pushBox">${ICO.ok}<div class="tx"><b>Te avisaremos en este teléfono cuando tu pedido cambie</b></div></div>`;
+  if (e === 'bloqueado') return `<div class="push no" id="pushBox">${ICO.campana}<div class="tx"><b>Los avisos están bloqueados</b><span>Para recibirlos, permite las notificaciones de esta página en los ajustes del teléfono.</span></div></div>`;
+  if (e === 'ios') return `<div class="push" id="pushBox">${ICO.campana}<div class="tx"><b>¿Quieres que te avisemos?</b><span>En iPhone los avisos llegan cuando instalas la app en tu pantalla de inicio.</span><button class="si" onclick="abrirInstalar()">${ICO.bajar}Instalar la app</button></div></div>`;
+  return `<div class="push" id="pushBox">${ICO.campana}<div class="tx"><b>¿Te avisamos cuando esté listo?</b><span>Te llega una notificación en cada paso: cuando lo aceptamos, cuando está listo y cuando sale para tu casa. Aunque cierres la página.</span><button class="si" onclick="activarAvisos(this)">${ICO.campana}Activar avisos</button></div></div>`;
+}
+function filaAvisos() {
+  const e = estadoPush();
+  if (e === 'no') return '';
+  const txt = { activo: 'Activados en este teléfono', bloqueado: 'Bloqueados en los ajustes del teléfono', ios: 'Instala la app para recibirlos', '': 'Te avisamos de cada paso de tu pedido' }[e];
+  const bt = e === 'activo' ? '<button onclick="quitarAvisos()">Quitar</button>' : e === 'ios' ? '<button onclick="abrirInstalar()">Instalar</button>' : e === '' ? '<button onclick="activarAvisos(this)">Activar</button>' : '';
+  return `<div class="fila-push" id="pushFila">${ICO.campana}<div><b>Avisos de mis pedidos</b>${txt}</div>${bt}</div>`;
+}
+/* Al abrir: si ya diste permiso, este teléfono queda unido a tu cuenta */
+async function revisarAvisos() {
+  if (!ST.token || !ST.avisos || !puedePush() || Notification.permission !== 'granted') return;
+  try { await suscribir(); } catch (e) {}
+}
+/* Mensajes del service worker: un aviso llegó con la página abierta, o tocaste una notificación */
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const m = e.data || {};
+  const g = m.codigo && (ST.pedidos || []).find(p => p.codigo === m.codigo);
+  if (m.tipo === 'aviso') { vibrar([40, 60, 40]); sonar(); if (SEG && SEG.codigo === m.codigo) revisarPedido(); else toast(m.title || 'Tu pedido cambió'); }
+  if (m.tipo === 'abrir' && g) verPedido(g.codigo, g.token);
+});
+
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.13', nombre: 'Horario automático' };
+const VERSION_PEDIR = { num: '1.14', nombre: 'Avisos de tu pedido' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
@@ -1507,7 +1601,7 @@ cargarMenu().then(() => {
   else if ((location.hash === '#admin' || (yaInstalada() && !location.hash)) && esAdmin()) abrirPanel();
   else if ((location.hash === '#entregas' || (yaInstalada() && !location.hash)) && esDelivery()) abrirReparto();
   else { mostrar(VISTA); pintarEnCurso(); }
-  iniciarAdmin(); iniciarReparto();
+  iniciarAdmin(); iniciarReparto(); revisarAvisos();
   setTimeout(() => ofrecerInstalar('inicio'), 4500);
 });
 setInterval(() => { if (VISTA === 'tienda' && !document.hidden && !$('#hoja').open) api('/menu').then(m => { MENU = normalizar(m); pintarEstado(); }).catch(() => {}); }, 60000);

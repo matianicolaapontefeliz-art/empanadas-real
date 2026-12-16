@@ -1,6 +1,6 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-4';
+const CACHE = 'er-pedir-5';
 const BASE = ['./', 'manifest.json', '../logo.png', '../iconos/icono-192.png', '../iconos/icono-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
@@ -20,4 +20,31 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(clave, { ignoreSearch: true }).then(r => r || caches.match('./')))
   );
+});
+
+/* Avisos del pedido: llegan aunque la página esté cerrada */
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const viendo = cs.find(c => c.visibilityState === 'visible' && c.focused);
+    if (viendo) { viendo.postMessage({ tipo: 'aviso', ...m }); return; } // la página está abierta: ella misma lo muestra
+    await self.registration.showNotification(m.title || 'Empanadas Real', {
+      body: m.body || 'Tu pedido cambió.', tag: m.tag || 'pedido', renotify: true, lang: 'es',
+      icon: '../iconos/icono-192.png', badge: '../iconos/insignia-96.png', vibrate: [80, 60, 80],
+      data: { url: m.url || './', codigo: m.codigo || '' },
+    });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {};
+  e.waitUntil((async () => {
+    const base = new URL('./', self.registration.scope).pathname;
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const c = cs.find(x => new URL(x.url).pathname.startsWith(base));
+    if (c) { await c.focus(); c.postMessage({ tipo: 'abrir', codigo: d.codigo }); return; }
+    await self.clients.openWindow(new URL(d.url || './', self.registration.scope).href);
+  })());
 });
