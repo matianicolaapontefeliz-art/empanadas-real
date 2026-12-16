@@ -1588,7 +1588,7 @@ async function probarWa() {
     const j = await waApi('/estado');
     r.innerHTML = j.ok
       ? `<div class="enviada" style="margin-top:10px">${ic('check', 18)}<span>Conectado a WhatsApp${j.numero ? ': ' + esc(j.numero) : ''}.${j.plantilla ? ' Plantilla de factura: ' + esc(j.plantilla) + '.' : ' Sin plantilla: las facturas solo salen solas a clientes que escribieron en las últimas 24 h.'}</span></div>`
-      : `<div class="hint" style="margin-top:10px">El servidor responde, pero falta configurar: ${j.faltan.map(esc).join(', ')}.</div>`;
+      : `<div class="enviada" style="margin-top:10px">${ic('check', 18)}<span>Conectado. Los <b>pedidos en línea</b> ya funcionan.</span></div><div class="hint" style="margin-top:8px">Para que WhatsApp mande mensajes solo, falta configurar en Meta: ${j.faltan.map(esc).join(', ')}.</div>`;
     revisarWa();
   } catch (e) {
     r.innerHTML = `<div class="hint" style="margin-top:10px">No se pudo conectar: ${esc(e.message === 'Failed to fetch' ? 'revisa la dirección del servidor y tu internet.' : e.message)}</div>`;
