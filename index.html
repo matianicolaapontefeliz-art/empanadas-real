@@ -696,6 +696,9 @@ main.entra{animation:vistaIn .32s var(--ease)}
 /* ===== Pedidos en línea ===== */
 .side .cnt.nuevo{background:var(--vino);color:#fff;animation:pop .3s var(--ease)}
 .wbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.whor{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px 14px;margin:-4px 0 14px;font-size:14px;color:var(--ink2)}
+.whor>svg{flex:none;color:#b45309}
+.whor>span{flex:1;min-width:220px}
 .wbar .lk{flex:1;min-width:200px;font-size:13.5px;color:var(--muted);word-break:break-all}
 .wsw{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:7px 14px 7px 8px;font-weight:800;background:#fee2e2;color:#991b1b;transition:background .2s,transform .12s var(--press)}
 .wsw:active{transform:scale(.96)}
@@ -3988,7 +3991,57 @@ function introLogo(forzar) {
 /* ============ Pedidos en línea (página para clientes) ============ */
 const URL_PEDIR = 'https://matianicolaapontefeliz-art.github.io/empanadas-real/pedir/';
 const W_EST = { nuevo: 'Nuevo', aceptado: 'Aceptado', preparando: 'Preparando', listo: 'Listo', entregado: 'Entregado', rechazado: 'Rechazado' };
-const tienda = () => (S.config.tienda ||= { abierto: false, recoger: true, domicilio: true, horario: { on: false, desde: '08:00', hasta: '18:00' }, ocultos: [] });
+const tienda = () => (S.config.tienda ||= { abierto: false, recoger: true, domicilio: true, horario: { on: true, desde: '08:00', hasta: '19:00' }, autoHor: 1, ocultos: [] });
+/* Horario automático: la tienda se abre y se cierra sola. Si la abres o la cierras a mano,
+   se queda así hasta la próxima hora de apertura o de cierre (hora de República Dominicana). */
+const RD_MS = 4 * 3600e3, DIA_MS = 86400e3;
+const aMinH = t => { const [a, b] = String(t || '0:0').split(':').map(Number); return (a || 0) * 60 + (b || 0); };
+const autoOn = t => !!(t && t.horario && t.horario.on);
+function enHorario(h, ts) {
+  const rd = new Date(ts - RD_MS), min = rd.getUTCHours() * 60 + rd.getUTCMinutes(), d = aMinH(h.desde), x = aMinH(h.hasta);
+  return d <= x ? min >= d && min < x : min >= d || min < x;
+}
+function bordesHorario(h, ts) {
+  const base = Math.floor((ts - RD_MS) / DIA_MS) * DIA_MS + RD_MS, out = [];
+  for (let i = 0; i <= 2; i++) for (const x of [h.desde, h.hasta]) out.push(base + i * DIA_MS + aMinH(x) * 60e3);
+  return out.filter(b => b > ts).sort((a, b) => a - b);
+}
+function abiertaEn(t, ts) {
+  if (!autoOn(t)) return !!t.abierto;
+  const m = t.manual;
+  return m && m.hasta > ts ? !!m.abierto : enHorario(t.horario, ts);
+}
+const abiertaAhora = () => abiertaEn(tienda(), Date.now());
+const horaAMPM = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return ((h % 12) || 12) + ':' + String(m || 0).padStart(2, '0') + (h >= 12 ? ' PM' : ' AM'); };
+function siguienteCambio(t) {
+  if (!autoOn(t)) return null;
+  const ts = Date.now(), ahora = abiertaEn(t, ts), c = bordesHorario(t.horario, ts);
+  if (t.manual && t.manual.hasta > ts) c.push(t.manual.hasta);
+  c.sort((a, b) => a - b);
+  const dia = x => new Date(x - RD_MS).toISOString().slice(0, 10);
+  for (const b of c) if (abiertaEn(t, b) !== ahora) return { abre: !ahora, hora: horaAMPM(new Date(b - RD_MS).toISOString().slice(11, 16)), manana: dia(b) !== dia(ts) };
+  return null;
+}
+function notaHorario() {
+  const t = tienda(), c = siguienteCambio(t); if (!c) return '';
+  const m = t.manual && t.manual.hasta > Date.now() ? (t.manual.abierto ? 'La abriste a mano. ' : 'La cerraste a mano. ') : '';
+  return m + (c.abre ? 'Se abre sola ' : 'Se cierra sola ') + (c.manana ? 'mañana ' : 'hoy ') + 'a las ' + c.hora + '.';
+}
+/* Una sola vez: tu horario de 8:00 AM a 7:00 PM */
+(function horarioInicial() {
+  const t = S.config.tienda; if (!t || t.autoHor) return;
+  t.horario = { on: true, desde: '08:00', hasta: '19:00' }; t.manual = null; t.autoHor = 1; guardar();
+})();
+/* La pantalla cambia sola cuando llega la hora */
+let estadoVisto = null;
+setInterval(() => {
+  if (!S.config.tienda) return;
+  const t = S.config.tienda;
+  if (t.manual && t.manual.hasta <= Date.now()) t.manual = null;
+  const e = abiertaAhora() + '|' + notaHorario();
+  if (estadoVisto !== null && e !== estadoVisto && UI.vista === 'enlinea' && !$('#dlg').open) render();
+  estadoVisto = e;
+}, 30000);
 function vEnLinea() {
   const t = tienda(), lista = S.pedidosWeb || [], tab = UI.wtab || 'nuevos';
   const nuevos = lista.filter(w => w.estado === 'nuevo'), curso = lista.filter(w => ['aceptado', 'preparando', 'listo'].includes(w.estado)), fin = lista.filter(w => ['entregado', 'rechazado'].includes(w.estado));
@@ -4001,13 +4054,14 @@ function vEnLinea() {
     const l = (tab === 'nuevos' ? nuevos : tab === 'curso' ? curso : fin.slice().sort((a, b) => b.actualizado - a.actualizado).slice(0, 60));
     const orden = w => w.datos.tipo === 'evento' && w.datos.evento ? w.datos.evento.fecha + w.datos.evento.hora : '0';
     cuerpo = l.length ? l.sort((a, b) => tab === 'fin' ? 0 : tab === 'curso' ? orden(a).localeCompare(orden(b)) || a.creado - b.creado : a.creado - b.creado).map(tarjetaWeb).join('')
-      : `<div class="empty"><div class="art">${ic('web', 28)}</div><b>${tab === 'nuevos' ? 'No hay pedidos nuevos' : tab === 'curso' ? 'No hay pedidos en curso' : 'Todavía no hay pedidos terminados'}</b><p class="small">${tab === 'nuevos' ? (t.abierto ? 'Cuando un cliente pida desde la página, aparece aquí con un sonido.' : 'La tienda está cerrada. Ábrela con el botón de arriba para recibir pedidos.') : ''}</p></div>`;
+      : `<div class="empty"><div class="art">${ic('web', 28)}</div><b>${tab === 'nuevos' ? 'No hay pedidos nuevos' : tab === 'curso' ? 'No hay pedidos en curso' : 'Todavía no hay pedidos terminados'}</b><p class="small">${tab === 'nuevos' ? (abiertaAhora() ? 'Cuando un cliente pida desde la página, aparece aquí con un sonido.' : 'La tienda está cerrada. Ábrela con el botón de arriba para recibir pedidos.') : ''}</p></div>`;
   }
   return {
     titulo: 'Pedidos en línea',
-    acciones: waListo() ? `<button class="wsw ${t.abierto ? 'on' : ''}" onclick="abrirCerrarTienda()" aria-pressed="${!!t.abierto}"><span class="k"></span>${t.abierto ? 'Recibiendo pedidos' : 'Tienda cerrada'}</button>` : '',
+    acciones: waListo() ? `<button class="wsw ${abiertaAhora() ? 'on' : ''}" onclick="abrirCerrarTienda()" aria-pressed="${abiertaAhora()}"><span class="k"></span>${abiertaAhora() ? 'Recibiendo pedidos' : 'Tienda cerrada'}</button>` : '',
     html: `${waListo() ? `<div class="wbar">${ic('web', 20)}<span class="lk">Tu página de pedidos: <b style="color:var(--ink)">${URL_PEDIR}</b>${revisarWeb.error ? `<br><span style="color:var(--bad)">Sin conexión: ${esc(revisarWeb.error)}</span>` : ''}</span>
       <button class="btn line sm" onclick="copiarTexto(URL_PEDIR,'Enlace copiado')">Copiar enlace</button><button class="btn line sm" onclick="window.open(linkWa('', 'Haz tu pedido de Empanadas Real aquí: ' + URL_PEDIR),'_blank','noopener')">${ic('mensaje', 16)}Compartir</button></div>
+      ${autoOn(t) ? `<div class="whor">${ic('reloj', 18)}<span><b>Automática:</b> se abre a las ${horaAMPM(t.horario.desde)} y se cierra a las ${horaAMPM(t.horario.hasta)}. <span class="muted">${esc(notaHorario())}</span></span><button class="btn line sm" onclick="UI.wtab='ajustes';render()">Cambiar horario</button></div>` : ''}
       <div class="utabs">${tabs.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.wtab='${k}';render()">${l}${n ? ` <span class="c">${n}</span>` : ''}</button>`).join('')}</div><div style="height:12px"></div>` : ''}${cuerpo}`,
   };
 }
@@ -4033,9 +4087,12 @@ function tarjetaWeb(w) {
       ${w.movId && S.movimientos.some(m => m.id === w.movId && pendiente(m)) ? `<button class="btn line" onclick="abrirPago(['${w.movId}'])">Confirmar pago</button>` : ''}</div></div>`;
 }
 async function abrirCerrarTienda() {
-  const t = tienda(); t.abierto = !t.abierto; t.abiertoCambio = Date.now(); guardar(); render();
+  const t = tienda(), ya = Date.now(), quiere = !abiertaAhora();
+  if (autoOn(t)) t.manual = quiere === enHorario(t.horario, ya) ? null : { abierto: quiere, hasta: bordesHorario(t.horario, ya)[0] };
+  else t.abierto = quiere;
+  t.abiertoCambio = ya; guardar(); render();
   const ok = await publicarMenu(true);
-  if (ok) toast(t.abierto ? 'Tienda abierta: ya pueden pedir' : 'Tienda cerrada: no entran pedidos nuevos');
+  if (ok) toast((quiere ? 'Tienda abierta: ya pueden pedir' : 'Tienda cerrada: no entran pedidos nuevos') + (autoOn(t) ? '. ' + notaHorario().replace(/^La (abriste|cerraste) a mano\. /, '') : ''));
 }
 function ajustesTienda() {
   const t = tienda(), h = t.horario || {};
@@ -4045,8 +4102,9 @@ function ajustesTienda() {
       ${chk('tDom', t.domicilio !== false, 'Hacemos entregas <b>a domicilio</b>')}
       <label class="f" for="tDir">Dirección del local (la ven los que recogen)</label><input class="in" id="tDir" maxlength="160" value="${esc(t.direccionLocal || '')}" placeholder="Ej: Calle Duarte #45, Villa Mella">
       <label class="f" for="tNotaDom">Nota para domicilio</label><input class="in" id="tNotaDom" maxlength="160" value="${esc(t.notaDomicilio || '')}" placeholder="Ej: El envío se cobra aparte según la zona">
-      ${chk('tHor', h.on, 'Recibir pedidos solo en este horario')}
-      <div class="grid2"><div><label class="f" for="tDesde">Desde</label><input class="in" type="time" id="tDesde" value="${esc(h.desde || '08:00')}"></div><div><label class="f" for="tHasta">Hasta</label><input class="in" type="time" id="tHasta" value="${esc(h.hasta || '18:00')}"></div></div>
+      ${chk('tHor', h.on, '<b>Abrir y cerrar la tienda sola</b> todos los días a estas horas')}
+      <div class="grid2"><div><label class="f" for="tDesde">Hora de apertura</label><input class="in" type="time" id="tDesde" value="${esc(h.desde || '08:00')}"></div><div><label class="f" for="tHasta">Hora de cierre</label><input class="in" type="time" id="tHasta" value="${esc(h.hasta || '19:00')}"></div></div>
+      <p class="small muted">Si un día la abres o la cierras con el botón de arriba, se queda así hasta la próxima hora de apertura o de cierre. Después sigue sola.</p>
     </div>
     <div class="card" style="max-width:720px"><h3>Pago por transferencia</h3><p class="small muted" style="margin-top:0">Si no pones un número de cuenta, los clientes solo podrán pagar en efectivo.</p>
       <div class="grid2"><div><label class="f" for="tBanco">Banco</label><input class="in" id="tBanco" maxlength="40" value="${esc(t.banco || '')}" placeholder="Ej: Banreservas"></div><div><label class="f" for="tTipo">Tipo de cuenta</label><input class="in" id="tTipo" maxlength="30" value="${esc(t.tipoCuenta || '')}" placeholder="Ahorro o corriente"></div></div>
@@ -4071,7 +4129,10 @@ async function guardarTienda() {
   t.recoger = $('#tRec').checked; t.domicilio = $('#tDom').checked;
   if (!t.recoger && !t.domicilio) return aviso('Marca al menos una forma de entrega.');
   t.direccionLocal = v('tDir'); t.notaDomicilio = v('tNotaDom');
-  t.horario = { on: $('#tHor').checked, desde: v('tDesde') || '08:00', hasta: v('tHasta') || '18:00' };
+  const hor = { on: $('#tHor').checked, desde: v('tDesde') || '08:00', hasta: v('tHasta') || '19:00' };
+  if (hor.on && hor.desde === hor.hasta) return aviso('La hora de apertura y la de cierre no pueden ser iguales.');
+  if (JSON.stringify(hor) !== JSON.stringify(t.horario)) { if (!hor.on && autoOn(t)) t.abierto = abiertaAhora(); t.manual = null; t.abiertoCambio = Date.now(); }
+  t.horario = hor;
   t.banco = v('tBanco'); t.tipoCuenta = v('tTipo'); t.cuenta = v('tCta'); t.titular = v('tTit'); t.whatsapp = v('tWa').replace(/\D/g, '');
   t.ocultos = S.productos.filter(p => !$('#tP-' + p.id)?.checked).map(p => p.id);
   t.eventos = { on: $('#tEv').checked, anticipacion: +$('#tEvAnt').value || 0, nota: v('tEvNota') };
@@ -4118,7 +4179,7 @@ async function publicarMenu(avisar) {
       const [idImg, fondo] = await foto(e, true);
       eventos.push({ id: e.id, nombre: e.nombre, desc: e.desc || '', img: idImg, fondo, plato: e.plato, bandeja: e.bandeja });
     }
-    const cfg = { negocio: S.config.negocio, moneda: S.config.moneda, decimales: S.config.decimales, abierto: !!t.abierto, horario: t.horario, recoger: t.recoger !== false, domicilio: t.domicilio !== false,
+    const cfg = { negocio: S.config.negocio, moneda: S.config.moneda, decimales: S.config.decimales, abierto: !!t.abierto, horario: t.horario, manual: autoOn(t) && t.manual && t.manual.hasta > Date.now() ? t.manual : null, recoger: t.recoger !== false, domicilio: t.domicilio !== false,
       notaDomicilio: t.notaDomicilio || '', direccionLocal: t.direccionLocal || '', banco: t.banco || '', tipoCuenta: t.tipoCuenta || '', cuenta: t.cuenta || '', titular: t.titular || '', whatsapp: t.whatsapp || '',
       eventos: t.eventos && t.eventos.on ? { on: true, anticipacion: t.eventos.anticipacion || 0, nota: t.eventos.nota || '' } : null };
     try {
@@ -4136,7 +4197,7 @@ async function publicarMenu(avisar) {
 }
 function firmaMenu() {
   const t = S.config.tienda; if (!t) return '';
-  const { abiertoCambio, ...tt } = t;
+  const { abiertoCambio, manual, ...tt } = t;
   return hashTxt(JSON.stringify([tt, S.config.negocio, S.config.moneda, S.productos.map(p => [p.id, p.nombre, p.precio, catDe(p), p.stock != null && p.stock <= 0, p.foto ? hashTxt(p.foto) : dibujoDe(p)]),
     (S.eventos || []).map(e => [e.id, e.nombre, e.desc, e.plato, e.bandeja, e.activo, e.foto ? hashTxt(e.foto) : dibujoDe(e)])]));
 }
@@ -4156,6 +4217,9 @@ async function revisarWeb() {
     const t = S.config.tienda;
     if (t && j.abierto != null && !!t.abierto !== j.abierto && !publicando && !((t.abiertoCambio || 0) > inicio - 5000)) {
       t.abierto = j.abierto; localStorage.setItem(KEY + '_firmaWeb', firmaMenu()); guardar(); render();
+    }
+    if (t && j.manual !== undefined && autoOn(t) && !publicando && !((t.abiertoCambio || 0) > inicio - 5000) && JSON.stringify(t.manual || null) !== JSON.stringify(j.manual || null)) {
+      t.manual = j.manual || null; guardar(); render();
     }
     const llegaron = [];
     for (const p of j.pedidos || []) {
@@ -4644,7 +4708,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.12', nombre: 'Delivery y frases' };
+const VERSION = { num: '1.13', nombre: 'Horario automático' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

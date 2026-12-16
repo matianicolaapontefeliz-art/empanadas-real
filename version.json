@@ -1,14 +1,18 @@
 {
-  "version": "1.12",
-  "nombre": "Delivery y frases",
+  "version": "1.13",
+  "nombre": "Horario automático",
   "fecha": "2026-12-16",
   "novedades": [
-    "Cuentas para tus delivery: los creas en Configuraciones y ellos ven los pedidos a domicilio con la ruta en Google Maps.",
-    "Ves quién lleva cada pedido y cuándo lo entregó.",
-    "Nueva bienvenida al abrir la app: tu logo y una de 20 frases motivadoras de Brian Tracy.",
-    "La app Haz tu pedido ahora avisa cuando hay una versión nueva para actualizar."
+    "La tienda se abre sola a las 8:00 AM y se cierra sola a las 7:00 PM.",
+    "Si la abres o la cierras a mano, se queda así hasta la próxima hora de apertura o de cierre.",
+    "Cuando está cerrada, los clientes ven a qué hora abren."
   ],
   "historial": [
+    {
+      "version": "1.12",
+      "nombre": "Delivery y frases",
+      "fecha": "2026-12-16"
+    },
     {
       "version": "1.11",
       "nombre": "Ubicación en el mapa",

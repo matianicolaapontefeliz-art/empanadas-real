@@ -385,6 +385,8 @@ textarea.in{min-height:76px;resize:vertical}
 .pc-rep{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--tinta2);font-weight:700}
 .pc-rep svg,.rep-cli svg{flex:none;width:20px;height:20px;color:var(--vino)}
 .rep-cli{display:flex;align-items:center;gap:10px;background:#f5efe4;border-radius:12px;padding:10px 12px;font-size:15px;margin-top:14px;color:var(--tinta2)}
+.adm-hor{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;color:var(--tinta2)}
+.adm-hor svg{flex:none;width:18px;height:18px;color:#b45309;margin-top:2px}
 /* Aviso de versión nueva */
 .nver{position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:70;max-width:520px;margin:0 auto;background:var(--tinta);color:#fff;border-radius:18px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 16px 40px rgba(35,27,22,.3);transform:translateY(calc(-100% - 30px));opacity:0;visibility:hidden;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s}
 .nver.ver{transform:none;opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s}
@@ -490,6 +492,7 @@ const ICO = {
   mira: svg('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', 20),
   ruta: svg('<path d="M12 2.5l8.5 8.5-8.5 8.5L3.5 11z"/><path d="M9 13v-2a1.5 1.5 0 0 1 1.5-1.5H15M13 7.5l2 2-2 2"/>', 20),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h10"/>', 24),
+  reloj: svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 20),
   nuevo: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>', 22),
   bajar: svg('<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/>', 20, 2.4),
   compartir: svg('<path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-1"/>', 20),
@@ -562,15 +565,32 @@ async function cargarMenu() {
     $('#menu').innerHTML = `<div class="vacio"><b style="font-size:18px;color:var(--tinta)">No pudimos cargar el menú</b><p>${esc(e.message)}</p><button class="cta sec2" style="max-width:260px;margin:auto" onclick="cargarMenu()">Intentar de nuevo</button></div>`;
   }
 }
+/* A la hora de abrir o cerrar, la página se actualiza sola */
+function programarCambio() {
+  clearTimeout(programarCambio.t);
+  const c = MENU && MENU.cambio; if (!c || !c.ts) return;
+  const ms = c.ts - Date.now() + 4000;
+  if (ms > 0 && ms < 13 * 3600e3) programarCambio.t = setTimeout(refrescarEstado, ms);
+}
+async function refrescarEstado() {
+  try {
+    const m = await api('/menu'); if (!MENU) return;
+    Object.assign(MENU, { abierto: m.abierto, cerradoManual: m.cerradoManual, horario: m.horario, cambio: m.cambio });
+    pintarEstado(); pintarBarra();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && MENU && MENU.cambio && MENU.cambio.ts <= Date.now()) refrescarEstado(); });
 function pintarEstado() {
   if (!MENU) return;
+  programarCambio();
   const h = MENU.horario ? `Horario: ${horaBonita(MENU.horario.desde)} a ${horaBonita(MENU.horario.hasta)}` : '';
   let html;
   if (MODO === 'eventos' && MENU.eventos) {
     const a = MENU.eventos.anticipacion;
     html = `<span class="pill"><i></i>Recibiendo pedidos para eventos</span><span class="pill suave">${a ? `Con ${a} día${a > 1 ? 's' : ''} de anticipación` : 'Elige el día y la hora'}</span>`;
   } else {
-    html = (MENU.abierto ? '<span class="pill"><i></i>Recibiendo pedidos</span>' : `<span class="pill cerrado"><i></i>${MENU.cerradoManual ? 'Ahora no estamos recibiendo pedidos' : 'Cerrado ahora'}</span>`) + (h ? `<span class="pill suave">${h}</span>` : '');
+    const c = MENU.cambio, abre = !MENU.abierto && c && c.abre ? `Abrimos ${c.manana ? 'mañana ' : 'hoy '}a las ${horaBonita(c.hora)}` : '';
+    html = (MENU.abierto ? '<span class="pill"><i></i>Recibiendo pedidos</span>' : `<span class="pill cerrado"><i></i>${MENU.cerradoManual ? 'Ahora no estamos recibiendo pedidos' : 'Cerrado ahora'}</span>`) + (abre ? `<span class="pill suave">${abre}</span>` : h ? `<span class="pill suave">${h}</span>` : '');
   }
   $('#estadoNeg').innerHTML = html;
   $('#lema').textContent = MODO === 'eventos' ? 'Picaderas para tu evento' : 'Haz tu pedido aquí';
@@ -1156,7 +1176,7 @@ async function cargarPanel() {
     const nuevos = r.pedidos.filter(p => p.estado === 'nuevo');
     if (ADM.vistos) { const ll = nuevos.filter(p => !ADM.vistos.has(p.id)); if (ll.length) { sonar(); toast(ll.length > 1 ? ll.length + ' pedidos nuevos' : 'Pedido nuevo de ' + ll[0].datos.nombre); } }
     ADM.vistos = new Set(r.pedidos.map(p => p.id));
-    Object.assign(ADM, { pedidos: r.pedidos, abierto: r.abierto, abiertoAhora: r.abiertoAhora, error: '' });
+    Object.assign(ADM, { pedidos: r.pedidos, abierto: r.abierto, abiertoAhora: r.abiertoAhora, auto: !!r.auto, manual: r.manual || null, cambio: r.cambio || null, horario: r.horario || null, error: '' });
   } catch (e) {
     if (e.status === 401 || e.status === 403) { if (ST.cuenta) { ST.cuenta.admin = false; guardar(); } ADM = null; pintarAdminBar(); if (VISTA === 'panel') { volverMenu(); toast(e.message); } return; }
     if (ADM) ADM.error = e.message;
@@ -1180,7 +1200,7 @@ function pintarPanel() {
   $('#panel').innerHTML = `<div class="pnl">
     <div class="pnl-h"><div><div class="codigo">${ICO.escudo}Administrador</div><h1>Pedidos</h1></div>
       ${ADM.abierto == null ? '' : `<button class="tsw ${ADM.abierto ? 'on' : ''}" onclick="cambiarTienda()" aria-pressed="${ADM.abierto}"><span class="k"></span>${ADM.abierto ? 'Recibiendo pedidos' : 'Tienda cerrada'}</button>`}</div>
-    ${ADM.abierto && ADM.abiertoAhora === false ? '<p class="ayuda">La tienda está abierta, pero ahora está fuera del horario: los clientes podrán pedir cuando empiece.</p>' : ''}
+    ${ADM.auto ? `<p class="ayuda adm-hor">${ICO.reloj}<span><b>Automática:</b> ${ADM.horario ? `de ${horaAP(ADM.horario.desde)} a ${horaAP(ADM.horario.hasta)}. ` : ''}${esc(notaAdm())}</span></p>` : ''}
     ${ADM.error ? `<div class="error">${esc(ADM.error)}</div>` : ''}
     <div class="ptabs" role="tablist">${[['nuevos', 'Nuevos'], ['curso', 'En curso'], ['fin', 'Terminados']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="ADM.tab='${k}';pintarPanel()">${t}${k !== 'fin' && g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
     ${ADM.vistos === null && !ADM.error ? '<div class="esq" style="aspect-ratio:auto;height:180px"></div>' : l.length ? l.map(tarjetaAdm).join('') : `<div class="vacio">${vacios[tab]}</div>`}
@@ -1230,11 +1250,17 @@ function rechazarAdm(id) {
     <div class="razones">${razones.map(r => `<button onclick="$('#rMot').value=this.textContent">${r}</button>`).join('')}</div>`,
     `<button class="cta" style="background:var(--mal)" onclick="(async()=>{if(await estadoAdm('${p.id}','rechazado',$('#rMot').value.trim()))cerrarHoja()})()">Rechazar pedido</button>`);
 }
+const horaAP = t => horaBonita(t).replace(' a. m.', ' AM').replace(' p. m.', ' PM');
+function notaAdm() {
+  const c = ADM && ADM.cambio; if (!ADM.auto || !c) return '';
+  const m = ADM.manual ? (ADM.manual.abierto ? 'La abriste a mano. ' : 'La cerraste a mano. ') : '';
+  return m + (c.abre ? 'Se abre sola ' : 'Se cierra sola ') + (c.manana ? 'mañana ' : 'hoy ') + 'a las ' + horaAP(c.hora) + '.';
+}
 async function cambiarTienda() {
   try {
     const r = await api('/admin/tienda', { abierto: !ADM.abierto }, true);
-    ADM.abierto = r.abierto; ADM.abiertoAhora = r.abiertoAhora;
-    toast(r.abierto ? 'Tienda abierta: ya pueden pedir' : 'Tienda cerrada: no entran pedidos nuevos');
+    Object.assign(ADM, { abierto: r.abierto, abiertoAhora: r.abiertoAhora, auto: !!r.auto, manual: r.manual || null, cambio: r.cambio || null });
+    toast((r.abierto ? 'Tienda abierta: ya pueden pedir' : 'Tienda cerrada: no entran pedidos nuevos') + (ADM.auto && ADM.cambio ? '. ' + notaAdm().replace(/^La (abriste|cerraste) a mano\. /, '') : ''));
     pintarPanel();
     api('/menu').then(m => { MENU = normalizar(m); pintarEstado(); }).catch(() => {});
   } catch (e) { toast(e.message); }
@@ -1346,7 +1372,7 @@ async function accionRep(id, acc) {
 }
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.12', nombre: 'Delivery' };
+const VERSION_PEDIR = { num: '1.13', nombre: 'Horario automático' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
