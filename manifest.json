@@ -116,6 +116,20 @@
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Tu inventario siempre al día"
+    },
+    {
+      "src": "capturas/foto-app-pc-1.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Vende en un clic y cobra con la caja abierta"
+    },
+    {
+      "src": "capturas/foto-app-pc-2.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Los pedidos en línea de tus clientes"
     }
   ],
   "launch_handler": {
@@ -123,5 +137,12 @@
       "focus-existing",
       "auto"
     ]
-  }
+  },
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://matianicolaapontefeliz-art.github.io/empanadas-real/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false
 }

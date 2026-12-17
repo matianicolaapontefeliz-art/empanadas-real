@@ -1,12 +1,22 @@
 {
-  "version": "1.32",
-  "nombre": "App de escritorio",
+  "version": "1.33",
+  "nombre": "Instalar en Edge",
   "fecha": "2026-12-17",
   "novedades": [
-    "En Configuraciones: «App de escritorio» con el botón «Descargar app de escritorio» para la laptop.",
-    "Si la app ya está abierta y tocas su ícono otra vez, te lleva a la misma ventana."
+    "Mejor instalación en Microsoft Edge: fotos de la app en la ventana de instalar y pasos de Edge.",
+    "Si ya está instalada en la computadora, te dice cómo abrirla en vez de pedirte instalarla otra vez.",
+    "En la laptop, un solo botón «Descargar app de escritorio» en el menú."
   ],
   "historial": [
+    {
+      "version": "1.32",
+      "nombre": "App de escritorio",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "En Configuraciones: «App de escritorio» con el botón «Descargar app de escritorio» para la laptop.",
+        "Si la app ya está abierta y tocas su ícono otra vez, te lleva a la misma ventana."
+      ]
+    },
     {
       "version": "1.31",
       "nombre": "Cuentas y contraseñas",

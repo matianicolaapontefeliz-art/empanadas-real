@@ -751,7 +751,7 @@ function dinero(n) {
   return (MENU ? MENU.moneda : 'RD$') + Number(n || 0).toLocaleString('es-DO', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 const img = p => p.img ? SERVIDOR + p.img : '../iconos/logo-ig-192.png';
-function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('ver'), 2800); }
+function toast(t, ms) { const e = $('#toast'); e.textContent = t; e.classList.add('ver'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('ver'), ms || 2800); }
 function vibrar(ms = 12) { try { navigator.vibrate?.(ms); } catch (e) {} }
 const telBonito = t => { const d = String(t || ''); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d; };
 const waNum = t => { const d = String(t || '').replace(/\D/g, ''); return d.length === 10 ? '1' + d : d; };
@@ -2400,7 +2400,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.34', nombre: 'Tus pedidos de siempre' };
+const VERSION_PEDIR = { num: '1.35', nombre: 'Instalar en Edge' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
@@ -2443,19 +2443,25 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 let INST = null, INST_ESPERA = '';
 const KI = 'er_instalar_v1';
 const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let INSTALADA_AQUI = false; // ya instalada en esta computadora, pero abierta en el navegador
+const esEdge = () => /Edg\//.test(navigator.userAgent);
+async function revisarInstalada() {
+  if (yaInstalada() || !navigator.getInstalledRelatedApps) return;
+  try { const r = await navigator.getInstalledRelatedApps(); INSTALADA_AQUI = !!(r && r.length); pintarBotonPC(); } catch (e) {}
+}
 const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const enOtraApp = () => /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|Twitter/i.test(navigator.userAgent);
 const esTelefono = () => matchMedia('(pointer: coarse)').matches;
 const soportaAviso = 'onbeforeinstallprompt' in window;
 addEventListener('beforeinstallprompt', e => {
-  e.preventDefault(); INST = e;
+  e.preventDefault(); INST = e; if (INSTALADA_AQUI) { INSTALADA_AQUI = false; pintarBotonPC(); }
   if (INST_ESPERA) { const m = INST_ESPERA; INST_ESPERA = ''; ofrecerInstalar(m); }
 });
 addEventListener('appinstalled', () => {
-  INST = null; setTimeout(pintarBotonPC, 500); ocultarInstalar(); if ($('#hoja').dataset.v === 'instalar') cerrarHoja();
+  INST = null; INSTALADA_AQUI = !esTelefono(); setTimeout(pintarBotonPC, 500); ocultarInstalar(); if ($('#hoja').dataset.v === 'instalar') cerrarHoja();
   try { localStorage.setItem(KI, 'instalada'); } catch (e) {}
   pintarPie(); if (VISTA === 'panel') pintarPanel();
-  toast('¡Listo! Búscala en tu pantalla de inicio');
+  toast(esTelefono() || esIOS() ? '¡Listo! Búscala en tu pantalla de inicio' : esEdge() ? '¡Listo! En la ventana de la app marca «barra de tareas» y «escritorio» y toca Permitir' : '¡Listo! La encuentras en el escritorio y en el menú Inicio', 7000);
 });
 function textoInstalar() {
   return esAdmin() ? ['Instala tu panel en el teléfono', 'Ábrelo a un toque para ver y aceptar los pedidos.']
@@ -2482,7 +2488,7 @@ function ofrecerInstalar(motivo) {
 /* En la laptop o computadora: botón «Descargar en tu computadora» arriba */
 function pintarBotonPC() {
   const b = $('#btnPC'); if (!b) return;
-  const ver = !yaInstalada() && !esTelefono() && !esIOS() && location.protocol.startsWith('http');
+  const ver = !yaInstalada() && !INSTALADA_AQUI && !esTelefono() && !esIOS() && location.protocol.startsWith('http');
   b.innerHTML = ICO.bajar + 'Descargar en tu computadora';
   b.classList.toggle('oculto', !ver);
 }
@@ -2495,7 +2501,7 @@ async function instalarYa() {
   try {
     ev.prompt();
     const r = await ev.userChoice;
-    if (r && r.outcome === 'accepted') toast('Instalando… aparecerá en tu pantalla de inicio');
+    if (r && r.outcome === 'accepted') { if (esTelefono() || esIOS()) toast('Instalando… aparecerá en tu pantalla de inicio'); }
     else try { localStorage.setItem(KI, String(Date.now())); } catch (e) {}
   } catch (e) { abrirInstalar(); }
 }
@@ -2532,22 +2538,25 @@ function abrirInstalar() {
         + paso(2, '', 'Toca <b>Agregar al Dock</b>')
         + paso(3, '', 'Toca <b>Agregar</b>');
     } else if (edge) {
-      pasos = paso(1, ICO.bajar, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>')
-        + paso(2, ICO.puntos, 'O abre el menú <b>⋯</b> → <b>Aplicaciones</b> → <b>Instalar este sitio como aplicación</b>')
-        + paso(3, '', 'Toca <b>Instalar</b>');
+      pasos = paso(1, ICO.cuadromas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Aplicación disponible</b> (un cuadrito con un +)')
+        + paso(2, ICO.puntos, 'Si no lo ves: menú <b>⋯</b> → <b>Aplicaciones</b> → <b>Instalar este sitio como aplicación</b>')
+        + paso(3, '', 'Toca <b>Instalar</b>')
+        + paso(4, '', 'Se abre la app: marca <b>barra de tareas</b> y <b>escritorio</b> y toca <b>Permitir</b>');
     } else {
       pasos = paso(1, ICO.bajar, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>')
         + paso(2, ICO.puntos, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>')
         + paso(3, '', 'Toca <b>Instalar</b>');
     }
     nota = 'Queda en el escritorio y en el menú Inicio, y se abre en su propia ventana como cualquier programa.';
+    if (INSTALADA_AQUI) { pasos = paso(1, '', 'Ábrela desde el <b>menú Inicio</b>, el escritorio o la barra de tareas') + (esEdge() ? paso(2, '', 'O aquí en Edge toca <b>Abrir en la aplicación</b>, a la derecha de la barra de direcciones') : ''); nota = '¡Ya la tienes instalada en esta computadora!'; }
   }
   const pc = !esTelefono() && !esIOS();
-  abrirHoja('instalar', pc ? 'Descargar en tu computadora' : 'Instala la app', `<div class="ihero"><img src="../iconos/logo-ig-192.png" alt="" width="64" height="64"><div><b>${pc ? t.replace('en el teléfono', 'en la computadora') : t}</b><span>${pc ? 'Tendrás la app en tu laptop con el logo, a un clic.' : 'Queda en tu pantalla de inicio con el logo, como cualquier app.'}</span></div></div>
+  abrirHoja('instalar', pc ? (INSTALADA_AQUI ? 'Abrir la app' : 'Descargar en tu computadora') : 'Instala la app', `<div class="ihero"><img src="../iconos/logo-ig-192.png" alt="" width="64" height="64"><div><b>${pc && INSTALADA_AQUI ? 'Ya la tienes en esta computadora' : pc ? t.replace('en el teléfono', 'en la computadora') : t}</b><span>${pc && INSTALADA_AQUI ? 'Ábrela a un clic, como cualquier programa.' : pc ? 'Tendrás la app en tu laptop con el logo, a un clic.' : 'Queda en tu pantalla de inicio con el logo, como cualquier app.'}</span></div></div>
     <ol class="ipasos">${pasos}</ol>${nota ? `<p class="ayuda" style="margin-top:14px">${nota}</p>` : ''}`,
     '<button class="cta" onclick="cerrarHoja()">Entendido</button>');
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+setTimeout(revisarInstalada, 1500);
 
 /* ============ Inicio ============ */
 /* ============ Bienvenida al abrir la app: logo y una frase de agradecimiento ============ */

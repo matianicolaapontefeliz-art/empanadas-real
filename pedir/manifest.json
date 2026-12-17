@@ -82,6 +82,33 @@
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Recógelo o te lo llevamos"
+    },
+    {
+      "src": "../capturas/foto-pedir-pc-1.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Nuestro menú con precios"
+    },
+    {
+      "src": "../capturas/foto-pedir-pc-2.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Tu pedido listo para enviar"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://matianicolaapontefeliz-art.github.io/empanadas-real/pedir/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  }
 }

@@ -465,6 +465,7 @@ dialog::backdrop{background:rgba(17,24,39,.4)}
 .esc-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .esc-i{flex:none;width:52px;height:52px;border-radius:16px;background:#7a1414;color:#f5c400;display:grid;place-items:center}
 .esc-l{margin:0 0 14px;padding-left:20px;line-height:1.7}
+.esc-nota{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:#6b5a3a}
 .esc-ok{display:flex;gap:10px;align-items:flex-start;background:#f0faf2;border:1px solid #bfe3c8;color:#1e6b34;border-radius:12px;padding:12px 14px}
 .bv-t{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:16px}
 .bv-fila{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line,#eee)}
@@ -1557,7 +1558,7 @@ function toast(msg, op = {}) {
   t.innerHTML = ic(op.error ? 'x' : 'check', 18) + '<span>' + esc(msg) + '</span>' + (op.accion ? '<button class="undo">' + esc(op.accion.txt) + '</button>' : '');
   t.classList.toggle('err', !!op.error); t.classList.add('show');
   if (op.accion) t.querySelector('.undo').onclick = () => { t.classList.remove('show'); op.accion.fn(); };
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), op.accion ? 7000 : op.error ? 3200 : 2400);
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), op.ms || (op.accion ? 7000 : op.error ? 3200 : 2400));
 }
 /* ---------- WhatsApp ---------- */
 /* Número listo para wa.me: a los de 10 dígitos de RD (809/829/849) se les agrega el 1 */
@@ -1948,7 +1949,7 @@ function render() {
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nWeb ? `<span class="cnt nuevo" title="Pedidos nuevos">${nWeb}</span>` : nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
     return `<button class="nav ${UI.vista === k ? 'on' : ''}" onclick="ir('${k}')" ${UI.vista === k ? 'aria-current="page"' : ''}><span class="ti">${ic(i, 19)}</span>${l}${extra}</button>`;
-  }).join('') + (puedeInstalar() ? `<button class="nav" onclick="menu(false);instalarYa()"><span class="ti">${ic('descargar', 19)}</span>${TACTIL ? 'Instalar en el teléfono' : 'Descargar en esta computadora'}</button>` : '') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/logo-ig-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
+  }).join('') + (puedeInstalar() && TACTIL ? `<button class="nav" onclick="menu(false);instalarYa()"><span class="ti">${ic('descargar', 19)}</span>Instalar en el teléfono</button>` : '') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);${TACTIL ? 'abrirInstalar' : 'instalarYa'}()"><img src="iconos/logo-ig-192.png" alt=""><span>${TACTIL ? 'Instalar la app<small>Tenla en tu pantalla de inicio</small>' : 'Descargar app de escritorio<small>Tenla en tu laptop, a un clic</small>'}</span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
   const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, enlinea: vEnLinea, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
@@ -4468,7 +4469,7 @@ function bannerAvisosDueno() {
   if (e === 'activo' || e === 'no' || e === '' || UI.sinBannerAvisos) return '';
   const txt = e === 'bloqueado' ? '<b>Los avisos están bloqueados en este aparato.</b> Para recibir cada pedido nuevo: toca el candado junto a la dirección (o Ajustes del teléfono → Aplicaciones → Chrome) → Notificaciones → Permitir.'
     : e === 'ios' ? '<b>¿Quieres un aviso en tu iPhone por cada pedido?</b> Instala la app (Compartir → «Agregar a pantalla de inicio») y actívalos desde ahí.'
-    : '<b>Recibe un aviso en este teléfono por cada pedido nuevo</b>, aunque la app esté cerrada.';
+    : `<b>Recibe un aviso en ${TACTIL ? 'este teléfono' : 'esta computadora'} por cada pedido nuevo</b>, aunque la app esté cerrada.`;
   return `<div class="whor">${ic('campana', 18)}<span>${txt}</span>${e === 'inactivo' ? '<button class="btn ok sm" onclick="activarAvisosDueno(this)">Activar avisos</button>' : ''}<button class="btn line sm" onclick="UI.sinBannerAvisos=1;render()">Ahora no</button></div>`;
 }
 function tarjetaAvisosDueno() {
@@ -5072,7 +5073,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.32', nombre: 'App de escritorio' };
+const VERSION = { num: '1.33', nombre: 'Instalar en Edge' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
@@ -5173,11 +5174,19 @@ async function abrirNovedades(recien) {
 /* ============ Instalar la app ============ */
 const URL_APP = 'https://matianicolaapontefeliz-art.github.io/empanadas-real/';
 let pedirInstalar = null;
+let INSTALADA_AQUI = false; // ya está instalada en esta computadora, pero la abrieron en el navegador
 const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+const esEdge = () => /Edg\//.test(navigator.userAgent);
 const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const puedeInstalar = () => location.protocol.startsWith('http') && !yaInstalada();
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedirInstalar = e; });
-addEventListener('appinstalled', () => { pedirInstalar = null; if ($('#dlg').open && $('#dlg .inst')) cerrar(); toast('¡Listo! La app quedó instalada'); render(); });
+const puedeInstalar = () => location.protocol.startsWith('http') && !yaInstalada() && !INSTALADA_AQUI;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedirInstalar = e; if (INSTALADA_AQUI) { INSTALADA_AQUI = false; render(); } });
+/* Edge y Chrome dicen si la app ya está instalada en esta computadora: así no le ofrecemos instalarla otra vez */
+async function revisarInstalada() {
+  if (yaInstalada() || !navigator.getInstalledRelatedApps) return;
+  try { const r = await navigator.getInstalledRelatedApps(); const si = !!(r && r.length); if (si !== INSTALADA_AQUI) { INSTALADA_AQUI = si; render(); } } catch (e) {}
+}
+setTimeout(revisarInstalada, 1500);
+addEventListener('appinstalled', () => { pedirInstalar = null; INSTALADA_AQUI = true; if ($('#dlg').open && $('#dlg .inst')) cerrar(); toast(TACTIL ? '¡Listo! La app quedó instalada' : esEdge() ? '¡Listo! En la ventana de la app marca «barra de tareas» y «escritorio» y toca Permitir' : '¡Listo! La encuentras en el escritorio y en el menú Inicio', { ms: 7000 }); render(); });
 function compartirInstalar() {
   const t = 'Instala la app de Empanadas Real: ' + URL_APP;
   if (navigator.share && TACTIL) navigator.share({ title: 'Empanadas Real', text: 'Instala la app de Empanadas Real', url: URL_APP }).catch(() => {});
@@ -5188,7 +5197,7 @@ async function instalarYa() {
   pedirInstalar.prompt();
   const r = await pedirInstalar.userChoice.catch(() => null);
   pedirInstalar = null;
-  if (r && r.outcome === 'accepted') { cerrar(); toast('Instalando… aparecerá en tu pantalla de inicio'); }
+  if (r && r.outcome === 'accepted') { cerrar(); if (TACTIL) toast('Instalando… aparecerá en tu pantalla de inicio'); }
 }
 function abrirInstalar() {
   const icoCompartir = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
@@ -5196,7 +5205,9 @@ function abrirInstalar() {
   const icoMenu = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   const paso = (n, ico, txt) => `<li><span class="n">${n}</span><span class="ico">${ico}</span><span>${txt}</span></li>`;
   let cuerpo;
-  if (pedirInstalar) {
+  if (INSTALADA_AQUI && !pedirInstalar) {
+    cuerpo = `<div class="esc-ok" style="margin-top:14px">${ic('check', 18)}<span><b>Ya la tienes instalada en esta computadora.</b> Ábrela desde el <b>menú Inicio</b>, el escritorio o la barra de tareas.${esEdge() ? ' Aquí en Edge también puedes tocar <b>Abrir en la aplicación</b>, a la derecha de la barra de direcciones.' : ''}</span></div>`;
+  } else if (pedirInstalar) {
     cuerpo = `<button class="btn vino big" style="width:100%;margin-top:16px" onclick="instalarYa()">Instalar ahora</button>
       <p class="small muted" style="text-align:center;margin:10px 0 0">Funciona sin internet y se abre como cualquier app.</p>`;
   } else if (esIOS()) {
@@ -5216,7 +5227,7 @@ function abrirInstalar() {
     cuerpo = `<ol class="pasos">${firefox
       ? paso(1, '!', 'Firefox no instala apps. Abre esta misma página en <b>Google Chrome</b> o <b>Microsoft Edge</b>') + paso(2, icoMas, 'Toca el ícono <b>Instalar</b> en la barra de direcciones, a la derecha') + paso(3, '✓', 'Toca <b>Instalar</b>')
       : safari ? paso(1, icoMenu, 'En la barra de arriba de la Mac, abre el menú <b>Archivo</b>') + paso(2, icoMas, 'Toca <b>Agregar al Dock</b>') + paso(3, '✓', 'Toca <b>Agregar</b>')
-      : edge ? paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>') + paso(2, icoMenu, 'O abre el menú <b>⋯</b> → <b>Aplicaciones</b> → <b>Instalar este sitio como aplicación</b>') + paso(3, '✓', 'Toca <b>Instalar</b>')
+      : edge ? paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Aplicación disponible</b> (un cuadrito con un +)') + paso(2, icoMenu, 'Si no lo ves: menú <b>⋯</b> → <b>Aplicaciones</b> → <b>Instalar este sitio como aplicación</b>') + paso(3, '✓', 'Toca <b>Instalar</b>') + paso(4, '✓', 'Se abre la app: marca <b>barra de tareas</b> y <b>escritorio</b> y toca <b>Permitir</b>')
       : paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>') + paso(2, icoMenu, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>') + paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>
       <p class="small muted" style="margin:12px 0 0">Queda en el escritorio y en el menú Inicio, y se abre en su propia ventana como cualquier programa.</p>`;
   }
@@ -5232,8 +5243,10 @@ function tarjetaEscritorio() {
     <div class="esc-h"><span class="esc-i">${ic('descargar', 26)}</span><div><h3 style="margin:0">App de escritorio</h3>
       <p class="small muted" style="margin:2px 0 0">Para tu laptop o computadora</p></div></div>
     ${lista ? `<div class="esc-ok">${ic('check', 18)}<span><b>Ya la estás usando como app de escritorio.</b> La encuentras en el escritorio y en el menú Inicio.</span></div>`
+      : INSTALADA_AQUI ? `<div class="esc-ok">${ic('check', 18)}<span><b>Ya la tienes instalada en esta computadora.</b> Ábrela desde el <b>menú Inicio</b>, el escritorio o la barra de tareas.${esEdge() ? ' Aquí en Edge también puedes tocar <b>Abrir en la aplicación</b>, a la derecha de la barra de direcciones.' : ''}</span></div>`
       : `<ul class="esc-l"><li>Queda con el logo en el <b>escritorio</b> y en el <b>menú Inicio</b>.</li><li>Se abre en <b>su propia ventana</b>, sin la barra del navegador, como cualquier programa.</li><li>Funciona aunque se vaya el internet, y se actualiza sola.</li></ul>
       <button class="btn vino big" onclick="instalarYa()">${ic('descargar', 20)}Descargar app de escritorio</button>
+      ${esEdge() ? '<p class="esc-nota">En Edge, después de tocar <b>Instalar</b> se abre la app y te pregunta dónde ponerla: marca <b>barra de tareas</b> y <b>escritorio</b> y toca <b>Permitir</b>.</p>' : /Firefox\//.test(navigator.userAgent) ? '<p class="esc-nota">Firefox no instala apps: abre la app en <b>Microsoft Edge</b> o <b>Google Chrome</b>.</p>' : ''}
       ${location.protocol.startsWith('http') ? '' : '<p class="small muted">Para poder descargarla, abre la app desde su enlace: <b>' + esc(URL_APP) + '</b></p>'}`}
   </div>`;
 }
