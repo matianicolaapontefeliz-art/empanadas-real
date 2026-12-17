@@ -4116,7 +4116,8 @@ function tarjetaWeb(w) {
     ${w.estado === 'rechazado' && w.motivo ? `<div class="small" style="margin-top:8px;color:var(--bad)">Motivo: ${esc(w.motivo)}</div>` : ''}
     <div class="wb">${w.estado === 'nuevo' ? `<button class="btn ok" onclick="aceptarWeb('${w.id}')">${ic('check', 18)}Aceptar</button><button class="btn line" onclick="rechazarWeb('${w.id}')">Rechazar</button>`
       : sig ? `<button class="btn dark" onclick="estadoWeb('${w.id}','${sig[0]}')">${sig[1]}</button>` : ''}
-      ${w.movId && S.movimientos.some(m => m.id === w.movId && pendiente(m)) ? `<button class="btn line" onclick="abrirPago(['${w.movId}'])">Confirmar pago</button>` : ''}</div></div>`;
+      ${w.movId && S.movimientos.some(m => m.id === w.movId && pendiente(m)) ? `<button class="btn line" onclick="abrirPago(['${w.movId}'])">Confirmar pago</button>`
+        : w.estado === 'entregado' && S.movimientos.some(m => m.pedidoWeb === w.id && !pendiente(m)) ? `<span class="badge">${ic('check', 14)}Registrado en caja</span>` : ''}</div></div>`;
 }
 async function abrirCerrarTienda() {
   const t = tienda(), ya = Date.now(), quiere = !abiertaAhora();
@@ -4253,18 +4254,22 @@ async function revisarWeb() {
     if (t && j.manual !== undefined && autoOn(t) && !publicando && !((t.abiertoCambio || 0) > inicio - 5000) && JSON.stringify(t.manual || null) !== JSON.stringify(j.manual || null)) {
       t.manual = j.manual || null; guardar(); render();
     }
-    const llegaron = [];
+    const llegaron = [], entregados = [];
     for (const p of j.pedidos || []) {
-      const ya = S.pedidosWeb.find(w => w.id === p.id);
+      const ya = S.pedidosWeb.find(w => w.id === p.id), antes = ya ? ya.estado : null;
       if (ya) Object.assign(ya, { estado: ya.estado === 'nuevo' || p.estado !== 'nuevo' ? p.estado : ya.estado, motivo: p.motivo, actualizado: p.actualizado, datos: p.datos || ya.datos });
       else { S.pedidosWeb.push({ id: p.id, codigo: p.codigo, datos: p.datos, estado: p.estado, motivo: p.motivo, creado: p.creado, actualizado: p.actualizado }); if (p.estado === 'nuevo') llegaron.push(p); }
+      if (antes !== 'entregado' && p.estado === 'entregado') entregados.push(p.id);
       S.config.webDesde = Math.max(S.config.webDesde || 0, p.actualizado);
     }
     if (S.pedidosWeb.length > 400) S.pedidosWeb = S.pedidosWeb.slice(-400);
     /* Pedidos que aceptaste desde tu panel de administrador (en el celular): se vuelven venta aquí */
     const desdePanel = S.pedidosWeb.filter(w => ['aceptado', 'preparando', 'listo', 'entregado'].includes(w.estado) && !w.movId && !w.aceptando && !S.movimientos.some(m => m.pedidoWeb === w.id));
     desdePanel.forEach(w => crearVentaWeb(w));
-    if (desdePanel.length) { guardar(); render(); toast(desdePanel.length > 1 ? desdePanel.length + ' pedidos aceptados desde tu panel pasaron a Por cobrar' : 'Pedido ' + desdePanel[0].codigo + ' aceptado desde tu panel: quedó en Por cobrar'); }
+    /* Los que se entregaron (tú, tu panel o el delivery): se registran solos en la caja */
+    const enCaja = entregados.map(id => cobrarWebEntregado(S.pedidosWeb.find(w => w.id === id))).filter(Boolean);
+    if (enCaja.length) { guardar(); render(); toast(enCaja.length > 1 ? enCaja.length + ' pedidos entregados se registraron en la caja · ' + money(enCaja.reduce((a, m) => a + m.total, 0)) : 'Pedido ' + enCaja[0].codigo + ' entregado: se registró en la caja · ' + money(enCaja[0].total) + ' en ' + enCaja[0].metodo.toLowerCase()); }
+    else if (desdePanel.length) { guardar(); render(); toast(desdePanel.length > 1 ? desdePanel.length + ' pedidos aceptados desde tu panel pasaron a Por cobrar' : 'Pedido ' + desdePanel[0].codigo + ' aceptado desde tu panel: quedó en Por cobrar'); }
     if ((j.pedidos || []).length) { guardar(); render(); }
     if (llegaron.length) {
       sonarPedido();
@@ -4286,8 +4291,10 @@ async function estadoWeb(id, estado, motivo) {
   try { const r = await waApi('/pedido-estado', { id, estado, motivo: motivo || '' }); if (!r.ok) throw new Error('El pedido ya no existe en el servidor'); }
   catch (e) { aviso('No se pudo avisar al cliente: ' + e.message); return false; }
   w.estado = estado; w.motivo = motivo || ''; w.actualizado = Math.floor(Date.now() / 1000);
+  const enCaja = estado === 'entregado' ? cobrarWebEntregado(w) : null;
   guardar(); render();
-  if (estado !== 'aceptado' && estado !== 'rechazado') toast(W_EST[estado] + ' · ' + w.codigo + ' (el cliente ya lo ve)');
+  if (enCaja) toast('Entregado · ' + w.codigo + '. Se registró en la caja: ' + money(enCaja.total) + ' en ' + enCaja.metodo.toLowerCase());
+  else if (estado !== 'aceptado' && estado !== 'rechazado') toast(W_EST[estado] + ' · ' + w.codigo + ' (el cliente ya lo ve)');
   return true;
 }
 async function aceptarWeb(id) {
@@ -4296,7 +4303,7 @@ async function aceptarWeb(id) {
   try { if (!(await estadoWeb(id, 'aceptado'))) return; } finally { delete w.aceptando; }
   crearVentaWeb(w);
   guardar(); render(); quizasPublicar();
-  toast('Pedido ' + w.codigo + ' aceptado. Quedó en Por cobrar.');
+  toast('Pedido ' + w.codigo + ' aceptado. Cuando lo entregues se registra solo en la caja.');
 }
 /* Convierte un pedido en línea aceptado en una venta pendiente (Por cobrar) */
 /* Ubicación del cliente: abre Google Maps con la ruta hasta su casa */
@@ -4305,6 +4312,17 @@ function textoDelivery(w) {
   const d = w.datos;
   return [`Pedido ${w.codigo} · ${money(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, `${d.nombre} · ${telBonito(telWa(d.tel))}`,
     d.direccion + (d.referencia ? ' (' + d.referencia + ')' : ''), d.ubicacion ? 'Cómo llegar: ' + rutaMapa(d.ubicacion) : ''].filter(Boolean).join('\n');
+}
+/* Pedido en línea entregado = cliente pagó: su venta pasa sola de Por cobrar a la caja,
+   con la forma de pago que eligió (efectivo o transferencia) y la hora de la entrega. */
+function cobrarWebEntregado(w) {
+  if (!w || w.estado !== 'entregado') return null;
+  if (!w.movId) crearVentaWeb(w);
+  const m = S.movimientos.find(x => x.id === w.movId) || S.movimientos.find(x => x.pedidoWeb === w.id);
+  if (!m || !pendiente(m)) return null; /* ya cobrado a mano, o borraste esa venta */
+  const d = new Date((w.actualizado || Date.now() / 1000) * 1000), entrega = ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  Object.assign(m, { estado: 'pagado', metodo: w.datos.pago === 'transferencia' ? 'Transferencia' : 'Efectivo', fechaPago: entrega > m.fecha ? entrega : m.fecha, cobroAuto: 1 });
+  return { total: m.total, metodo: m.metodo, codigo: w.codigo };
 }
 function crearVentaWeb(w) {
   if (w.movId || S.movimientos.some(m => m.pedidoWeb === w.id)) return;
@@ -4749,7 +4767,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.18', nombre: 'Pedidos para el delivery' };
+const VERSION = { num: '1.19', nombre: 'Pedidos en línea a la caja' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

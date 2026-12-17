@@ -1,12 +1,21 @@
 {
-  "version": "1.18",
-  "nombre": "Pedidos para el delivery",
-  "fecha": "2026-12-16",
+  "version": "1.19",
+  "nombre": "Pedidos en línea a la caja",
+  "fecha": "2026-12-17",
   "novedades": [
-    "Tu delivery entra directo a «Pedidos»: ve los pedidos a domicilio con el mapa del cliente y la ruta para llegar.",
-    "En Haz tu pedido, tus clientes tienen «Mis compras» con todos sus pedidos, y una frase de agradecimiento al abrir la app."
+    "Cuando un pedido en línea se marca «Entregado» (por ti o por tu delivery), se registra solo en la caja como venta pagada, en efectivo o transferencia según eligió el cliente.",
+    "Ya no tienes que ir a Por cobrar a confirmar el pago de esos pedidos."
   ],
   "historial": [
+    {
+      "version": "1.18",
+      "nombre": "Pedidos para el delivery",
+      "fecha": "2026-12-16",
+      "novedades": [
+        "Tu delivery entra directo a «Pedidos»: ve los pedidos a domicilio con el mapa del cliente y la ruta para llegar.",
+        "En Haz tu pedido, tus clientes tienen «Mis compras» con todos sus pedidos, y una frase de agradecimiento al abrir la app."
+      ]
+    },
     {
       "version": "1.17",
       "nombre": "Borrar cuentas de clientes",
