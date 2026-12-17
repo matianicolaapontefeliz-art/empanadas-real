@@ -1,13 +1,23 @@
 {
-  "version": "1.33",
-  "nombre": "Instalar en Edge",
+  "version": "1.34",
+  "nombre": "Gastos del delivery en Pedidos en línea",
   "fecha": "2026-12-17",
   "novedades": [
-    "Mejor instalación en Microsoft Edge: fotos de la app en la ventana de instalar y pasos de Edge.",
-    "Si ya está instalada en la computadora, te dice cómo abrirla en vez de pedirte instalarla otra vez.",
-    "En la laptop, un solo botón «Descargar app de escritorio» en el menú."
+    "Pedidos en línea → «Gastos del delivery»: ves la foto de la factura y apruebas o rechazas cada gasto.",
+    "Al aprobarlo pasa solo a Gastos y se descuenta de la caja.",
+    "Te avisa cuando el delivery registra un gasto nuevo."
   ],
   "historial": [
+    {
+      "version": "1.33",
+      "nombre": "Instalar en Edge",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Mejor instalación en Microsoft Edge: fotos de la app en la ventana de instalar y pasos de Edge.",
+        "Si ya está instalada en la computadora, te dice cómo abrirla en vez de pedirte instalarla otra vez.",
+        "En la laptop, un solo botón «Descargar app de escritorio» en el menú."
+      ]
+    },
     {
       "version": "1.32",
       "nombre": "App de escritorio",

@@ -136,6 +136,15 @@ svg{flex:none}
 .habito.invita{background:#fff;border-style:dashed}
 .habito.invita .cta{margin-top:12px}
 .habito.invita .cta svg,.habito .cta.sec2 svg{color:var(--vino)}
+.sms-nota{display:flex;gap:8px;align-items:flex-start}
+.sms-nota svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--vino)}
+.cod-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+.cod-h p{margin:0;color:var(--tinta2);font-size:15px;line-height:1.45}
+.cod-i{flex:none;width:46px;height:46px;border-radius:14px;background:var(--vino);color:#f5c400;display:grid;place-items:center}
+.cod-i svg{width:24px;height:24px}
+.cod-in{font-size:30px;font-weight:900;letter-spacing:.45em;text-align:center;padding-left:.45em;height:64px}
+.cod-in::placeholder{color:#c9bcae;letter-spacing:.45em}
+.cod-re{text-align:center;margin-top:14px}
 .sp-intro{display:flex;gap:12px;align-items:center;margin-bottom:6px}
 .sp-intro p{margin:0;color:var(--tinta2);font-size:14.5px;line-height:1.45}
 .sp-l{list-style:none;margin:8px 0;padding:0}
@@ -664,7 +673,7 @@ footer a{color:var(--vino);font-weight:800}
   <div class="buscar oculto" id="buscar"><div class="buscar-in">
     <label class="bus-box"><span class="bus-i" aria-hidden="true"></span><input id="fBus" type="search" placeholder="Buscar productos" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-label="Buscar productos" aria-controls="sug" aria-expanded="false" aria-autocomplete="list" oninput="pintarSug()" onfocus="pintarSug()" onblur="setTimeout(cerrarSug,120)" onkeydown="teclaBus(event)">
       <button type="button" class="bus-x oculto" id="busX" onmousedown="event.preventDefault()" onclick="limpiarBus();$('#fBus').focus()" aria-label="Borrar la búsqueda"></button></label>
-    <button type="button" class="bus-siempre oculto" id="busSiempre" onclick="abrirSiempre()" aria-label="Tus pedidos de siempre"></button>
+    <button type="button" class="bus-siempre oculto" id="busSiempre" onclick="abrirSiempre()" aria-label="Carrito: tus pedidos de siempre"></button>
     <div class="sug" id="sug" role="listbox" aria-label="Sugerencias"></div></div></div>
   <nav class="cats oculto" id="cats" aria-label="Categorías"><div class="cats-in" id="catsIn"></div></nav>
 </div>
@@ -1041,7 +1050,7 @@ async function cargarHabito() {
 }
 function pintarHabito() {
   const box = $('#habito'), L = habitoDisponible(), bs = $('#busSiempre'), puede = usaHabito() && MODO === 'menu';
-  if (bs) { bs.classList.toggle('oculto', !puede); if (!bs.innerHTML) bs.innerHTML = ICO.super + '<span>De siempre</span>'; }
+  if (bs) { bs.classList.toggle('oculto', !puede); if (!bs.innerHTML) bs.innerHTML = ICO.super + '<span>Carrito</span>'; }
   if (!box) return;
   if (!puede) { box.innerHTML = ''; return; }
   if (!L.length) {
@@ -1581,6 +1590,7 @@ function camposCuenta(reg, pre) {
     <div><label class="l" for="${pre}Ape">Apellido</label><input class="in" id="${pre}Ape" autocomplete="family-name" autocapitalize="words" maxlength="30" placeholder="Ej.: Gómez"></div></div>` : ''}
     <label class="l" for="${pre}Tel">Teléfono (WhatsApp)</label><input class="in num" id="${pre}Tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
     <label class="l" for="${pre}Cla">Contraseña</label><div class="cla"><input class="in" id="${pre}Cla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}"><button type="button" onclick="verClave('${pre}Cla',this)" aria-pressed="false">Mostrar</button></div>
+    ${reg && MENU && MENU.sms ? `<p class="ayuda sms-nota">${ICO.chat}Te mandaremos un código por SMS para confirmar que el número es tuyo.</p>` : ''}
     ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p><p class="ayuda">Al crear tu cuenta aceptas nuestra <a href="privacidad.html" style="color:var(--vino);font-weight:800">política de privacidad</a>.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
     <div id="${pre}Err"></div>`;
 }
@@ -1631,22 +1641,80 @@ async function enviarCuenta(modo, para, pre = 'a') {
   const b = $f('Btn'), txtB = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Un momento…';
   try {
     const r = await api(modo === 'registro' ? '/cuenta/registro' : '/cuenta/entrar', { nombre, tel, clave });
-    ST.token = r.token; ST.cuenta = r.cuenta; ST.yaTuvo = true; delete ST.ubic; guardar(); pintarCuenta();
-    const pn = r.cuenta.nombre.split(' ')[0];
-    if (para === 'entrada') {
-      vibrar(20); ADM = null;
-      if (r.cuenta.admin) { toast('Entraste como administrador'); abrirPanel(); return; }
-      if (r.cuenta.delivery) { toast('Entraste como delivery'); REP = null; abrirReparto(); return; }
-      mostrar('tienda'); scrollTo(0, 0); pintarEnCurso();
-      toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
-      setTimeout(() => ofrecerInstalar('inicio'), 6000);
-      return;
-    }
-    if (r.cuenta.admin) { toast('Entraste como administrador'); ADM = null; if (para === 'pedir') abrirCarrito(); else abrirPanel(); return; }
-    if (r.cuenta.delivery) { toast('Entraste como delivery'); REP = null; if (para === 'pedir') abrirCarrito(); else abrirReparto(); return; }
-    toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
-    if (para === 'pedir') abrirCarrito(); else abrirMiCuenta();
+    if (r.verificar) { b.disabled = false; b.innerHTML = txtB; return pedirCodigo({ nombre, tel, clave, para, pre }, r); }
+    entroCuenta(r, modo, para);
   } catch (e) { b.disabled = false; b.innerHTML = txtB; err(e.message); }
+}
+function entroCuenta(r, modo, para) {
+  ST.token = r.token; ST.cuenta = r.cuenta; ST.yaTuvo = true; delete ST.ubic; guardar(); pintarCuenta();
+  const pn = r.cuenta.nombre.split(' ')[0];
+  if (para === 'entrada') {
+    vibrar(20); ADM = null;
+    if (r.cuenta.admin) { toast('Entraste como administrador'); abrirPanel(); return; }
+    if (r.cuenta.delivery) { toast('Entraste como delivery'); REP = null; abrirReparto(); return; }
+    mostrar('tienda'); scrollTo(0, 0); pintarEnCurso();
+    toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
+    setTimeout(() => ofrecerInstalar('inicio'), 6000);
+    return;
+  }
+  if (r.cuenta.admin) { toast('Entraste como administrador'); ADM = null; if (para === 'pedir') abrirCarrito(); else abrirPanel(); return; }
+  if (r.cuenta.delivery) { toast('Entraste como delivery'); REP = null; if (para === 'pedir') abrirCarrito(); else abrirReparto(); return; }
+  toast(modo === 'registro' ? '¡Cuenta creada! Bienvenido, ' + pn : '¡Hola de nuevo, ' + pn + '!');
+  if (para === 'pedir') abrirCarrito(); else abrirMiCuenta();
+}
+/* ---------- Confirmar el número por SMS: la cuenta se crea cuando el cliente escribe bien el código ---------- */
+let VERIF = null;
+function pedirCodigo(datos, r) {
+  VERIF = { ...datos, hasta: Date.now() + (r.espera || 60) * 1000 };
+  abrirHoja('codigo', 'Confirma tu número', `<div class="cod-h"><span class="cod-i">${ICO.chat}</span><p>Te mandamos un <b>código de 6 números por SMS</b> al <b class="num">${telBonito(datos.tel)}</b>. Escríbelo aquí para crear tu cuenta.</p></div>
+    <label class="l" for="cCod">Código</label>
+    <input class="in num cod-in" id="cCod" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="······" aria-describedby="cErr" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===6)confirmarCodigo()">
+    <div id="cErr"></div>
+    <p class="ayuda cod-re" id="cRe" aria-live="polite"></p>`,
+    `<button class="cta" id="cBtn" onclick="confirmarCodigo()">Confirmar y crear cuenta</button>
+     <p style="text-align:center;margin:10px 0 0"><button class="link" onclick="cambiarNumero()">Cambiar número</button></p>`);
+  pintarReenviar();
+  setTimeout(() => $('#cCod')?.focus(), 80);
+  enterEnvia($('#hoja'), '#cBtn');
+}
+function pintarReenviar() {
+  clearTimeout(pintarReenviar.t);
+  const e = $('#cRe'); if (!e || !VERIF) return;
+  const seg = Math.ceil((VERIF.hasta - Date.now()) / 1000);
+  e.innerHTML = seg > 0 ? `¿No te llegó? Puedes pedir otro en <b class="num">${seg}</b> segundos.` : `¿No te llegó? <button class="link" onclick="reenviarCodigo(this)">Reenviar código</button>`;
+  if (seg > 0) pintarReenviar.t = setTimeout(pintarReenviar, 1000);
+}
+async function reenviarCodigo(b) {
+  b.disabled = true; $('#cErr').innerHTML = '';
+  try {
+    const r = await api('/cuenta/registro', { nombre: VERIF.nombre, tel: VERIF.tel, clave: VERIF.clave });
+    VERIF.hasta = Date.now() + (r.espera || 60) * 1000;
+    toast(r.yaEnviado ? 'Espera un momento para pedir otro código' : 'Te mandamos un código nuevo');
+    $('#cCod').value = ''; $('#cCod').focus();
+  } catch (e) { $('#cErr').innerHTML = `<div class="error" role="alert">${esc(e.message)}</div>`; }
+  pintarReenviar();
+}
+async function confirmarCodigo() {
+  const i = $('#cCod'), b = $('#cBtn'); if (!i || !VERIF || b.disabled) return;
+  const cod = i.value.replace(/\D/g, '');
+  if (cod.length < 6) { i.focus(); $('#cErr').innerHTML = '<div class="error" role="alert">Escribe los 6 números del código.</div>'; return; }
+  const t = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Revisando…'; $('#cErr').innerHTML = '';
+  try {
+    const r = await api('/cuenta/registro', { nombre: VERIF.nombre, tel: VERIF.tel, clave: VERIF.clave, codigo: cod });
+    const v = VERIF; VERIF = null; clearTimeout(pintarReenviar.t);
+    vibrar(20); cerrarHoja();
+    entroCuenta(r, 'registro', v.para);
+  } catch (e) { b.disabled = false; b.innerHTML = t; $('#cErr').innerHTML = `<div class="error" role="alert">${esc(e.message)}</div>`; i.select(); }
+}
+function cambiarNumero() {
+  const v = VERIF; VERIF = null; clearTimeout(pintarReenviar.t);
+  cerrarHoja(); if (!v) return;
+  if (v.pre === 'a') abrirCuenta(v.para, 'registro');
+  setTimeout(() => {
+    const f = k => $('#' + v.pre + k), [nom, ...ape] = v.nombre.split(' ');
+    if (f('Nom') && !f('Nom').value) { f('Nom').value = nom; f('Ape').value = ape.join(' '); f('Cla').value = v.clave; }
+    f('Tel')?.focus(); f('Tel')?.select();
+  }, 120);
 }
 const ESTADO_TXT = { nuevo: 'Esperando confirmación', aceptado: 'Aceptado', preparando: 'Preparando', listo: 'Listo', entregado: 'Entregado', rechazado: 'No aceptado' };
 const ESTADO_CLS = { entregado: 'ok', rechazado: 'mal', nuevo: '', aceptado: 'va', preparando: 'va', listo: 'va' };
@@ -2400,7 +2468,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.35', nombre: 'Instalar en Edge' };
+const VERSION_PEDIR = { num: '1.36', nombre: 'Código por SMS' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

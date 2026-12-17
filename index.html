@@ -777,6 +777,10 @@ main.entra{animation:vistaIn .32s var(--ease)}
 .wped .wrep span{background:#eef4ff;border-radius:999px;padding:4px 12px}
 .wped .wsin{margin-top:6px;font-size:13px;color:var(--ink3,#6b7280)}
 .wped .wb .btn{flex:1;min-width:130px}
+.wg-t{margin:22px 0 10px;font-size:15px;color:var(--ink2)}
+.wg-ayuda{display:flex;gap:8px;align-items:center;margin:0 0 12px;color:var(--ink2);font-size:14px}
+.wg-foto{min-height:160px;display:grid;place-items:center;background:#f5f2ec;border-radius:12px;color:var(--ink2);font-weight:700;overflow:hidden}
+.wg-foto img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#fff}
 .west{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 10px;background:#f3f4f6;color:var(--ink2)}
 .west.nuevo{background:#fef3c7;color:#92400e}.west.aceptado,.west.preparando{background:#dbeafe;color:#1e40af}.west.listo{background:#ede9fe;color:#5b21b6}.west.entregado{background:var(--ok-bg);color:var(--ok)}.west.rechazado{background:var(--bad-bg);color:var(--bad)}
 .btn.vino:active{transform:scale(.96)}
@@ -1944,7 +1948,7 @@ function render() {
     if (n === '—') return '<hr>';
     if (typeof n === 'string') return `<div class="sec">${n.slice(1)}</div>`;
     const [k, i, l] = n;
-    const nWeb = k === 'enlinea' ? (S.pedidosWeb || []).filter(w => w.estado === 'nuevo').length : 0;
+    const nWeb = k === 'enlinea' ? (S.pedidosWeb || []).filter(w => w.estado === 'nuevo').length + GASTOS_PEND : 0;
     const nPed = k === 'porcobrar' ? S.movimientos.filter(m => m.tipo === 'venta' && pendiente(m)).length : 0;
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nWeb ? `<span class="cnt nuevo" title="Pedidos nuevos">${nWeb}</span>` : nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
@@ -4160,11 +4164,12 @@ function vEnLinea() {
   const t = tienda(), lista = S.pedidosWeb || [], tab = UI.wtab || 'nuevos';
   setTimeout(revisarAvisosDueno, 0);
   const nuevos = lista.filter(w => w.estado === 'nuevo'), curso = lista.filter(w => ['aceptado', 'preparando', 'listo'].includes(w.estado) || faltaPagoWeb(w)), fin = lista.filter(w => ['entregado', 'rechazado'].includes(w.estado) && !faltaPagoWeb(w));
-  const tabs = [['nuevos', 'Nuevos', nuevos.length], ['curso', 'En curso', curso.length], ['fin', 'Terminados', 0], ['clientes', 'Clientes', 0], ['ajustes', 'Ajustes', 0]];
+  const tabs = [['nuevos', 'Nuevos', nuevos.length], ['curso', 'En curso', curso.length], ['fin', 'Terminados', 0], ['gastos', 'Gastos del delivery', GASTOS_PEND], ['clientes', 'Clientes', 0], ['ajustes', 'Ajustes', 0]];
   let cuerpo;
   if (!waListo()) cuerpo = `<div class="card" style="max-width:720px"><h3>Conecta tu servidor</h3><p>Para recibir pedidos en línea, la app necesita la dirección y la clave del servidor. Ponlas en <b>Configuraciones → WhatsApp automático</b> (sirven para las dos cosas).</p><button class="btn dark" onclick="ir('config')">Ir a Configuraciones</button></div>`;
   else if (tab === 'ajustes') cuerpo = tarjetaAvisosDueno() + ajustesTienda();
   else if (tab === 'clientes') { cuerpo = '<div id="wClientes"><div class="card">Cargando clientes…</div></div>'; setTimeout(cargarClientesWeb, 0); }
+  else if (tab === 'gastos') { cuerpo = `<div id="wGastos">${GASTOS_DEL ? '' : '<div class="card">Cargando gastos del delivery…</div>'}</div>`; setTimeout(() => { pintarGastosDelivery(); cargarGastosDelivery(); }, 0); }
   else {
     const l = (tab === 'nuevos' ? nuevos : tab === 'curso' ? curso : fin.slice().sort((a, b) => b.actualizado - a.actualizado).slice(0, 60));
     const orden = w => w.datos.tipo === 'evento' && w.datos.evento ? w.datos.evento.fecha + w.datos.evento.hora : w.datos.encargo ? w.datos.encargo.fecha + w.datos.encargo.hora : '0';
@@ -4180,6 +4185,74 @@ function vEnLinea() {
       ${bannerAvisosDueno()}
       <div class="utabs">${tabs.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.wtab='${k}';render()">${l}${n ? ` <span class="c">${n}</span>` : ''}</button>`).join('')}</div><div style="height:12px"></div>` : ''}${cuerpo}`,
   };
+}
+/* ===== Gastos del delivery: el delivery escanea la factura en su teléfono y aquí los confirmas.
+   Al aprobarlo pasa solo a Gastos (y se descuenta de la caja si está abierta). ===== */
+var GASTOS_DEL = null, GASTOS_PEND = 0; // var: el menú lateral los lee desde el primer dibujo
+async function cargarGastosDelivery() {
+  try {
+    const j = await waApi('/delivery-gastos');
+    GASTOS_DEL = j.gastos || [];
+    const n = GASTOS_DEL.filter(g => g.estado === 'pendiente').length;
+    if (n !== GASTOS_PEND) { GASTOS_PEND = n; if (!$('#dlg').open) { render(); return; } }
+  } catch (e) { const b = $('#wGastos'); if (b && !GASTOS_DEL) b.innerHTML = `<div class="card">No se pudieron cargar los gastos: ${esc(e.message)}</div>`; return; }
+  pintarGastosDelivery();
+}
+function pintarGastosDelivery() {
+  const box = $('#wGastos'); if (!box || !GASTOS_DEL) return;
+  const pend = GASTOS_DEL.filter(g => g.estado === 'pendiente').sort((a, b) => a.creado - b.creado);
+  const hechos = GASTOS_DEL.filter(g => g.estado !== 'pendiente').sort((a, b) => b.actualizado - a.actualizado).slice(0, 30);
+  box.innerHTML = (pend.length ? `<p class="wg-ayuda">${ic('check', 16)}<span>Revisa la factura y toca <b>Aprobar</b>: el gasto pasa solo a <b>Gastos</b>${S.caja ? ' y se descuenta de la caja' : ' y se descuenta de la caja cuando la abras'}.</span></p>` + pend.map(tarjetaGastoDel).join('')
+      : `<div class="empty"><div class="art">${ic('gasto', 28)}</div><b>No hay gastos por confirmar</b><p class="small">Cuando el delivery registre un gasto con la foto de la factura, aparece aquí para que lo apruebes.</p></div>`)
+    + (hechos.length ? `<h3 class="wg-t">Ya revisados</h3>` + hechos.map(tarjetaGastoDel).join('') : '');
+}
+function tarjetaGastoDel(g) {
+  const p = g.estado === 'pendiente', ok = g.estado === 'aprobado', quien = String(g.nombre || 'El delivery').split(' ')[0];
+  return `<div class="wped wgas ${p ? 'nuevo' : ''}" id="gd-${esc(g.id)}">
+    <div class="wh"><div><div class="wc">${esc(g.fecha ? fechaCorta(g.fecha) : '')} · ${esc(g.categoria || 'Otros')}</div><div class="wn">${esc(g.negocio || 'Gasto')}</div>
+      <div class="small" style="color:var(--ink2);font-weight:700">Lo registró ${esc(quien)}</div></div>
+      <div class="wt"><span class="west ${p ? 'nuevo' : ok ? 'entregado' : 'rechazado'}">${p ? 'Por confirmar' : ok ? 'Aprobado' : 'Rechazado'}</span><br><b class="num">${money(+g.total || 0)}</b></div></div>
+    ${g.nota ? `<div class="wnota">${esc(g.nota)}</div>` : ''}
+    ${p ? '' : `<div class="small muted" style="margin-top:8px">${ok ? 'Aprobado' : 'Rechazado'}${g.decidio ? ' por ' + esc(g.decidio) : ''}${g.motivo ? ' · Motivo: ' + esc(g.motivo) : ''}${ok && S.movimientos.some(m => m.gastoDelivery === g.id) ? ' · Ya está en Gastos' : ''}</div>`}
+    <div class="wb"><button class="btn line" onclick="verFacturaDel('${esc(g.id)}')">${ic('foto', 18)}Ver factura</button>
+      ${p ? `<button class="btn ok" onclick="decidirGastoDel('${esc(g.id)}','aprobado','',this)">${ic('check', 18)}Aprobar · ${money(+g.total || 0)}</button><button class="btn line" onclick="rechazarGastoDel('${esc(g.id)}')">Rechazar</button>` : ''}</div></div>`;
+}
+async function verFacturaDel(id) {
+  const g = (GASTOS_DEL || []).find(x => x.id === id); if (!g) return;
+  $('#dlg').innerHTML = `<div class="dlg ancho">${cabeceraDlg('Factura · ' + esc(g.negocio || 'Gasto'))}<div class="dlg-b"><div class="wg-foto" id="gdFoto">Cargando la foto…</div>
+    <p class="small muted" style="margin:10px 0 0">${esc(g.fecha ? fechaCorta(g.fecha) : '')} · ${money(+g.total || 0)} · Lo registró ${esc(String(g.nombre || '').split(' ')[0])}</p></div>
+    ${g.estado === 'pendiente' ? `<div class="dlg-f"><button class="btn line big" onclick="rechazarGastoDel('${esc(id)}')">Rechazar</button><button class="btn ok big" onclick="cerrar();decidirGastoDel('${esc(id)}','aprobado','')">${ic('check', 18)}Aprobar</button></div>` : ''}</div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  try {
+    const j = await waApi('/delivery-gasto-foto?id=' + encodeURIComponent(id));
+    const ok = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(j.foto || '');
+    const b = $('#gdFoto'); if (b) b.innerHTML = ok ? `<img src="${j.foto}" alt="Foto de la factura de ${esc(g.negocio || '')}">` : 'Esta factura no tiene foto.';
+  } catch (e) { const b = $('#gdFoto'); if (b) b.textContent = e.message; }
+}
+function rechazarGastoDel(id) {
+  const g = (GASTOS_DEL || []).find(x => x.id === id); if (!g) return;
+  const razones = ['La factura no se ve bien', 'No es un gasto del negocio', 'El monto no coincide'];
+  $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Rechazar gasto')}<div class="dlg-b">
+    <p style="margin-top:0">${esc(g.negocio || 'Gasto')} · <b>${money(+g.total || 0)}</b>. ${esc(String(g.nombre || 'El delivery').split(' ')[0])} verá el motivo en su teléfono.</p>
+    <label class="f" for="gdMot">Motivo</label><input class="in" id="gdMot" maxlength="200" placeholder="Escribe el motivo">
+    <div class="razones">${razones.map(r => `<button class="btn line sm" onclick="$('#gdMot').value=this.textContent">${r}</button>`).join('')}</div></div>
+    <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Volver</button><button class="btn bad big" onclick="decidirGastoDel('${esc(id)}','rechazado',$('#gdMot').value.trim(),this)">Rechazar gasto</button></div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  setTimeout(() => $('#gdMot')?.focus(), 60);
+}
+async function decidirGastoDel(id, estado, motivo, b) {
+  if (b) { if (b.disabled) return; b.disabled = true; }
+  try {
+    await waApi('/delivery-gasto', { id, estado, motivo });
+    if ($('#dlg').open) cerrar();
+    const g = (GASTOS_DEL || []).find(x => x.id === id);
+    if (g) Object.assign(g, { estado, motivo, decidio: 'El dueño', actualizado: Math.floor(Date.now() / 1000) });
+    GASTOS_PEND = (GASTOS_DEL || []).filter(x => x.estado === 'pendiente').length;
+    if (estado === 'rechazado') toast('Gasto rechazado. El delivery ya fue avisado.');
+    render();
+    if (estado === 'aprobado') { revisarWeb.ocupado = false; await revisarWeb(); if (g && !S.movimientos.some(m => m.gastoDelivery === g.id)) toast('Gasto aprobado'); }
+    cargarGastosDelivery();
+  } catch (e) { if (b) b.disabled = false; toast(e.message, { error: true }); cargarGastosDelivery(); }
 }
 function copiarTexto(t, msg) { navigator.clipboard?.writeText(t).then(() => toast(msg), () => toast(t)); }
 /* Venta de un pedido en línea, y si ya se entregó pero falta confirmar el pago (último paso antes de la caja) */
@@ -4369,6 +4442,15 @@ async function revisarWeb() {
       gastosNuevos.push(g);
     }
     if ((j.gastos || []).length) guardar();
+    if (j.gastosPend != null) {
+      const antes = GASTOS_PEND, nuevoGasto = j.gastosPend > 0 && j.gastosUlt > (S.config.gastosVisto || 0);
+      GASTOS_PEND = j.gastosPend;
+      if (nuevoGasto) {
+        S.config.gastosVisto = j.gastosUlt; guardar();
+        toast(j.gastosPend > 1 ? j.gastosPend + ' gastos del delivery esperan que los confirmes' : 'El delivery registró un gasto: confírmalo', { accion: { txt: 'Ver', fn: () => { UI.wtab = 'gastos'; ir('enlinea'); } } });
+      }
+      if (antes !== GASTOS_PEND || nuevoGasto) { if (UI.vista === 'enlinea' && UI.wtab === 'gastos') cargarGastosDelivery(); else if (!$('#dlg').open) render(); }
+    }
     if (gastosNuevos.length) { render(); toast(gastosNuevos.length > 1 ? gastosNuevos.length + ' gastos del delivery registrados' + (S.caja ? ' y descontados de la caja' : '') : 'Gasto del delivery ' + (S.caja ? 'descontado de la caja: ' : 'registrado: ') + gastosNuevos[0].negocio + ' · ' + money(gastosNuevos[0].total) + (gastosNuevos[0].fecha !== ymd(new Date()) ? ' (compra del ' + gastosNuevos[0].fecha.split('-').reverse().join('/') + ')' : '')); }
     if (llegaron.length) {
       sonarPedido();
@@ -5073,7 +5155,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.33', nombre: 'Instalar en Edge' };
+const VERSION = { num: '1.34', nombre: 'Gastos del delivery en Pedidos en línea' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
