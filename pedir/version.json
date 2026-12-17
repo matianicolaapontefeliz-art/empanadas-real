@@ -1,14 +1,22 @@
 {
-  "version": "1.32",
-  "nombre": "Pedido de siempre y descargar en la computadora",
+  "version": "1.33",
+  "nombre": "Arreglo de Ver mi pedido e Instalar",
   "fecha": "2026-12-17",
   "novedades": [
-    "Botón «De siempre» con un carrito: agrega tu pedido de siempre con un toque.",
-    "En Tu pedido puedes tocar «Guardar como pedido de siempre». Si no guardas uno, la app lo arma sola con lo que sueles pedir.",
-    "En la laptop o computadora: botón «Descargar en tu computadora».",
-    "Más seguridad: no se aceptan contraseñas fáciles como 123456 o el mismo número de teléfono."
+    "«Ver mi pedido» e «Instalar» ahora abren bien en todos los teléfonos, también en los viejos y dentro de Instagram o Facebook."
   ],
   "historial": [
+    {
+      "version": "1.32",
+      "nombre": "Pedido de siempre y descargar en la computadora",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Botón «De siempre» con un carrito: agrega tu pedido de siempre con un toque.",
+        "En Tu pedido puedes tocar «Guardar como pedido de siempre». Si no guardas uno, la app lo arma sola con lo que sueles pedir.",
+        "En la laptop o computadora: botón «Descargar en tu computadora».",
+        "Más seguridad: no se aceptan contraseñas fáciles como 123456 o el mismo número de teléfono."
+      ]
+    },
     {
       "version": "1.31",
       "nombre": "Nombre y apellido",

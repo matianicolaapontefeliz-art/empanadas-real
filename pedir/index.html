@@ -240,7 +240,7 @@ main{max-width:1100px;margin:0 auto;padding:4px 16px 130px}
 .barra .tot{font-weight:900;font-size:17px}
 
 /* Hojas (paneles que suben desde abajo) */
-dialog.hoja{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:min(94vh,94dvh);border-radius:24px 24px 0 0;background:#fff;color:var(--tinta);box-shadow:0 -20px 50px rgba(40,10,4,.3);overflow:hidden}
+dialog.hoja{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:94vh;max-height:94dvh;border-radius:24px 24px 0 0;background:#fff;color:var(--tinta);box-shadow:0 -20px 50px rgba(40,10,4,.3);overflow:hidden}
 dialog.hoja[open]{display:flex;flex-direction:column;animation:subir .42s var(--ease)}
 dialog.hoja::backdrop{background:rgba(28,10,6,.5)}
 @keyframes subir{from{transform:translateY(40px);opacity:.4}}
@@ -250,7 +250,13 @@ dialog.hoja::backdrop{background:rgba(28,10,6,.5)}
 .hoja .h h2{margin:0;flex:1;font-size:20px;font-weight:900}
 .hoja .x{border:0;background:#f4efe7;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:transform .12s var(--press)}
 .hoja .x:active{transform:scale(.88)}
-.hoja .b{padding:16px 18px;overflow:auto;flex:1;overscroll-behavior:contain}
+.hoja .b{padding:16px 18px;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hoja .h,.hoja .f{flex:none}
+html.con-hoja,html.con-hoja body{overflow:hidden}
+dialog:not([open]){display:none}
+/* Teléfonos viejos o navegadores dentro de otras apps que no conocen <dialog> */
+html.sin-dialogo dialog.hoja[open]{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:200}
+.fondo-hoja{position:fixed;inset:0;z-index:199;background:rgba(28,10,6,.5)}
 .hoja .f{padding:12px 18px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:#fff}
 
 /* Formularios */
@@ -1182,10 +1188,31 @@ function mostrar(v) {
 }
 
 /* ============ Hojas ============ */
+(function () {
+  const h = document.getElementById('hoja');
+  if (typeof h.showModal === 'function') return;
+  document.documentElement.classList.add('sin-dialogo');
+  let fondo = null;
+  Object.defineProperty(h, 'open', { get() { return this.hasAttribute('open'); } });
+  h.showModal = function () {
+    this.setAttribute('open', '');
+    fondo = document.createElement('div'); fondo.className = 'fondo-hoja'; fondo.onclick = () => this.close();
+    this.parentNode.insertBefore(fondo, this);
+  };
+  h.close = function () {
+    if (!this.hasAttribute('open')) return;
+    this.removeAttribute('open'); if (fondo) { fondo.remove(); fondo = null; }
+    this.dispatchEvent(new Event('close'));
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && h.open) h.close(); });
+})();
+$('#hoja').addEventListener('close', () => document.documentElement.classList.remove('con-hoja'));
 function abrirHoja(v, titulo, cuerpo, pie) {
   const h = $('#hoja'); h.dataset.v = v;
   h.innerHTML = `<div class="h"><h2 id="hojaT">${titulo}</h2><button class="x" onclick="cerrarHoja()" aria-label="Cerrar">${ICO.x}</button></div><div class="b">${cuerpo}</div>${pie ? `<div class="f">${pie}</div>` : ''}`;
-  if (!h.open) h.showModal();
+  if (!h.open) { try { h.showModal(); } catch (e) { h.setAttribute('open', ''); } }
+  document.documentElement.classList.add('con-hoja');
+  const b = h.querySelector('.b'); if (b) b.scrollTop = 0;
 }
 function cerrarHoja() { if ($('#hoja').open) $('#hoja').close(); }
 $('#hoja').addEventListener('click', e => { if (e.target === e.currentTarget) cerrarHoja(); });
@@ -2283,7 +2310,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.32', nombre: 'Pedido de siempre y descargar en la computadora' };
+const VERSION_PEDIR = { num: '1.33', nombre: 'Arreglo de Ver mi pedido e Instalar' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

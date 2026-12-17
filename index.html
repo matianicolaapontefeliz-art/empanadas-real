@@ -461,6 +461,10 @@ details.mas summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--in
 dialog{border:0;padding:0;margin:0 0 0 auto;top:var(--vvt,0px);bottom:auto;height:100vh;max-height:100vh;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);width:min(460px,100%);max-width:100%;background:#fff;color:var(--ink);box-shadow:-12px 0 40px rgba(17,24,39,.18)}
 dialog[open]{animation:panel .32s var(--ease)}
 dialog::backdrop{background:rgba(17,24,39,.4)}
+dialog:not([open]){display:none}
+html.sin-dialogo dialog[open]{position:fixed;z-index:200;right:0;left:auto;top:0}
+html.sin-dialogo dialog.v3d[open]{left:0}
+.fondo-dialogo{position:fixed;inset:0;z-index:199;background:rgba(17,24,39,.4)}
 @keyframes panel{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.chk circle,.chk path{stroke-dashoffset:0!important}}
 .dlg{display:flex;flex-direction:column;height:100%}
@@ -825,6 +829,35 @@ main.entra{animation:vistaIn .32s var(--ease)}
 </div>
 <dialog id="dlg"></dialog>
 <dialog id="v3d" class="v3d" aria-label="Producto en 3D"></dialog>
+<script>
+/* Teléfonos viejos o navegadores dentro de otras apps que no conocen las ventanas <dialog>: se imitan */
+(function () {
+  if (typeof HTMLDialogElement === 'function' && typeof HTMLDialogElement.prototype.showModal === 'function') return;
+  document.documentElement.classList.add('sin-dialogo');
+  document.querySelectorAll('dialog').forEach(d => {
+    let fondo = null;
+    Object.defineProperty(d, 'open', { get() { return this.hasAttribute('open'); } });
+    d.showModal = d.show = function () {
+      if (this.hasAttribute('open')) return;
+      this.setAttribute('open', '');
+      fondo = document.createElement('div'); fondo.className = 'fondo-dialogo';
+      fondo.onclick = () => { const e = new Event('cancel', { cancelable: true }); this.dispatchEvent(e); if (!e.defaultPrevented) this.close(); };
+      this.parentNode.insertBefore(fondo, this);
+    };
+    d.close = function (v) {
+      if (!this.hasAttribute('open')) return;
+      if (v !== undefined) this.returnValue = v;
+      this.removeAttribute('open'); if (fondo) { fondo.remove(); fondo = null; }
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const d = [...document.querySelectorAll('dialog[open]')].pop(); if (!d) return;
+    const c = new Event('cancel', { cancelable: true }); d.dispatchEvent(c); if (!c.defaultPrevented) d.close();
+  });
+})();
+</script>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="application/json,.json" hidden>
 
@@ -4863,7 +4896,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.29', nombre: 'Descargar en la laptop y gastos en caja' };
+const VERSION = { num: '1.30', nombre: 'Ventanas en teléfonos viejos' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

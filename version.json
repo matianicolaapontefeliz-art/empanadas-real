@@ -1,13 +1,21 @@
 {
-  "version": "1.29",
-  "nombre": "Descargar en la laptop y gastos en caja",
+  "version": "1.30",
+  "nombre": "Ventanas en teléfonos viejos",
   "fecha": "2026-12-17",
   "novedades": [
-    "En el menú: «Descargar en esta computadora» para instalar la app en la laptop.",
-    "Los gastos del delivery que apruebas salen del efectivo de la caja. Si la caja estaba cerrada, se descuentan al abrirla.",
-    "Al editar un gasto del delivery ya no se pierde su unión con la caja."
+    "Las ventanas de la app (como Instalar) ahora abren bien también en teléfonos viejos."
   ],
   "historial": [
+    {
+      "version": "1.29",
+      "nombre": "Descargar en la laptop y gastos en caja",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "En el menú: «Descargar en esta computadora» para instalar la app en la laptop.",
+        "Los gastos del delivery que apruebas salen del efectivo de la caja. Si la caja estaba cerrada, se descuentan al abrirla.",
+        "Al editar un gasto del delivery ya no se pierde su unión con la caja."
+      ]
+    },
     {
       "version": "1.28",
       "nombre": "WhatsApp nuevo de la empresa",
