@@ -1,11 +1,20 @@
 {
-  "version": "1.29",
-  "nombre": "Encargos más fáciles",
+  "version": "1.30",
+  "nombre": "Buscar y pedido de siempre",
   "fecha": "2026-12-17",
   "novedades": [
-    "Por encargo: ahora eliges el día y la hora con botones grandes (Hoy, Mañana, sáb 19…), que se ven bien en todos los teléfonos."
+    "Buscar productos: escribe y te salen sugerencias al momento (entiende \"poyo\", \"keso\", \"quipe\"…), con botón + para agregar.",
+    "Tu pedido de siempre: la app aprende lo que más pides y con un toque lo pone en Tu pedido."
   ],
   "historial": [
+    {
+      "version": "1.29",
+      "nombre": "Encargos más fáciles",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Por encargo: ahora eliges el día y la hora con botones grandes (Hoy, Mañana, sáb 19…), que se ven bien en todos los teléfonos."
+      ]
+    },
     {
       "version": "1.28",
       "nombre": "Gastos del delivery",
