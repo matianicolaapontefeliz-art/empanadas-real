@@ -1,7 +1,7 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.21';
+const CACHE = 'empanadas-real-1.22';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
@@ -41,7 +41,7 @@ self.addEventListener('push', e => {
     await self.registration.showNotification(m.title || 'Pedido nuevo', {
       body: m.body || 'Llegó un pedido en línea.', tag: m.tag || 'pedido-nuevo', renotify: true, lang: 'es',
       icon: 'iconos/logo-ig-192.png', badge: 'iconos/insignia-96.png', vibrate: [150, 80, 150, 80, 150],
-      data: { url: m.url || './?vista=enlinea' },
+      data: { url: m.url || './?vista=enlinea', version: m.version || '' },
     });
   })());
 });
@@ -51,7 +51,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil((async () => {
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const c = cs.find(x => !new URL(x.url).pathname.includes('/pedir/'));
-    if (c) { await c.focus(); c.postMessage({ tipo: 'abrir-enlinea' }); return; }
+    if (c) { await c.focus(); c.postMessage({ tipo: (e.notification.data || {}).version ? 'abrir-version' : 'abrir-enlinea' }); return; }
     await self.clients.openWindow(url);
   })());
 });

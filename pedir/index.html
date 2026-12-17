@@ -1676,7 +1676,7 @@ function tarjetaAvisos() {
 function filaAvisos() {
   const e = estadoPush();
   if (e === 'no') return '';
-  const txt = { activo: 'Activados en este teléfono', bloqueado: 'Bloqueados en los ajustes del teléfono', ios: 'Instala la app para recibirlos', '': 'Te avisamos de cada paso de tu pedido' }[e];
+  const txt = { activo: 'Activados en este teléfono', bloqueado: 'Bloqueados en los ajustes del teléfono', ios: 'Instala la app para recibirlos', '': 'Te avisamos de cada paso de tu pedido y cuando la app tenga una versión nueva' }[e];
   const bt = e === 'activo' ? '<button onclick="quitarAvisos()">Quitar</button>' : e === 'ios' ? '<button onclick="abrirInstalar()">Instalar</button>' : e === '' ? '<button onclick="activarAvisos(this)">Activar</button>' : '';
   return `<div class="fila-push" id="pushFila">${ICO.campana}<div><b>${esAdmin() ? 'Avisos de pedidos nuevos' : 'Avisos de mis pedidos'}</b>${e === '' && esAdmin() ? 'Te avisamos cada vez que un cliente haga un pedido' : txt}</div>${bt}</div>`;
 }
@@ -1689,14 +1689,16 @@ async function revisarAvisos() {
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
   const m = e.data || {};
   const g = m.codigo && (ST.pedidos || []).find(p => p.codigo === m.codigo);
+  if (m.tipo === 'aviso' && m.version) { buscarVersion(false); return; }
   if (m.tipo === 'aviso') { vibrar([40, 60, 40]); sonar(); if (SEG && SEG.codigo === m.codigo) revisarPedido(); else toast(m.title || 'Tu pedido cambió'); }
-  if (m.tipo === 'abrir' && g) verPedido(g.codigo, g.token);
+  if (m.tipo === 'abrir' && m.version) buscarVersion(true);
+  else if (m.tipo === 'abrir' && g) verPedido(g.codigo, g.token);
   else if (m.tipo === 'abrir' && esAdmin()) abrirPanel();
   if (m.tipo === 'aviso' && m.nuevo && esAdmin() && ADM) cargarPanel();
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.22', nombre: 'Avisos en iPhone' };
+const VERSION_PEDIR = { num: '1.23', nombre: 'Aviso de actualizaciones' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

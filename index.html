@@ -4414,6 +4414,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   const m = e.data || {};
   if (m.tipo === 'pedido-nuevo') revisarWeb();
   if (m.tipo === 'abrir-enlinea') { UI.wtab = 'nuevos'; ir('enlinea'); revisarWeb(); }
+  if (m.tipo === 'abrir-version') buscarVersion(true).then(() => { if (NUEVA && !$('#dlg').open) abrirAvisoNueva(); });
 });
 function rechazarWeb(id) {
   const w = S.pedidosWeb.find(x => x.id === id); if (!w) return;
@@ -4844,8 +4845,10 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.21', nombre: 'Avisos en iPhone' };
+const VERSION = { num: '1.22', nombre: 'Aviso de actualizaciones' };
 let NUEVA = null;
+/* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
+if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };

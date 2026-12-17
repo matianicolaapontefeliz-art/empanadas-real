@@ -1,11 +1,19 @@
 {
-  "version": "1.22",
-  "nombre": "Avisos en iPhone",
+  "version": "1.23",
+  "nombre": "Aviso de actualizaciones",
   "fecha": "2026-12-17",
   "novedades": [
-    "Las notificaciones de tus pedidos ahora llegan siempre en iPhone."
+    "Si tienes los avisos activados, te avisamos cuando la app tenga una versión nueva."
   ],
   "historial": [
+    {
+      "version": "1.22",
+      "nombre": "Avisos en iPhone",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Las notificaciones de tus pedidos ahora llegan siempre en iPhone."
+      ]
+    },
     {
       "version": "1.21",
       "nombre": "Ubicación y cantidades",

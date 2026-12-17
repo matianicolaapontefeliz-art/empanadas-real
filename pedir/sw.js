@@ -1,6 +1,6 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-13';
+const CACHE = 'er-pedir-14';
 const BASE = ['./', 'manifest.json', 'legal.css', '../logo.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
@@ -35,7 +35,7 @@ self.addEventListener('push', e => {
     await self.registration.showNotification(m.title || 'Empanadas Real', {
       body: m.body || 'Tu pedido cambió.', tag: m.tag || 'pedido', renotify: true, lang: 'es',
       icon: '../iconos/logo-ig-192.png', badge: '../iconos/insignia-96.png', vibrate: [80, 60, 80],
-      data: { url: m.url || './', codigo: m.codigo || '' },
+      data: { url: m.url || './', codigo: m.codigo || '', version: m.version || '' },
     });
   })());
 });
@@ -46,7 +46,7 @@ self.addEventListener('notificationclick', e => {
     const base = new URL('./', self.registration.scope).pathname;
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const c = cs.find(x => new URL(x.url).pathname.startsWith(base));
-    if (c) { await c.focus(); c.postMessage({ tipo: 'abrir', codigo: d.codigo }); return; }
+    if (c) { await c.focus(); c.postMessage({ tipo: 'abrir', codigo: d.codigo, version: d.version }); return; }
     await self.clients.openWindow(new URL(d.url || './', self.registration.scope).href);
   })());
 });

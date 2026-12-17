@@ -1,11 +1,19 @@
 {
-  "version": "1.21",
-  "nombre": "Avisos en iPhone",
+  "version": "1.22",
+  "nombre": "Aviso de actualizaciones",
   "fecha": "2026-12-17",
   "novedades": [
-    "Arreglado: en iPhone no llegaba la notificación de pedido nuevo. Ahora sale siempre, aunque la app esté abierta o en segundo plano."
+    "Cuando haya una versión nueva te llega una notificación al teléfono (si activaste los avisos). Tócala para actualizar."
   ],
   "historial": [
+    {
+      "version": "1.21",
+      "nombre": "Avisos en iPhone",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Arreglado: en iPhone no llegaba la notificación de pedido nuevo. Ahora sale siempre, aunque la app esté abierta o en segundo plano."
+      ]
+    },
     {
       "version": "1.20",
       "nombre": "Avisos y cantidades",
