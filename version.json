@@ -1,11 +1,21 @@
 {
-  "version": "1.30",
-  "nombre": "Ventanas en teléfonos viejos",
+  "version": "1.31",
+  "nombre": "Cuentas y contraseñas",
   "fecha": "2026-12-17",
   "novedades": [
-    "Las ventanas de la app (como Instalar) ahora abren bien también en teléfonos viejos."
+    "En Configuraciones: «Cuentas y contraseñas» con todas las cuentas de administradores y delivery, bajo llave con tu contraseña de acceso.",
+    "Ahí mismo puedes activar a un administrador poniendo su número, o crear uno nuevo.",
+    "Los delivery nuevos y las contraseñas nuevas se guardan ahí solos."
   ],
   "historial": [
+    {
+      "version": "1.30",
+      "nombre": "Ventanas en teléfonos viejos",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Las ventanas de la app (como Instalar) ahora abren bien también en teléfonos viejos."
+      ]
+    },
     {
       "version": "1.29",
       "nombre": "Descargar en la laptop y gastos en caja",

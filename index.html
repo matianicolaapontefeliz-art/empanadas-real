@@ -461,6 +461,14 @@ details.mas summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--in
 dialog{border:0;padding:0;margin:0 0 0 auto;top:var(--vvt,0px);bottom:auto;height:100vh;max-height:100vh;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);width:min(460px,100%);max-width:100%;background:#fff;color:var(--ink);box-shadow:-12px 0 40px rgba(17,24,39,.18)}
 dialog[open]{animation:panel .32s var(--ease)}
 dialog::backdrop{background:rgba(17,24,39,.4)}
+.bv-t{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:16px}
+.bv-fila{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line,#eee)}
+.bv-q{flex:1;min-width:150px;display:flex;flex-direction:column}
+.bv-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bv-c code{min-width:120px;padding:7px 10px;border-radius:10px;background:#f6f1e7;font-size:15px;font-weight:700;letter-spacing:.03em;user-select:all}
+.bv-falta{color:#b45309;font-weight:800}
+.bv-nuevo{margin-top:10px;border:1px dashed #d6c7ad;border-radius:12px;padding:10px 12px}
+.bv-nuevo summary{cursor:pointer;font-weight:800;display:flex;align-items:center;gap:6px}
 dialog:not([open]){display:none}
 html.sin-dialogo dialog[open]{position:fixed;z-index:200;right:0;left:auto;top:0}
 html.sin-dialogo dialog.v3d[open]{left:0}
@@ -831,10 +839,12 @@ main.entra{animation:vistaIn .32s var(--ease)}
 <dialog id="v3d" class="v3d" aria-label="Producto en 3D"></dialog>
 <script>
 /* Teléfonos viejos o navegadores dentro de otras apps que no conocen las ventanas <dialog>: se imitan */
+window.arreglarDialogo = () => {};
 (function () {
   if (typeof HTMLDialogElement === 'function' && typeof HTMLDialogElement.prototype.showModal === 'function') return;
   document.documentElement.classList.add('sin-dialogo');
-  document.querySelectorAll('dialog').forEach(d => {
+  window.arreglarDialogo = d => {
+    if (d.showModal) return;
     let fondo = null;
     Object.defineProperty(d, 'open', { get() { return this.hasAttribute('open'); } });
     d.showModal = d.show = function () {
@@ -850,7 +860,8 @@ main.entra{animation:vistaIn .32s var(--ease)}
       this.removeAttribute('open'); if (fondo) { fondo.remove(); fondo = null; }
       this.dispatchEvent(new Event('close'));
     };
-  });
+  };
+  document.querySelectorAll('dialog').forEach(window.arreglarDialogo);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     const d = [...document.querySelectorAll('dialog[open]')].pop(); if (!d) return;
@@ -3741,7 +3752,7 @@ function vConfig() {
       <div style="margin-top:16px"><button class="btn dark" onclick="guardarCfg()">Guardar cambios</button></div>
     </div>
     <div class="card" style="max-width:720px"><h3>Seguridad</h3>${tarjetaSeguridad()}</div>
-    ${waListo() ? tarjetaAdmin() + tarjetaDelivery() : ''}
+    ${waListo() ? tarjetaAdmin() + tarjetaDelivery() + tarjetaBoveda() : ''}
     <div class="card" style="max-width:720px"><h3>Versión de la app</h3>
       <div class="row" style="flex-wrap:wrap;gap:10px"><span class="verchip">Versión ${VERSION.num}</span><b>${VERSION.nombre}</b></div>
       <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn line sm" onclick="buscarVersion(true)">${ic('girar', 16)}Buscar actualización</button><button class="btn line sm" onclick="abrirNovedades()">Ver lo nuevo</button></div>
@@ -4226,7 +4237,7 @@ function ajustesTienda() {
       <p class="small muted">Los pedidos para eventos entran aunque la tienda esté cerrada en ese momento, porque son para otro día.</p>
     </div>
     <div style="max-width:720px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px"><button class="btn vino big" onclick="guardarTienda()">Guardar y publicar</button><a class="btn line big" href="${URL_PEDIR}" target="_blank" rel="noopener">Ver mi página</a></div>
-    ${tarjetaAdmin()}${tarjetaDelivery()}<div style="height:30px"></div>`;
+    ${tarjetaAdmin()}${tarjetaDelivery()}${tarjetaBoveda()}<div style="height:30px"></div>`;
 }
 async function guardarTienda() {
   const t = tienda(), v = id => ($('#' + id)?.value || '').trim();
@@ -4644,7 +4655,7 @@ function tarjetaAdmin() {
       <div><label class="f" for="adTel">Tu teléfono</label><input class="in" id="adTel" type="tel" inputmode="tel" maxlength="16" value="${esc(t.adminTel || t.whatsapp || '')}" placeholder="809-000-0000"></div></div>
     <div class="grid2"><div><label class="f" for="adCla">${t.adminTel ? 'Contraseña nueva' : 'Contraseña'}</label><input class="in" id="adCla" type="password" autocomplete="new-password" maxlength="100" placeholder="8 caracteres o más"></div>
       <div><label class="f" for="adCla2">Repite la contraseña</label><input class="in" id="adCla2" type="password" autocomplete="new-password" maxlength="100"></div></div>
-    <p class="small muted">Usa una contraseña que no uses en otro lado. Esta app no la guarda: solo tú la sabes.</p>
+    <p class="small muted">Usa una contraseña que no uses en otro lado. Puedes guardarla bajo llave en <b>Cuentas y contraseñas</b>.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn dark" onclick="crearAdmin()">${t.adminTel ? 'Cambiar contraseña' : 'Crear mi cuenta de administrador'}</button>
       ${t.adminTel ? `<a class="btn line" href="${URL_PEDIR}#admin" target="_blank" rel="noopener">Abrir mi panel</a><button class="btn del" onclick="quitarAdmin()">Quitar</button>` : ''}</div></div>`;
 }
@@ -4657,10 +4668,13 @@ async function crearAdmin() {
   try {
     await waApi('/admin-cuenta', { tel, nombre, clave: a });
     t.adminTel = tel; t.adminNombre = nombre; guardar(); render();
+    BOV_PEND = { tipo: 'admin', nombre: nombre || 'Administrador', tel, clave: a };
+    const enCaja = bovAbierta() && await anotarEnBoveda(BOV_PEND).then(() => true, () => false);
     $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Cuenta de administrador lista')}<div class="dlg-b">
       <p style="margin-top:0">Ya puedes entrar como administrador desde cualquier celular:</p>
       <ol style="padding-left:20px;line-height:1.7"><li>Abre tu página de pedidos.</li><li>Toca <b>Entrar</b>.</li><li>Pon <b class="num">${esc(telBonito(telWa(tel)))}</b> y tu contraseña.</li></ol>
-      <p class="small muted">Si ya habías entrado antes con ese número, tienes que volver a entrar.</p></div>
+      <p class="small muted">Si ya habías entrado antes con ese número, tienes que volver a entrar.</p>
+      ${enCaja ? '<p class="small" style="color:#15803d;font-weight:700">✓ Quedó guardada en Cuentas y contraseñas.</p>' : `<button class="btn line sm" onclick="guardarLuegoEnBoveda(BOV_PEND)">${ic('candado', 14)}Guardarla en Cuentas y contraseñas</button>`}</div>
       <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Cerrar</button><a class="btn dark big" href="${URL_PEDIR}#admin" target="_blank" rel="noopener" onclick="cerrar()">Abrir mi página</a></div></div>`;
     $('#dlg').showModal();
   } catch (e) { aviso('No se pudo: ' + e.message); }
@@ -4693,13 +4707,15 @@ const claveDebil = (a, tel) => /^(.)\1+$/.test(a) || /^(12345678|123456789|87654
 async function guardarDelivery(nombre, tel, clave) {
   await waApi('/delivery-cuenta', { tel, nombre, clave });
   const t = tienda(); t.repartidores = (t.repartidores || []).filter(r => r.tel !== tel); t.repartidores.push({ tel, nombre }); guardar(); render();
+  BOV_PEND = { tipo: 'delivery', nombre, tel, clave };
+  if (bovAbierta()) await anotarEnBoveda(BOV_PEND).catch(() => { BOV = null; });
   const pn = nombre.split(' ')[0];
   const msg = `Hola ${pn}, ya tienes tu cuenta de delivery de ${S.config.negocio}.\n\n1. Abre: ${URL_PEDIR}#entregas\n2. Toca "Ya tengo cuenta"\n3. Número: ${telBonito(telWa(tel))}\n   Contraseña: ${clave}\n\nAhí, en «Pedidos», te salen los pedidos para llevar, con el mapa del cliente y la ruta en Google Maps hasta su casa.`;
   $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Cuenta de ' + esc(pn) + ' lista')}<div class="dlg-b">
     <p style="margin-top:0">Para entrar, ${esc(pn)} necesita su número y esta contraseña:</p>
     <div class="card" style="margin:0;text-align:center"><div class="small muted">Número</div><b class="num" style="font-size:18px">${esc(telBonito(telWa(tel)))}</b>
       <div class="small muted" style="margin-top:8px">Contraseña</div><b class="num" style="font-size:22px;letter-spacing:.04em">${esc(clave)}</b></div>
-    <p class="small muted">Esta app no guarda la contraseña. Mándasela ahora por WhatsApp, o apúntala.</p></div>
+    ${bovAbierta() ? '<p class="small" style="color:#15803d;font-weight:700">✓ Quedó guardada en Cuentas y contraseñas.</p>' : `<p class="small muted">Mándasela ahora por WhatsApp. También puedes <button class="btn line sm" onclick="guardarLuegoEnBoveda(BOV_PEND)">${ic('candado', 14)}Guardarla en Cuentas y contraseñas</button></p>`}</div>
     <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Cerrar</button><a class="btn ok big" href="${linkWa(tel, msg)}" target="_blank" rel="noopener" onclick="cerrar()">${ic('mensaje', 18)}Mandarle el acceso</a></div></div>`;
   $('#dlg').showModal();
 }
@@ -4721,6 +4737,160 @@ async function quitarDelivery(tel) {
   const t = tienda(), r = (t.repartidores || []).find(x => x.tel === tel); if (!r) return;
   if (!confirm('¿Quitar a ' + r.nombre + ' como delivery? Ya no verá los pedidos.')) return;
   try { await waApi('/delivery-cuenta', { tel, quitar: true }); t.repartidores = t.repartidores.filter(x => x.tel !== tel); guardar(); render(); toast(r.nombre + ' ya no es delivery'); }
+  catch (e) { aviso('No se pudo: ' + e.message); }
+}
+
+/* ============ Cuentas y contraseñas (caja fuerte cifrada) ============
+   Las contraseñas de los administradores y delivery se guardan cifradas con la contraseña de acceso
+   del dueño (AES-GCM con una llave sacada de esa contraseña). El servidor solo guarda el bloque cifrado;
+   la contraseña de acceso no está en ningún lado: sin ella nadie puede leer la caja. */
+const BOV_VUELTAS = 600000, BOV_FALLOS = KEY + '_bovFallos';
+let BOV = null; /* abierta: { llave, sal, cuentas, hasta } */
+const b64de = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function llaveBoveda(clave, sal, vueltas) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: vueltas }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const bovAbierta = () => BOV && Date.now() < BOV.hasta;
+function tarjetaBoveda() {
+  return `<div class="card" style="max-width:720px"><h3 style="display:flex;align-items:center;gap:8px">${ic('candado', 20)}Cuentas y contraseñas</h3>
+    <p class="small muted" style="margin-top:0">Aquí están todas las cuentas de <b>administradores</b> y <b>delivery</b> con sus contraseñas, por si a alguien se le olvida. Están guardadas bajo llave: para verlas hay que poner la contraseña de acceso.</p>
+    <button class="btn dark" onclick="abrirBoveda()">${ic('candado', 18)}Ver cuentas y contraseñas</button></div>`;
+}
+/* Pide la contraseña de acceso (si hace falta) y después hace «luego» */
+function abrirBoveda(luego) {
+  if (!puedePin()) return aviso('Esta función necesita abrir la app desde su enlace seguro (https).');
+  if (bovAbierta()) { BOV.hasta = Date.now() + 10 * 60000; return luego ? luego() : pintarBoveda(); }
+  const f = JSON.parse(localStorage.getItem(BOV_FALLOS) || '{"n":0,"t":0}'), espera = f.n >= 5 ? f.t + 5 * 60000 - Date.now() : 0;
+  $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Cuentas y contraseñas')}<div class="dlg-b">
+    <div style="text-align:center;margin:10px 0 18px"><span style="display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#7a1414;color:#f5c400">${ic('candado', 30)}</span></div>
+    <p style="margin-top:0;text-align:center">Escribe la contraseña de acceso para ver las cuentas.</p>
+    <label class="f" for="bvCla">Contraseña de acceso</label><input class="in" id="bvCla" type="password" autocomplete="off" maxlength="100" ${espera > 0 ? 'disabled' : ''}>
+    <div id="bvErr" class="small" style="color:#b91c1c;margin-top:8px;min-height:20px">${espera > 0 ? 'Muchos intentos. Espera ' + Math.ceil(espera / 60000) + ' minuto(s).' : ''}</div></div>
+    <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Cancelar</button><button class="btn dark big" id="bvOk" ${espera > 0 ? 'disabled' : ''}>Abrir</button></div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  const ir = async () => {
+    const clave = $('#bvCla').value; if (!clave) return $('#bvCla').focus();
+    const b = $('#bvOk'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Abriendo…';
+    try {
+      const r = await waApi('/boveda'), bv = r.boveda;
+      if (!bv) { /* primera vez: esta contraseña queda como la de acceso */
+        const sal = crypto.getRandomValues(new Uint8Array(16));
+        BOV = { llave: await llaveBoveda(clave, sal, BOV_VUELTAS), sal, cuentas: [], hasta: Date.now() + 10 * 60000 };
+        await guardarBoveda();
+      } else {
+        const sal = deB64(bv.sal), llave = await llaveBoveda(clave, sal, bv.vueltas);
+        const txt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(bv.iv) }, llave, deB64(bv.datos)).catch(() => null);
+        if (!txt) {
+          const n = f.n + 1; localStorage.setItem(BOV_FALLOS, JSON.stringify({ n, t: Date.now() }));
+          b.disabled = n >= 5; b.textContent = 'Abrir';
+          $('#bvErr').textContent = n >= 5 ? 'Muchos intentos. Espera 5 minutos.' : 'Esa no es la contraseña.';
+          f.n = n; $('#bvCla').select(); return;
+        }
+        BOV = { llave, sal, cuentas: JSON.parse(new TextDecoder().decode(txt)).cuentas || [], hasta: Date.now() + 10 * 60000 };
+      }
+      localStorage.removeItem(BOV_FALLOS);
+      luego ? luego() : pintarBoveda();
+    } catch (e) { b.disabled = false; b.textContent = 'Abrir'; $('#bvErr').textContent = 'No se pudo abrir: ' + e.message; }
+  };
+  $('#bvOk').onclick = ir;
+  $('#bvCla').onkeydown = e => { if (e.key === 'Enter') ir(); };
+  setTimeout(() => $('#bvCla')?.focus(), 60);
+}
+async function guardarBoveda() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const datos = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, BOV.llave, new TextEncoder().encode(JSON.stringify({ cuentas: BOV.cuentas })));
+  await waApi('/boveda', { v: 1, sal: b64de(BOV.sal), iv: b64de(iv), vueltas: BOV_VUELTAS, datos: b64de(datos) });
+}
+function cerrarBoveda() { BOV = null; cerrar(); toast('Cuentas y contraseñas cerradas con llave'); }
+/* Guarda (o actualiza) una cuenta en la caja: se usa al crear un delivery o cambiar una contraseña */
+async function anotarEnBoveda(c) {
+  const i = BOV.cuentas.findIndex(x => x.tipo === c.tipo && ((c.tel && x.tel === c.tel) || (!x.tel && x.nombre === c.nombre)));
+  if (i >= 0) BOV.cuentas[i] = { ...BOV.cuentas[i], ...c }; else BOV.cuentas.push(c);
+  await guardarBoveda();
+}
+function guardarLuegoEnBoveda(c) {
+  abrirBoveda(async () => { try { await anotarEnBoveda(c); cerrar(); toast('Guardada en Cuentas y contraseñas'); } catch (e) { aviso('No se pudo guardar: ' + e.message); } });
+}
+function filaBoveda(c, i) {
+  return `<div class="bv-fila"><div class="bv-q"><b>${esc(c.nombre)}</b><span class="small muted num">${c.tel ? esc(telBonito(telWa(c.tel))) : '<span class="bv-falta">Falta su número</span>'}</span></div>
+    <div class="bv-c"><code class="num" id="bvc${i}" data-v="0">••••••••</code>
+      <button class="btn line sm" onclick="verClaveBov(${i})">Ver</button><button class="btn line sm" onclick="copiarClaveBov(${i})">Copiar</button>
+      ${!c.tel && c.tipo === 'admin' ? `<button class="btn dark sm" onclick="activarAdminBov(${i})">Activar</button>` : ''}
+      <button class="btn del sm" onclick="borrarDeBoveda(${i})" aria-label="Quitar de la lista">${ic('x', 14)}</button></div></div>`;
+}
+function pintarBoveda() {
+  if (!bovAbierta()) return abrirBoveda();
+  const L = BOV.cuentas.map((c, i) => [c, i]), adm = L.filter(([c]) => c.tipo === 'admin'), del = L.filter(([c]) => c.tipo === 'delivery');
+  $('#dlg').innerHTML = `<div class="dlg ancho">${cabeceraDlg('Cuentas y contraseñas')}<div class="dlg-b">
+    <p class="small muted" style="margin-top:0">Se cierra con llave sola a los 10 minutos. Entran en <b>${esc(URL_PEDIR.replace(/^https:\/\//, ''))}</b>: los administradores con <b>#admin</b> y los delivery con <b>#entregas</b>.</p>
+    <h4 class="bv-t">${ic('escudo', 18)}Administradores <span class="muted">(${adm.length})</span></h4>
+    ${adm.length ? adm.map(([c, i]) => filaBoveda(c, i)).join('') : '<p class="small muted">Todavía no hay.</p>'}
+    <details class="bv-nuevo"><summary>${ic('plus', 16)}Agregar un administrador</summary>
+      <div class="grid2"><div><label class="f" for="bnNom">Nombre</label><input class="in" id="bnNom" maxlength="60" autocomplete="off"></div>
+        <div><label class="f" for="bnTel">Teléfono</label><input class="in" id="bnTel" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="809-000-0000"></div></div>
+      <p class="small muted">Le inventamos una contraseña segura y queda guardada aquí.</p><button class="btn dark" onclick="nuevoAdminBov()">Crear administrador</button></details>
+    <h4 class="bv-t">${ic('proveedores', 18)}Delivery <span class="muted">(${del.length})</span></h4>
+    ${del.length ? del.map(([c, i]) => filaBoveda(c, i)).join('') : '<p class="small muted">Todavía no hay. Los delivery que crees en «Tus delivery» se guardan aquí solos.</p>'}
+    <details class="bv-nuevo"><summary>${ic('candado', 16)}Cambiar la contraseña de acceso</summary>
+      <div class="grid2"><div><label class="f" for="bpA">Nueva contraseña de acceso</label><input class="in" id="bpA" type="password" autocomplete="new-password" maxlength="100"></div>
+        <div><label class="f" for="bpB">Repítela</label><input class="in" id="bpB" type="password" autocomplete="new-password" maxlength="100"></div></div>
+      <button class="btn dark" onclick="cambiarAccesoBov()">Cambiar contraseña de acceso</button></details></div>
+    <div class="dlg-f"><button class="btn dark big" onclick="cerrarBoveda()">${ic('candado', 18)}Cerrar con llave</button></div></div>`;
+  if (!$('#dlg').open) $('#dlg').showModal();
+  clearTimeout(pintarBoveda.t);
+  pintarBoveda.t = setTimeout(() => { if ($('#dlg').open && $('#dlg .bv-t')) cerrarBoveda(); else BOV = null; }, Math.max(1000, BOV.hasta - Date.now()));
+}
+function verClaveBov(i) {
+  if (!bovAbierta()) return abrirBoveda();
+  const e = $('#bvc' + i), ver = e.dataset.v !== '1';
+  e.textContent = ver ? BOV.cuentas[i].clave : '••••••••'; e.dataset.v = ver ? '1' : '0';
+  e.nextElementSibling.textContent = ver ? 'Ocultar' : 'Ver';
+}
+async function copiarClaveBov(i) {
+  if (!bovAbierta()) return abrirBoveda();
+  try { await navigator.clipboard.writeText(BOV.cuentas[i].clave); toast('Contraseña de ' + BOV.cuentas[i].nombre + ' copiada'); }
+  catch (e) { verClaveBov(i); toast('Cópiala desde la pantalla'); }
+}
+async function borrarDeBoveda(i) {
+  const c = BOV.cuentas[i];
+  if (!confirm('¿Quitar a ' + c.nombre + ' de esta lista? (Su cuenta no se borra: solo deja de aparecer aquí)')) return;
+  BOV.cuentas.splice(i, 1);
+  try { await guardarBoveda(); pintarBoveda(); } catch (e) { aviso('No se pudo: ' + e.message); }
+}
+function claveFuerte() {
+  const L = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(12));
+  return [0, 4, 8].map(k => [...r.slice(k, k + 4)].map(x => L[x % L.length]).join('')).join('-');
+}
+let BOV_PEND = null;
+async function crearAdminServidor(nombre, tel, clave) {
+  await waApi('/admin-cuenta', { tel, nombre, clave });
+}
+function activarAdminBov(i) {
+  const c = BOV.cuentas[i];
+  const tel = (prompt('Número de teléfono de ' + c.nombre + ' (10 números):') || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  if (!tel) return;
+  if (tel.length !== 10) return aviso('Escribe el teléfono completo (10 números).');
+  (async () => {
+    try { await crearAdminServidor(c.nombre, tel, c.clave); c.tel = tel; await guardarBoveda(); pintarBoveda(); toast('Listo: ' + c.nombre + ' ya puede entrar como administrador'); }
+    catch (e) { aviso('No se pudo: ' + e.message); }
+  })();
+}
+async function nuevoAdminBov() {
+  const nombre = $('#bnNom').value.trim(), tel = $('#bnTel').value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  if (nombre.length < 2) return aviso('Escribe el nombre.');
+  if (tel.length !== 10) return aviso('Escribe el teléfono completo (10 números).');
+  const clave = claveFuerte();
+  try { await crearAdminServidor(nombre, tel, clave); await anotarEnBoveda({ tipo: 'admin', nombre, tel, clave }); pintarBoveda(); toast('Listo: ' + nombre + ' ya es administrador'); }
+  catch (e) { aviso('No se pudo: ' + e.message); }
+}
+async function cambiarAccesoBov() {
+  const a = $('#bpA').value, b = $('#bpB').value;
+  if (a.length < 6) return aviso('La contraseña de acceso debe tener 6 caracteres o más.');
+  if (a !== b) return aviso('Las dos contraseñas no son iguales.');
+  const sal = crypto.getRandomValues(new Uint8Array(16));
+  try { BOV.llave = await llaveBoveda(a, sal, BOV_VUELTAS); BOV.sal = sal; await guardarBoveda(); pintarBoveda(); toast('Contraseña de acceso cambiada'); }
   catch (e) { aviso('No se pudo: ' + e.message); }
 }
 
@@ -4759,7 +4929,7 @@ function bloquear() {
   BLOQ = true; PINTXT = '';
   try { sessionStorage.removeItem(ACT_KEY); } catch (e) {}
   let d = $('#candado');
-  if (!d) { d = document.createElement('dialog'); d.id = 'candado'; d.setAttribute('aria-label', 'App bloqueada'); document.body.appendChild(d);
+  if (!d) { d = document.createElement('dialog'); d.id = 'candado'; d.setAttribute('aria-label', 'App bloqueada'); document.body.appendChild(d); arreglarDialogo(d);
     d.addEventListener('cancel', e => e.preventDefault());
   }
   pintarCandado();
@@ -4896,7 +5066,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.30', nombre: 'Ventanas en teléfonos viejos' };
+const VERSION = { num: '1.31', nombre: 'Cuentas y contraseñas' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
