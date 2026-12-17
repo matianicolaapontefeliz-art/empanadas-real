@@ -1899,7 +1899,7 @@ function render() {
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
     const extra = nWeb ? `<span class="cnt nuevo" title="Pedidos nuevos">${nWeb}</span>` : nSup ? `<span class="cnt" title="Pedidos de supermercados por cobrar">${nSup}</span>` : nPed ? `<span class="cnt" title="Pedidos por cobrar">${nPed}</span>` : k === 'clientes' && nCob ? `<span class="cnt" title="Clientes que te deben">${nCob}</span>` : k === 'proveedores' && nPag ? `<span class="cnt bad" title="Gastos por pagar">${nPag}</span>` : '';
     return `<button class="nav ${UI.vista === k ? 'on' : ''}" onclick="ir('${k}')" ${UI.vista === k ? 'aria-current="page"' : ''}><span class="ti">${ic(i, 19)}</span>${l}${extra}</button>`;
-  }).join('') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/logo-ig-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
+  }).join('') + (puedeInstalar() ? `<button class="nav" onclick="menu(false);instalarYa()"><span class="ti">${ic('descargar', 19)}</span>${TACTIL ? 'Instalar en el teléfono' : 'Descargar en esta computadora'}</button>` : '') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);abrirInstalar()"><img src="iconos/logo-ig-192.png" alt=""><span>Instalar la app<small>Tenla en tu pantalla de inicio</small></span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
   const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, enlinea: vEnLinea, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
@@ -2637,7 +2637,10 @@ function abrirCaja() {
     const base = redondear(num($('#aBase').value));
     if (base < 0) return aviso('La base no puede ser negativa.');
     S.caja = { id: uid(), apertura: ahora(), base, nota: $('#aNota').value.trim() };
-    guardar(); cerrar(); render(); toast('Caja abierta con ' + money(base));
+    /* Gastos del delivery aprobados con la caja cerrada: salen de esta caja */
+    const pend = S.movimientos.filter(m => m.cajaPend && !pendiente(m));
+    for (const m of pend) { m.fechaPago = S.caja.apertura; delete m.cajaPend; }
+    guardar(); cerrar(); render(); toast('Caja abierta con ' + money(base) + (pend.length ? ' · se descontaron ' + money(pend.reduce((a, m) => a + m.total, 0)) + ' de gastos del delivery' : ''));
   };
   $('#dlg').showModal();
   setTimeout(() => $('#aBase')?.select(), 50);
@@ -2799,6 +2802,10 @@ function guardarGasto() {
   const mov = { id: G.id || uid(), tipo: 'gasto', fecha: G.fecha, concepto: G.concepto.trim() || G.categoria, categoria: G.categoria, total: redondear(G.total), metodo: G.metodo, estado: G.estado, proveedor: G.proveedor, nota: G.nota.trim() };
   if (G.trabajadorId) mov.trabajadorId = G.trabajadorId;
   const i = S.movimientos.findIndex(x => x.id === mov.id);
+  /* Al editar, no se pierde de qué gasto del delivery viene ni cuándo salió de la caja */
+  const viejo = i >= 0 ? S.movimientos[i] : null;
+  if (viejo && viejo.gastoDelivery) mov.gastoDelivery = viejo.gastoDelivery;
+  if (viejo && mov.estado === 'pagado') { if (viejo.fechaPago) mov.fechaPago = viejo.fechaPago; if (viejo.cajaPend) mov.cajaPend = 1; }
   if (i >= 0) S.movimientos[i] = mov; else S.movimientos.push(mov);
   guardar(); cerrar(); if (UI.vista === 'balance' && UI.tab === 'ing') UI.tab = 'egr'; render();
   toast(G.id ? 'Gasto actualizado' : 'Gasto registrado: ' + money(mov.total));
@@ -4307,11 +4314,11 @@ async function revisarWeb() {
     for (const g of j.gastos || []) {
       S.config.gastosDesde = Math.max(S.config.gastosDesde || 0, g.actualizado);
       if (S.movimientos.some(m => m.gastoDelivery === g.id)) continue;
-      S.movimientos.push({ id: uid(), tipo: 'gasto', fecha: g.fecha === ymd(new Date()) ? ahora() : g.fecha + 'T12:00', concepto: g.negocio, categoria: CATS.includes(g.categoria) ? g.categoria : 'Otros', total: redondear(+g.total || 0), metodo: 'Efectivo', estado: 'pagado', proveedor: '', nota: 'Gasto del delivery ' + g.nombre + (g.nota ? ' · ' + g.nota : '') + (g.decidio ? ' · aprobado por ' + g.decidio : ''), gastoDelivery: g.id });
+      S.movimientos.push({ id: uid(), tipo: 'gasto', fecha: g.fecha === ymd(new Date()) ? ahora() : g.fecha + 'T12:00', concepto: g.negocio, categoria: CATS.includes(g.categoria) ? g.categoria : 'Otros', total: redondear(+g.total || 0), metodo: 'Efectivo', estado: 'pagado', ...(S.caja ? { fechaPago: ahora() } : { cajaPend: 1 }), proveedor: '', nota: 'Gasto del delivery ' + g.nombre + (g.nota ? ' · ' + g.nota : '') + (g.decidio ? ' · aprobado por ' + g.decidio : ''), gastoDelivery: g.id });
       gastosNuevos.push(g);
     }
     if ((j.gastos || []).length) guardar();
-    if (gastosNuevos.length) { render(); toast(gastosNuevos.length > 1 ? gastosNuevos.length + ' gastos del delivery pasaron a Gastos' : 'Gasto del delivery registrado: ' + gastosNuevos[0].negocio + ' · ' + money(gastosNuevos[0].total) + (gastosNuevos[0].fecha !== ymd(new Date()) ? ' (compra del ' + gastosNuevos[0].fecha.split('-').reverse().join('/') + ')' : '')); }
+    if (gastosNuevos.length) { render(); toast(gastosNuevos.length > 1 ? gastosNuevos.length + ' gastos del delivery registrados' + (S.caja ? ' y descontados de la caja' : '') : 'Gasto del delivery ' + (S.caja ? 'descontado de la caja: ' : 'registrado: ') + gastosNuevos[0].negocio + ' · ' + money(gastosNuevos[0].total) + (gastosNuevos[0].fecha !== ymd(new Date()) ? ' (compra del ' + gastosNuevos[0].fecha.split('-').reverse().join('/') + ')' : '')); }
     if (llegaron.length) {
       sonarPedido();
       toast(llegaron.length > 1 ? llegaron.length + ' pedidos nuevos en línea' : 'Pedido nuevo de ' + llegaron[0].datos.nombre + ' · ' + money(llegaron[0].datos.total), { accion: { txt: 'Ver', fn: () => { UI.wtab = 'nuevos'; ir('enlinea'); } } });
@@ -4856,7 +4863,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.28', nombre: 'WhatsApp nuevo de la empresa' };
+const VERSION = { num: '1.29', nombre: 'Descargar en la laptop y gastos en caja' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
@@ -4996,13 +5003,16 @@ function abrirInstalar() {
       ${paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>
       <p class="small muted" style="margin:12px 0 0">Si lo abriste desde WhatsApp, primero toca <b>⋮ → Abrir en Chrome</b>.</p>`;
   } else {
-    cuerpo = `<ol class="pasos">
-      ${paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>')}
-      ${paso(2, icoMenu, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>')}
-      ${paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>`;
+    const ua = navigator.userAgent, edge = /Edg\//.test(ua), safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua), firefox = /Firefox\//.test(ua);
+    cuerpo = `<ol class="pasos">${firefox
+      ? paso(1, '!', 'Firefox no instala apps. Abre esta misma página en <b>Google Chrome</b> o <b>Microsoft Edge</b>') + paso(2, icoMas, 'Toca el ícono <b>Instalar</b> en la barra de direcciones, a la derecha') + paso(3, '✓', 'Toca <b>Instalar</b>')
+      : safari ? paso(1, icoMenu, 'En la barra de arriba de la Mac, abre el menú <b>Archivo</b>') + paso(2, icoMas, 'Toca <b>Agregar al Dock</b>') + paso(3, '✓', 'Toca <b>Agregar</b>')
+      : edge ? paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>') + paso(2, icoMenu, 'O abre el menú <b>⋯</b> → <b>Aplicaciones</b> → <b>Instalar este sitio como aplicación</b>') + paso(3, '✓', 'Toca <b>Instalar</b>')
+      : paso(1, icoMas, 'En la barra de direcciones, a la derecha, toca el ícono <b>Instalar</b>') + paso(2, icoMenu, 'O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar página como app</b>') + paso(3, '✓', 'Toca <b>Instalar</b>')}</ol>
+      <p class="small muted" style="margin:12px 0 0">Queda en el escritorio y en el menú Inicio, y se abre en su propia ventana como cualquier programa.</p>`;
   }
   $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg('Instalar la app')}
-    <div class="dlg-b"><div class="hero"><img src="iconos/logo-ig-192.png" alt=""><h3>${esc(S.config.negocio)}</h3><p>Ten la app en tu pantalla de inicio, a un toque.</p></div>${cuerpo}</div></div>`;
+    <div class="dlg-b"><div class="hero"><img src="iconos/logo-ig-192.png" alt=""><h3>${esc(S.config.negocio)}</h3><p>${TACTIL ? 'Ten la app en tu pantalla de inicio, a un toque.' : 'Ten la app en tu laptop, a un clic, como cualquier programa.'}</p></div>${cuerpo}</div></div>`;
   if (!$('#dlg').open) $('#dlg').showModal();
 }
 /* En el celular, ofrece instalarla una vez (al terminar la intro), o siempre si se entró con el código QR */
