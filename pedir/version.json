@@ -1,13 +1,22 @@
 {
-  "version": "1.19",
-  "nombre": "Mis compras y bienvenida",
-  "fecha": "2026-12-16",
+  "version": "1.20",
+  "nombre": "Ubicación guardada",
+  "fecha": "2026-12-17",
   "novedades": [
-    "Nuevo botón «Mis compras»: ve todos tus pedidos, lo que pediste y cuánto pagaste, y repite cualquier pedido con un toque.",
-    "Al abrir la app te recibimos con una frase de agradecimiento.",
-    "Los delivery tienen su sección «Pedidos», con el mapa de cada cliente para llevarle su pedido."
+    "Tu ubicación se guarda en tu cuenta la primera vez que la pones: en los próximos pedidos ya está puesta.",
+    "El botón «Usar mi ubicación actual» encuentra tu ubicación más rápido, también dentro de la casa."
   ],
   "historial": [
+    {
+      "version": "1.19",
+      "nombre": "Mis compras y bienvenida",
+      "fecha": "2026-12-16",
+      "novedades": [
+        "Nuevo botón «Mis compras»: ve todos tus pedidos, lo que pediste y cuánto pagaste, y repite cualquier pedido con un toque.",
+        "Al abrir la app te recibimos con una frase de agradecimiento.",
+        "Los delivery tienen su sección «Pedidos», con el mapa de cada cliente para llevarle su pedido."
+      ]
+    },
     {
       "version": "1.18",
       "nombre": "Privacidad y borrar cuenta",

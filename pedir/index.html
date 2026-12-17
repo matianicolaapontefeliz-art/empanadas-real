@@ -906,7 +906,7 @@ function pintarCarrito() {
   if (ST.pago === 'transferencia' && !puedeTr) ST.pago = 'efectivo';
   const vals = { dir: $('#fDir')?.value ?? (c?.direccion || ''), ref: $('#fRef')?.value ?? (c?.referencia || ''), nota: $('#fNota')?.value ?? ST.nota };
   const minF = ev ? minFecha() : '';
-  if (ST.ubic === undefined) { ST.ubic = c?.ubicacion || null; UBIC.previa = !!ST.ubic; }
+  if (ST.ubic === undefined || (!ST.ubic && c?.ubicacion && !UBIC.quitada)) { ST.ubic = c?.ubicacion || null; UBIC.previa = !!ST.ubic; }
   ponerCarro(`
     ${ls.map(l => `<div class="lin"><img src="${esc(img(l.p))}" alt="" style="${l.p.fondo ? 'background:' + esc(l.p.fondo) : ''}"><div class="d"><b>${esc(l.nombre)}</b>${l.det ? `<span class="det">${esc(l.det)}</span>` : ''}<span class="num">${dinero(l.precio)} c/u · ${dinero(l.precio * l.cant)}</span></div>${pasoBtns(l.menos, l.mas, l.cant, l.nombre)}</div>`).join('')}
     <div class="tots"><span>Total</span><span class="num">${dinero(totalDe(ev))}</span></div>
@@ -952,7 +952,7 @@ function ponerCarro(html) {
   while (viejo.nextSibling) viejo.nextSibling.remove();
   viejo.before(...antes); viejo.after(...despues);
 }
-const UBIC = { buscando: false, err: '', pegar: false, previa: false };
+const UBIC = { buscando: false, err: '', pegar: false, previa: false, quitada: false };
 const linkMapa = u => u.lat != null ? `https://www.google.com/maps/search/?api=1&query=${u.lat},${u.lng}` : u.link;
 const linkRuta = u => u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}` : u.link;
 function bloqueUbic() {
@@ -961,9 +961,9 @@ function bloqueUbic() {
   if (UBIC.buscando) h = `<div class="ubic"><div class="ubic-v"><span class="spin"></span><div><b>Buscando tu ubicación…</b><span>Si tu teléfono te pregunta, toca <b>Permitir</b>.</span></div></div></div>`;
   else if (u) h = `<div class="ubic listo">
       ${u.lat != null ? `<iframe class="ubic-mapa" src="https://maps.google.com/maps?q=${u.lat},${u.lng}&z=17&hl=es&output=embed" referrerpolicy="no-referrer-when-downgrade" title="Tu ubicación en el mapa"></iframe>` : ''}
-      <div class="ubic-ok">${ICO.ok}<div><b>${UBIC.previa ? 'La ubicación de tu último pedido' : 'Ubicación lista'}</b><span>${u.lat == null ? 'Enlace de Google Maps' : u.prec ? 'Exacta a unos ' + u.prec + ' metros' : 'Punto marcado en el mapa'}</span></div></div>
+      <div class="ubic-ok">${ICO.ok}<div><b>${UBIC.previa ? 'Tu ubicación guardada' : 'Ubicación lista y guardada'}</b><span>${UBIC.previa ? 'La usamos en cada pedido. Si hoy es otro lugar, toca «Buscar otra vez».' : (u.lat == null ? 'Enlace de Google Maps' : u.prec ? 'Exacta a unos ' + u.prec + ' metros' : 'Punto marcado en el mapa') + '. No tendrás que ponerla otra vez.'}</span></div></div>
       ${u.prec > 150 ? '<p class="ayuda aviso">No es muy exacta. Párate frente a la casa con el GPS encendido y toca “Buscar otra vez”.</p>' : ''}
-      <div class="ubic-b"><a href="${esc(linkMapa(u))}" target="_blank" rel="noopener">Ver en Google Maps</a><button onclick="buscarUbic()">Buscar otra vez</button><button onclick="ST.ubic=null;UBIC.previa=false;guardar();pintarCarrito()">Quitar</button></div></div>`;
+      <div class="ubic-b"><a href="${esc(linkMapa(u))}" target="_blank" rel="noopener">Ver en Google Maps</a><button onclick="buscarUbic()">Buscar otra vez</button><button onclick="quitarUbic()">Quitar</button></div></div>`;
   else h = `<div class="ubic">
       <div class="ubic-v">${ICO.pin}<div><b>Comparte dónde estás</b><span>Así el delivery llega directo con Google Maps.</span></div></div>
       <button class="ubic-btn" onclick="buscarUbic()">${ICO.mira}Usar mi ubicación actual</button>
@@ -974,28 +974,52 @@ function bloqueUbic() {
 }
 function repintarUbic() { if ($('#hoja').open && /^carrito/.test($('#hoja').dataset.v)) pintarCarrito(); }
 function buscarUbic() {
-  if (!navigator.geolocation) { UBIC.err = 'Este teléfono no deja compartir la ubicación desde aquí. Pega un enlace de Google Maps.'; UBIC.pegar = true; return repintarUbic(); }
+  if (!navigator.geolocation) { UBIC.err = 'Este teléfono no deja compartir la ubicación desde aquí. Pega abajo un enlace de Google Maps.'; UBIC.pegar = true; return repintarUbic(); }
   Object.assign(UBIC, { buscando: true, err: '' }); repintarUbic();
-  let mejor = null, hecho = false, espera = 0;
+  let mejor = null, hecho = false, espera = 0, fallo = null, id = null, errores = 0;
   const fin = () => {
     if (hecho) return; hecho = true;
-    navigator.geolocation.clearWatch(id); clearTimeout(espera); clearTimeout(tope);
+    if (id != null) navigator.geolocation.clearWatch(id);
+    clearTimeout(espera); clearTimeout(tope);
     UBIC.buscando = false;
-    if (mejor) { ST.ubic = mejor; UBIC.previa = false; guardar(); vibrar(15); }
+    if (mejor) usarUbic(mejor);
+    else {
+      UBIC.pegar = true;
+      UBIC.err = fallo && fallo.code === 1
+        ? 'Tu teléfono no le dio permiso a la app para ver tu ubicación. Actívalo en <b>Ajustes del teléfono → Aplicaciones → Chrome (o Safari) → Permisos → Ubicación → Permitir</b>, y toca otra vez «Usar mi ubicación actual». O pega abajo un enlace de Google Maps.'
+        : fallo && fallo.code === 2
+          ? 'Tu teléfono no encontró la ubicación. Revisa que la <b>Ubicación (GPS)</b> esté encendida: baja la barra de arriba de la pantalla y toca «Ubicación». Luego toca otra vez «Usar mi ubicación actual».'
+          : 'Tardó demasiado en encontrarte. Acércate a una ventana o sal afuera, revisa que la <b>Ubicación (GPS)</b> esté encendida e intenta otra vez. O pega abajo un enlace de Google Maps.';
+    }
     repintarUbic();
   };
-  const id = navigator.geolocation.watchPosition(pos => {
+  const tomar = pos => {
+    if (hecho) return;
     const c = pos.coords, nuevo = { lat: +c.latitude.toFixed(6), lng: +c.longitude.toFixed(6), prec: Math.max(1, Math.round(c.accuracy)) };
     if (!mejor || nuevo.prec < mejor.prec) mejor = nuevo;
-    if (mejor.prec <= 20) return fin();
-    if (!espera) espera = setTimeout(fin, 7000); // unos segundos más para que el GPS afine
-  }, e => {
-    if (mejor) return fin();
-    UBIC.err = e.code === 1 ? 'No diste permiso para ver tu ubicación. Actívalo en los permisos de tu navegador (Ubicación → Permitir) o pega un enlace de Google Maps.'
-      : 'No pudimos encontrar tu ubicación. Revisa que la ubicación (GPS) de tu teléfono esté encendida e intenta otra vez.';
-    fin();
-  }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
-  const tope = setTimeout(() => { if (!mejor) UBIC.err = 'Tardó demasiado. Revisa que la ubicación (GPS) esté encendida e intenta otra vez.'; fin(); }, 45000);
+    if (mejor.prec <= 25) return fin();
+    if (!espera) espera = setTimeout(fin, 8000); // unos segundos más para que el GPS afine
+  };
+  const error = e => { if (hecho) return; errores++; if (!fallo || e.code === 1) fallo = e; if (e.code === 1 || mejor || errores >= 2) fin(); };
+  /* 1) La que el teléfono ya sabe por wifi o datos: llega rápido aunque estés dentro de la casa */
+  navigator.geolocation.getCurrentPosition(tomar, error, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
+  /* 2) El GPS afina mientras tanto */
+  id = navigator.geolocation.watchPosition(tomar, error, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  const tope = setTimeout(fin, 35000);
+}
+/* La ubicación queda guardada en la cuenta: en el próximo pedido ya está puesta */
+function usarUbic(u) {
+  ST.ubic = u; Object.assign(UBIC, { err: '', pegar: false, previa: false, quitada: false }); vibrar(15);
+  guardarUbicCuenta(u);
+}
+function quitarUbic() {
+  ST.ubic = null; Object.assign(UBIC, { previa: false, quitada: true });
+  guardarUbicCuenta(null); pintarCarrito();
+}
+function guardarUbicCuenta(u) {
+  if (ST.cuenta) ST.cuenta.ubicacion = u || null;
+  guardar();
+  if (!sinCuenta()) api('/cuenta/ubicacion', { ubicacion: u || null }, true).catch(() => {});
 }
 /* Acepta enlaces de Google Maps (también los cortos de “Compartir”) o coordenadas escritas */
 function leerUbicacion(t) {
@@ -1010,7 +1034,7 @@ function leerUbicacion(t) {
 function pegarUbic() {
   const u = leerUbicacion($('#fMapa').value);
   if (!u) { UBIC.err = 'Ese enlace no es de Google Maps. En Google Maps, toca tu punto → <b>Compartir</b> → <b>Copiar enlace</b>, y pégalo aquí.'; return repintarUbic(); }
-  ST.ubic = u; Object.assign(UBIC, { err: '', pegar: false, previa: false }); guardar(); vibrar(15); repintarUbic();
+  usarUbic(u); repintarUbic();
 }
 function cuentaHTML() {
   const t = MENU.transferencia;
@@ -1040,7 +1064,7 @@ async function enviarPedido() {
     ST.pedidos = [{ codigo: r.codigo, token: r.token, creado: Date.now() }, ...(ST.pedidos || [])].slice(0, 20);
     if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '' }; } else ST.carrito = {};
     ST.nota = '';
-    if (ST.entrega === 'domicilio' && ST.cuenta) { ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; ST.cuenta.ubicacion = datos.ubicacion || null; }
+    if (ST.entrega === 'domicilio' && ST.cuenta) { ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; if (datos.ubicacion) ST.cuenta.ubicacion = datos.ubicacion; }
     delete ST.ubic; UBIC.previa = false;
     guardar(); cerrarHoja(); if (ev) pintarEventos(); else pintarMenu();
     pintarModos(); pintarBarra(); vibrar(30);
@@ -1654,7 +1678,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.19', nombre: 'Mis compras y bienvenida' };
+const VERSION_PEDIR = { num: '1.20', nombre: 'Ubicación guardada' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
@@ -1847,6 +1871,7 @@ cargarMenu().then(() => {
   else if (location.hash === '#mis-compras' && !sinCuenta() && !esAdmin()) abrirCompras(true);
   else { mostrar(VISTA); pintarEnCurso(); }
   iniciarAdmin(); iniciarReparto(); revisarAvisos();
+  if (!sinCuenta() && !esAdmin() && !esDelivery()) api('/cuenta', null, true).then(r => { if (r && r.cuenta && ST.cuenta && r.cuenta.tel === ST.cuenta.tel) { ST.cuenta = r.cuenta; guardar(); pintarCuenta(); } }).catch(() => {});
   try { if (sessionStorage.getItem('er_borrada')) { sessionStorage.removeItem('er_borrada'); setTimeout(() => toast('Tu cuenta fue borrada. Gracias por haber pedido con nosotros.'), 600); } } catch (e) {}
   setTimeout(() => ofrecerInstalar('inicio'), 4500);
 });
