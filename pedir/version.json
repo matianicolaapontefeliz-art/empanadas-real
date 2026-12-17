@@ -1,11 +1,20 @@
 {
-  "version": "1.27",
-  "nombre": "Pedidos por encargo",
+  "version": "1.28",
+  "nombre": "Gastos del delivery",
   "fecha": "2026-12-17",
   "novedades": [
-    "Nuevo: pedidos por encargo. En tu pedido elige «Por encargo» y escoge el día y la hora en que lo quieres, aunque ahora estemos cerrados."
+    "Delivery: nueva pestaña «Gastos». Escanea la factura con la cámara y el formulario se llena solo (nombre, fecha, total y tipo de gasto).",
+    "Administrador: cada gasto te llega como aviso; ves la foto de la factura y lo apruebas o lo rechazas."
   ],
   "historial": [
+    {
+      "version": "1.27",
+      "nombre": "Pedidos por encargo",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Nuevo: pedidos por encargo. En tu pedido elige «Por encargo» y escoge el día y la hora en que lo quieres, aunque ahora estemos cerrados."
+      ]
+    },
     {
       "version": "1.26",
       "nombre": "Avisos para el equipo",

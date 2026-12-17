@@ -1,11 +1,19 @@
 {
-  "version": "1.26",
-  "nombre": "Pedidos por encargo",
+  "version": "1.27",
+  "nombre": "Gastos del delivery",
   "fecha": "2026-12-17",
   "novedades": [
-    "Pedidos por encargo: en Pedidos en línea ves el día y la hora para la que el cliente lo encargó (etiqueta ENCARGO), y En curso se ordena por fecha."
+    "Gastos del delivery: los gastos que apruebas en tu panel de administrador pasan solos a Gastos (en efectivo, con el nombre de la factura y la fecha de compra)."
   ],
   "historial": [
+    {
+      "version": "1.26",
+      "nombre": "Pedidos por encargo",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Pedidos por encargo: en Pedidos en línea ves el día y la hora para la que el cliente lo encargó (etiqueta ENCARGO), y En curso se ordena por fecha."
+      ]
+    },
     {
       "version": "1.25",
       "nombre": "Confirmar pago al entregar",

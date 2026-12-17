@@ -4272,7 +4272,7 @@ async function revisarWeb() {
   revisarWeb.ocupado = true;
   const inicio = Date.now();
   try {
-    const j = await waApi('/pedidos?desde=' + (S.config.webDesde || 0));
+    const j = await waApi('/pedidos?desde=' + (S.config.webDesde || 0) + '&gdesde=' + Math.max(0, (S.config.gastosDesde || 0) - 300));
     const t = S.config.tienda;
     if (t && j.abierto != null && !!t.abierto !== j.abierto && !publicando && !((t.abiertoCambio || 0) > inicio - 5000)) {
       t.abierto = j.abierto; localStorage.setItem(KEY + '_firmaWeb', firmaMenu()); guardar(); render();
@@ -4297,6 +4297,16 @@ async function revisarWeb() {
     if (porConfirmar.length) { guardar(); render(); toast(porConfirmar.length > 1 ? porConfirmar.length + ' pedidos entregados: confirma el pago para registrarlos en la caja' : 'Pedido ' + porConfirmar[0].codigo + ' entregado: confirma el pago para registrarlo en la caja', { accion: { txt: 'Ver', fn: () => { UI.wtab = 'curso'; ir('enlinea'); } } }); }
     else if (desdePanel.length) { guardar(); render(); toast(desdePanel.length > 1 ? desdePanel.length + ' pedidos aceptados desde tu panel pasaron a Por cobrar' : 'Pedido ' + desdePanel[0].codigo + ' aceptado desde tu panel: quedó en Por cobrar'); }
     if ((j.pedidos || []).length) { guardar(); render(); }
+    /* Gastos del delivery que aprobaste en tu panel: pasan solos a Gastos (pagados en efectivo; los puedes editar) */
+    const gastosNuevos = [];
+    for (const g of j.gastos || []) {
+      S.config.gastosDesde = Math.max(S.config.gastosDesde || 0, g.actualizado);
+      if (S.movimientos.some(m => m.gastoDelivery === g.id)) continue;
+      S.movimientos.push({ id: uid(), tipo: 'gasto', fecha: g.fecha === ymd(new Date()) ? ahora() : g.fecha + 'T12:00', concepto: g.negocio, categoria: CATS.includes(g.categoria) ? g.categoria : 'Otros', total: redondear(+g.total || 0), metodo: 'Efectivo', estado: 'pagado', proveedor: '', nota: 'Gasto del delivery ' + g.nombre + (g.nota ? ' · ' + g.nota : '') + (g.decidio ? ' · aprobado por ' + g.decidio : ''), gastoDelivery: g.id });
+      gastosNuevos.push(g);
+    }
+    if ((j.gastos || []).length) guardar();
+    if (gastosNuevos.length) { render(); toast(gastosNuevos.length > 1 ? gastosNuevos.length + ' gastos del delivery pasaron a Gastos' : 'Gasto del delivery registrado: ' + gastosNuevos[0].negocio + ' · ' + money(gastosNuevos[0].total) + (gastosNuevos[0].fecha !== ymd(new Date()) ? ' (compra del ' + gastosNuevos[0].fecha.split('-').reverse().join('/') + ')' : '')); }
     if (llegaron.length) {
       sonarPedido();
       toast(llegaron.length > 1 ? llegaron.length + ' pedidos nuevos en línea' : 'Pedido nuevo de ' + llegaron[0].datos.nombre + ' · ' + money(llegaron[0].datos.total), { accion: { txt: 'Ver', fn: () => { UI.wtab = 'nuevos'; ir('enlinea'); } } });
@@ -4841,7 +4851,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.26', nombre: 'Pedidos por encargo' };
+const VERSION = { num: '1.27', nombre: 'Gastos del delivery' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
