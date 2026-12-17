@@ -1,11 +1,20 @@
 {
-  "version": "1.24",
-  "nombre": "WhatsApp de la empresa",
+  "version": "1.25",
+  "nombre": "Confirmar pago al entregar",
   "fecha": "2026-12-17",
   "novedades": [
-    "El WhatsApp de la empresa (809-871-4484) queda puesto para que los clientes te escriban desde Haz tu pedido. Lo puedes cambiar en Pedidos en línea → Ajustes."
+    "En Pedidos en línea, después de «Entregado» aparece «Confirmar pago». Solo cuando lo confirmas, el pedido se registra en la caja.",
+    "Los pedidos entregados que falta cobrar se quedan en «En curso» marcados «Entregado · por cobrar»."
   ],
   "historial": [
+    {
+      "version": "1.24",
+      "nombre": "WhatsApp de la empresa",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "El WhatsApp de la empresa (809-871-4484) queda puesto para que los clientes te escriban desde Haz tu pedido. Lo puedes cambiar en Pedidos en línea → Ajustes."
+      ]
+    },
     {
       "version": "1.23",
       "nombre": "Aviso con el nombre del cliente",

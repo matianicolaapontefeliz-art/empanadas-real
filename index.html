@@ -3149,18 +3149,20 @@ function abrirPago(ids) {
   const ms = S.movimientos.filter(m => ids.includes(m.id));
   const venta = ms[0].tipo === 'venta', t = ms.reduce((a, m) => a + m.total, 0);
   const quien = venta ? ms[0].cliente : ms[0].proveedor;
+  const web = ms.some(m => m.pedidoWeb), elegido = METODOS.includes(ms[0].metodo) ? ms[0].metodo : METODOS[0];
   $('#dlg').innerHTML = `<div class="dlg">
     ${cabeceraDlg(venta ? 'Confirmar pago' : 'Registrar pago')}
     <div class="dlg-b">
       <p>${venta ? `<b>${esc(quien)}</b> te paga` : `Le pagas a <b>${esc(quien || 'proveedor')}</b>`} <b class="num">${money(t)}</b> (${ms.length} ${venta ? 'venta' : 'gasto'}${ms.length > 1 ? 's' : ''}).</p>
       <label class="f">Medio de pago</label>
-      <div class="chips" id="pMet">${METODOS.map((x, i) => `<button class="${i === 0 ? 'on' : ''}" data-m="${x}" onclick="marcar(this)">${x}</button>`).join('')}</div>
+      <div class="chips" id="pMet">${METODOS.map((x, i) => `<button class="${x === elegido ? 'on' : ''}" data-m="${x}" onclick="marcar(this)">${x}</button>`).join('')}</div>
+      ${web ? `<p class="small muted" style="margin-bottom:0">El cliente dijo que paga con <b>${esc(String(ms[0].metodo || 'Efectivo').toLowerCase())}</b>. Cámbialo si pagó de otra forma.</p>` : ''}
     </div>
     <div class="dlg-f"><button class="btn ${venta ? 'ok' : 'bad'} big" id="pOk">${ic('check')}${venta ? 'Confirmar pago' : 'Marcar como pagado'}</button></div></div>`;
   $('#pOk').onclick = () => {
     const met = $('#pMet .on').dataset.m;
     ms.forEach(m => { m.estado = 'pagado'; m.metodo = met; m.fechaPago = ahora(); });
-    guardar(); cerrar(); render(); toast(venta ? 'Pago confirmado: quedó registrado como venta' : 'Pago registrado');
+    guardar(); cerrar(); render(); toast(web ? 'Pago confirmado: ' + money(t) + ' quedó registrado en la caja' : venta ? 'Pago confirmado: quedó registrado como venta' : 'Pago registrado');
   };
   $('#dlg').showModal();
 }
@@ -4094,7 +4096,7 @@ setInterval(() => {
 function vEnLinea() {
   const t = tienda(), lista = S.pedidosWeb || [], tab = UI.wtab || 'nuevos';
   setTimeout(revisarAvisosDueno, 0);
-  const nuevos = lista.filter(w => w.estado === 'nuevo'), curso = lista.filter(w => ['aceptado', 'preparando', 'listo'].includes(w.estado)), fin = lista.filter(w => ['entregado', 'rechazado'].includes(w.estado));
+  const nuevos = lista.filter(w => w.estado === 'nuevo'), curso = lista.filter(w => ['aceptado', 'preparando', 'listo'].includes(w.estado) || faltaPagoWeb(w)), fin = lista.filter(w => ['entregado', 'rechazado'].includes(w.estado) && !faltaPagoWeb(w));
   const tabs = [['nuevos', 'Nuevos', nuevos.length], ['curso', 'En curso', curso.length], ['fin', 'Terminados', 0], ['clientes', 'Clientes', 0], ['ajustes', 'Ajustes', 0]];
   let cuerpo;
   if (!waListo()) cuerpo = `<div class="card" style="max-width:720px"><h3>Conecta tu servidor</h3><p>Para recibir pedidos en línea, la app necesita la dirección y la clave del servidor. Ponlas en <b>Configuraciones → WhatsApp automático</b> (sirven para las dos cosas).</p><button class="btn dark" onclick="ir('config')">Ir a Configuraciones</button></div>`;
@@ -4117,13 +4119,17 @@ function vEnLinea() {
   };
 }
 function copiarTexto(t, msg) { navigator.clipboard?.writeText(t).then(() => toast(msg), () => toast(t)); }
+/* Venta de un pedido en línea, y si ya se entregó pero falta confirmar el pago (último paso antes de la caja) */
+const ventaWeb = w => S.movimientos.find(m => m.id === w.movId) || S.movimientos.find(m => m.pedidoWeb === w.id);
+const faltaPagoWeb = w => { if (w.estado !== 'entregado') return false; const m = ventaWeb(w); return !!m && pendiente(m); };
+function confirmarPagoWeb(id) { const w = S.pedidosWeb.find(x => x.id === id), m = w && ventaWeb(w); if (m && pendiente(m)) abrirPago([m.id]); }
 function tarjetaWeb(w) {
-  const d = w.datos, dom = d.entrega === 'domicilio', h = new Date(w.creado * 1000);
+  const d = w.datos, dom = d.entrega === 'domicilio', h = new Date(w.creado * 1000), falta = faltaPagoWeb(w);
   const sig = { aceptado: ['preparando', 'Empezar a preparar'], preparando: ['listo', dom ? 'Salió para entregar' : 'Listo para recoger'], listo: ['entregado', 'Entregado'] }[w.estado];
   return `<div class="wped ${w.estado === 'nuevo' ? 'nuevo' : ''}">
     <div class="wh"><div><div class="wc">${esc(w.codigo)}${d.tipo === 'evento' ? '<span class="tagev">EVENTO</span>' : ''} · ${hora12(ymd(h) + 'T' + pad(h.getHours()) + ':' + pad(h.getMinutes()))}</div><div class="wn">${esc(d.nombre)}</div>
       <a class="small" style="color:var(--ink2);font-weight:700" href="${linkWa(d.tel, 'Hola ' + d.nombre.split(' ')[0] + ', es sobre tu pedido ' + w.codigo + ' de ' + S.config.negocio + '.')}" target="_blank" rel="noopener">${esc(telBonito(telWa(d.tel)))}</a></div>
-      <div class="wt"><span class="west ${esc(w.estado)}">${W_EST[w.estado] || esc(w.estado)}</span><br><b class="num">${money(d.total)}</b></div></div>
+      <div class="wt"><span class="west ${falta ? 'nuevo' : esc(w.estado)}">${falta ? 'Entregado · por cobrar' : W_EST[w.estado] || esc(w.estado)}</span><br><b class="num">${money(d.total)}</b></div></div>
     ${d.tipo === 'evento' && d.evento ? `<div class="wev">${ic('reloj', 16)}<span>Para el ${esc(fechaEvento(d.evento))}</span></div>` : ''}
     <div class="wi">${d.items.map(i => `<div><span><b>${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${money(i.cant * i.precio)}</span></div>`).join('')}</div>
     <div class="wd"><span>${ic(dom ? 'proveedores' : 'tienda', 16)}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${ic('billete', 16)}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
@@ -4135,8 +4141,8 @@ function tarjetaWeb(w) {
     ${w.estado === 'rechazado' && w.motivo ? `<div class="small" style="margin-top:8px;color:var(--bad)">Motivo: ${esc(w.motivo)}</div>` : ''}
     <div class="wb">${w.estado === 'nuevo' ? `<button class="btn ok" onclick="aceptarWeb('${w.id}')">${ic('check', 18)}Aceptar</button><button class="btn line" onclick="rechazarWeb('${w.id}')">Rechazar</button>`
       : sig ? `<button class="btn dark" onclick="estadoWeb('${w.id}','${sig[0]}')">${sig[1]}</button>` : ''}
-      ${w.movId && S.movimientos.some(m => m.id === w.movId && pendiente(m)) ? `<button class="btn line" onclick="abrirPago(['${w.movId}'])">Confirmar pago</button>`
-        : w.estado === 'entregado' && S.movimientos.some(m => m.pedidoWeb === w.id && !pendiente(m)) ? `<span class="badge">${ic('check', 14)}Registrado en caja</span>` : ''}</div></div>`;
+      ${falta ? `<button class="btn ok" onclick="confirmarPagoWeb('${w.id}')">${ic('billete', 18)}Confirmar pago · ${money(ventaWeb(w).total)}</button><span class="small muted" style="align-self:center">Al confirmarlo se registra en la caja.</span>`
+        : w.estado === 'entregado' && ventaWeb(w) ? `<span class="badge">${ic('check', 14)}Registrado en caja</span>` : ''}</div></div>`;
 }
 async function abrirCerrarTienda() {
   const t = tienda(), ya = Date.now(), quiere = !abiertaAhora();
@@ -4285,9 +4291,9 @@ async function revisarWeb() {
     /* Pedidos que aceptaste desde tu panel de administrador (en el celular): se vuelven venta aquí */
     const desdePanel = S.pedidosWeb.filter(w => ['aceptado', 'preparando', 'listo', 'entregado'].includes(w.estado) && !w.movId && !w.aceptando && !S.movimientos.some(m => m.pedidoWeb === w.id));
     desdePanel.forEach(w => crearVentaWeb(w));
-    /* Los que se entregaron (tú, tu panel o el delivery): se registran solos en la caja */
-    const enCaja = entregados.map(id => cobrarWebEntregado(S.pedidosWeb.find(w => w.id === id))).filter(Boolean);
-    if (enCaja.length) { guardar(); render(); toast(enCaja.length > 1 ? enCaja.length + ' pedidos entregados se registraron en la caja · ' + money(enCaja.reduce((a, m) => a + m.total, 0)) : 'Pedido ' + enCaja[0].codigo + ' entregado: se registró en la caja · ' + money(enCaja[0].total) + ' en ' + enCaja[0].metodo.toLowerCase()); }
+    /* Los que se entregaron (tú, tu panel o el delivery): quedan esperando que confirmes el pago */
+    const porConfirmar = entregados.map(id => S.pedidosWeb.find(w => w.id === id)).filter(w => w && faltaPagoWeb(w));
+    if (porConfirmar.length) { guardar(); render(); toast(porConfirmar.length > 1 ? porConfirmar.length + ' pedidos entregados: confirma el pago para registrarlos en la caja' : 'Pedido ' + porConfirmar[0].codigo + ' entregado: confirma el pago para registrarlo en la caja', { accion: { txt: 'Ver', fn: () => { UI.wtab = 'curso'; ir('enlinea'); } } }); }
     else if (desdePanel.length) { guardar(); render(); toast(desdePanel.length > 1 ? desdePanel.length + ' pedidos aceptados desde tu panel pasaron a Por cobrar' : 'Pedido ' + desdePanel[0].codigo + ' aceptado desde tu panel: quedó en Por cobrar'); }
     if ((j.pedidos || []).length) { guardar(); render(); }
     if (llegaron.length) {
@@ -4310,9 +4316,9 @@ async function estadoWeb(id, estado, motivo) {
   try { const r = await waApi('/pedido-estado', { id, estado, motivo: motivo || '' }); if (!r.ok) throw new Error('El pedido ya no existe en el servidor'); }
   catch (e) { aviso('No se pudo avisar al cliente: ' + e.message); return false; }
   w.estado = estado; w.motivo = motivo || ''; w.actualizado = Math.floor(Date.now() / 1000);
-  const enCaja = estado === 'entregado' ? cobrarWebEntregado(w) : null;
+  if (estado === 'entregado' && !w.movId && !ventaWeb(w)) crearVentaWeb(w);
   guardar(); render();
-  if (enCaja) toast('Entregado · ' + w.codigo + '. Se registró en la caja: ' + money(enCaja.total) + ' en ' + enCaja.metodo.toLowerCase());
+  if (estado === 'entregado') toast('Entregado · ' + w.codigo + '. Ahora toca «Confirmar pago» para registrarlo en la caja.');
   else if (estado !== 'aceptado' && estado !== 'rechazado') toast(W_EST[estado] + ' · ' + w.codigo + ' (el cliente ya lo ve)');
   return true;
 }
@@ -4322,7 +4328,7 @@ async function aceptarWeb(id) {
   try { if (!(await estadoWeb(id, 'aceptado'))) return; } finally { delete w.aceptando; }
   crearVentaWeb(w);
   guardar(); render(); quizasPublicar();
-  toast('Pedido ' + w.codigo + ' aceptado. Cuando lo entregues se registra solo en la caja.');
+  toast('Pedido ' + w.codigo + ' aceptado. Cuando lo entregues, confirma el pago y se registra en la caja.');
 }
 /* Convierte un pedido en línea aceptado en una venta pendiente (Por cobrar) */
 /* Ubicación del cliente: abre Google Maps con la ruta hasta su casa */
@@ -4331,17 +4337,6 @@ function textoDelivery(w) {
   const d = w.datos;
   return [`Pedido ${w.codigo} · ${money(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, `${d.nombre} · ${telBonito(telWa(d.tel))}`,
     d.direccion + (d.referencia ? ' (' + d.referencia + ')' : ''), d.ubicacion ? 'Cómo llegar: ' + rutaMapa(d.ubicacion) : ''].filter(Boolean).join('\n');
-}
-/* Pedido en línea entregado = cliente pagó: su venta pasa sola de Por cobrar a la caja,
-   con la forma de pago que eligió (efectivo o transferencia) y la hora de la entrega. */
-function cobrarWebEntregado(w) {
-  if (!w || w.estado !== 'entregado') return null;
-  if (!w.movId) crearVentaWeb(w);
-  const m = S.movimientos.find(x => x.id === w.movId) || S.movimientos.find(x => x.pedidoWeb === w.id);
-  if (!m || !pendiente(m)) return null; /* ya cobrado a mano, o borraste esa venta */
-  const d = new Date((w.actualizado || Date.now() / 1000) * 1000), entrega = ymd(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  Object.assign(m, { estado: 'pagado', metodo: w.datos.pago === 'transferencia' ? 'Transferencia' : 'Efectivo', fechaPago: entrega > m.fecha ? entrega : m.fecha, cobroAuto: 1 });
-  return { total: m.total, metodo: m.metodo, codigo: w.codigo };
 }
 function crearVentaWeb(w) {
   if (w.movId || S.movimientos.some(m => m.pedidoWeb === w.id)) return;
@@ -4845,7 +4840,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.24', nombre: 'WhatsApp de la empresa' };
+const VERSION = { num: '1.25', nombre: 'Confirmar pago al entregar' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
