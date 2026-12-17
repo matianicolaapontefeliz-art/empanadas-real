@@ -1,12 +1,20 @@
 {
-  "version": "1.23",
-  "nombre": "Aviso con el nombre del cliente",
+  "version": "1.24",
+  "nombre": "WhatsApp de la empresa",
   "fecha": "2026-12-17",
   "novedades": [
-    "La notificación de pedido nuevo ahora dice quién lo hizo, por ejemplo: «María López hizo un pedido».",
-    "En Pedidos en línea → Ajustes, «Mandar uno de prueba» manda un ejemplo igual a un pedido real."
+    "El WhatsApp de la empresa (809-871-4484) queda puesto para que los clientes te escriban desde Haz tu pedido. Lo puedes cambiar en Pedidos en línea → Ajustes."
   ],
   "historial": [
+    {
+      "version": "1.23",
+      "nombre": "Aviso con el nombre del cliente",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "La notificación de pedido nuevo ahora dice quién lo hizo, por ejemplo: «María López hizo un pedido».",
+        "En Pedidos en línea → Ajustes, «Mandar uno de prueba» manda un ejemplo igual a un pedido real."
+      ]
+    },
     {
       "version": "1.22",
       "nombre": "Aviso de actualizaciones",

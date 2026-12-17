@@ -4161,7 +4161,7 @@ function ajustesTienda() {
     <div class="card" style="max-width:720px"><h3>Pago por transferencia</h3><p class="small muted" style="margin-top:0">Si no pones un número de cuenta, los clientes solo podrán pagar en efectivo.</p>
       <div class="grid2"><div><label class="f" for="tBanco">Banco</label><input class="in" id="tBanco" maxlength="40" value="${esc(t.banco || '')}" placeholder="Ej: Banreservas"></div><div><label class="f" for="tTipo">Tipo de cuenta</label><input class="in" id="tTipo" maxlength="30" value="${esc(t.tipoCuenta || '')}" placeholder="Ahorro o corriente"></div></div>
       <div class="grid2"><div><label class="f" for="tCta">Número de cuenta</label><input class="in" id="tCta" maxlength="40" value="${esc(t.cuenta || '')}"></div><div><label class="f" for="tTit">A nombre de</label><input class="in" id="tTit" maxlength="60" value="${esc(t.titular || '')}"></div></div>
-      <label class="f" for="tWa">WhatsApp del negocio (para que los clientes te escriban)</label><input class="in" id="tWa" type="tel" maxlength="16" value="${esc(t.whatsapp || '')}" placeholder="809-000-0000">
+      <label class="f" for="tWa">WhatsApp del negocio (para que los clientes te escriban)</label><input class="in" id="tWa" type="tel" maxlength="16" value="${esc(t.whatsapp || '8098714484')}" placeholder="809-000-0000">
     </div>
     <div class="card" style="max-width:720px"><h3>Productos en la página</h3><p class="small muted" style="margin-top:0">Quita la marca a los que no quieres vender por internet. Los agotados en Inventario salen como "Agotado" solos.</p>
       ${S.productos.map(p => chk('tP-' + p.id, !(t.ocultos || []).includes(p.id), `${esc(p.nombre)} <span class="muted" style="margin-left:auto">${money(p.precio)}</span>`)).join('')}
@@ -4232,7 +4232,7 @@ async function publicarMenu(avisar) {
       eventos.push({ id: e.id, nombre: e.nombre, desc: e.desc || '', img: idImg, fondo, plato: e.plato, bandeja: e.bandeja });
     }
     const cfg = { negocio: S.config.negocio, moneda: S.config.moneda, decimales: S.config.decimales, abierto: !!t.abierto, horario: t.horario, manual: autoOn(t) && t.manual && t.manual.hasta > Date.now() ? t.manual : null, recoger: t.recoger !== false, domicilio: t.domicilio !== false,
-      notaDomicilio: t.notaDomicilio || '', direccionLocal: t.direccionLocal || '', banco: t.banco || '', tipoCuenta: t.tipoCuenta || '', cuenta: t.cuenta || '', titular: t.titular || '', whatsapp: t.whatsapp || '',
+      notaDomicilio: t.notaDomicilio || '', direccionLocal: t.direccionLocal || '', banco: t.banco || '', tipoCuenta: t.tipoCuenta || '', cuenta: t.cuenta || '', titular: t.titular || '', whatsapp: t.whatsapp || '8098714484',
       eventos: t.eventos && t.eventos.on ? { on: true, anticipacion: t.eventos.anticipacion || 0, nota: t.eventos.nota || '' } : null };
     try {
       let r = await waApi('/menu', { config: cfg, productos, eventos, imagenes });
@@ -4845,7 +4845,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.23', nombre: 'Aviso con el nombre del cliente' };
+const VERSION = { num: '1.24', nombre: 'WhatsApp de la empresa' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

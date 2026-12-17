@@ -1,11 +1,21 @@
 {
-  "version": "1.25",
-  "nombre": "Escríbenos por WhatsApp",
+  "version": "1.26",
+  "nombre": "Avisos para el equipo",
   "fecha": "2026-12-17",
   "novedades": [
-    "Nuevo botón verde de WhatsApp para escribirnos con un toque si tienes alguna pregunta."
+    "El administrador y el delivery reciben una notificación al momento cuando un cliente hace un pedido (el delivery, los pedidos a domicilio).",
+    "Botón «Activar avisos» arriba del panel y de Pedidos.",
+    "Botón verde de WhatsApp para escribirle a la empresa al 809-871-4484."
   ],
   "historial": [
+    {
+      "version": "1.25",
+      "nombre": "Escríbenos por WhatsApp",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Nuevo botón verde de WhatsApp para escribirnos con un toque si tienes alguna pregunta."
+      ]
+    },
     {
       "version": "1.24",
       "nombre": "Logo más nítido",

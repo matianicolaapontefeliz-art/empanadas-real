@@ -640,7 +640,10 @@ async function api(ruta, datos, conSesion) {
 }
 
 /* ============ Menú ============ */
+/* WhatsApp de la empresa: se usa si en la app principal no se escribió otro */
+const WA_EMPRESA = '8098714484';
 function normalizar(m) {
+  if (!String(m.whatsapp || '').replace(/\D/g, '')) m.whatsapp = WA_EMPRESA;
   const ok = x => x && /^[\w.-]{1,80}$/.test(x.id);
   m.productos = (m.productos || []).filter(ok);
   if (m.eventos) { m.eventos.productos = (m.eventos.productos || []).filter(ok).filter(e => opcionesDe(e).length); if (!m.eventos.productos.length) m.eventos = null; }
@@ -1470,6 +1473,7 @@ function pintarPanel() {
     <div class="pnl-h"><div><div class="codigo">${ICO.escudo}Administrador</div><h1>Pedidos</h1></div>
       ${ADM.abierto == null ? '' : `<button class="tsw ${ADM.abierto ? 'on' : ''}" onclick="cambiarTienda()" aria-pressed="${ADM.abierto}"><span class="k"></span>${ADM.abierto ? 'Recibiendo pedidos' : 'Tienda cerrada'}</button>`}</div>
     ${ADM.auto ? `<p class="ayuda adm-hor">${ICO.reloj}<span><b>Automática:</b> ${ADM.horario ? `de ${horaAP(ADM.horario.desde)} a ${horaAP(ADM.horario.hasta)}. ` : ''}${esc(notaAdm())}</span></p>` : ''}
+    ${avisosEquipo()}
     ${ADM.error ? `<div class="error">${esc(ADM.error)}</div>` : ''}
     <div class="ptabs" role="tablist">${[['nuevos', 'Nuevos'], ['curso', 'En curso'], ['fin', 'Terminados']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="ADM.tab='${k}';pintarPanel()">${t}${k !== 'fin' && g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
     ${ADM.vistos === null && !ADM.error ? '<div class="esq" style="aspect-ratio:auto;height:180px"></div>' : l.length ? l.map(tarjetaAdm).join('') : `<div class="vacio">${vacios[tab]}</div>`}
@@ -1590,6 +1594,7 @@ function pintarReparto() {
   $('#reparto').innerHTML = `<div class="pnl">
     <div class="pnl-h"><div><div class="codigo">${ICO.moto}Delivery</div><h1>Pedidos</h1></div></div>
     <p class="rep-hola">Hola, ${esc(pn)}. Aquí salen los pedidos a domicilio que el negocio ya aceptó, con la ubicación del cliente para llevarlos.</p>
+    ${avisosEquipo()}
     ${REP.error ? `<div class="error">${esc(REP.error)}</div>` : ''}
     ${REP.vistos === null ? '' : `<div class="rep-resumen"><div><b class="num">${mios.length}</b><span>${mios.length === 1 ? 'pedido llevas tú' : 'pedidos llevas tú'}</span></div><div><b class="num">${dinero(porCobrar)}</b><span>por cobrar en efectivo</span></div></div>`}
     <div class="ptabs dos" role="tablist">${[['pend', 'Por llevar'], ['hechos', 'Entregados hoy']].map(([k, t]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" onclick="REP.tab='${k}';pintarReparto()">${t}${g[k].length ? `<span class="c num">${g[k].length}</span>` : ''}</button>`).join('')}</div>
@@ -1687,6 +1692,7 @@ async function quitarAvisos(callado) {
 function repintarAvisos() {
   const t = document.getElementById('pushBox'); if (t) t.outerHTML = tarjetaAvisos();
   const f = document.getElementById('pushFila'); if (f) f.outerHTML = filaAvisos();
+  const q = document.getElementById('pushEquipo'); if (q) q.outerHTML = avisosEquipo();
 }
 function tarjetaAvisos() {
   const e = estadoPush();
@@ -1701,7 +1707,17 @@ function filaAvisos() {
   if (e === 'no') return '';
   const txt = { activo: 'Activados en este teléfono', bloqueado: 'Bloqueados en los ajustes del teléfono', ios: 'Instala la app para recibirlos', '': 'Te avisamos de cada paso de tu pedido y cuando la app tenga una versión nueva' }[e];
   const bt = e === 'activo' ? '<button onclick="quitarAvisos()">Quitar</button>' : e === 'ios' ? '<button onclick="abrirInstalar()">Instalar</button>' : e === '' ? '<button onclick="activarAvisos(this)">Activar</button>' : '';
-  return `<div class="fila-push" id="pushFila">${ICO.campana}<div><b>${esAdmin() ? 'Avisos de pedidos nuevos' : 'Avisos de mis pedidos'}</b>${e === '' && esAdmin() ? 'Te avisamos cada vez que un cliente haga un pedido' : txt}</div>${bt}</div>`;
+  const equipo = esAdmin() ? ['Avisos de pedidos nuevos', 'Te avisamos cada vez que un cliente haga un pedido'] : esDelivery() ? ['Avisos de pedidos a domicilio', 'Te avisamos cada vez que un cliente pida a domicilio'] : null;
+  return `<div class="fila-push" id="pushFila">${ICO.campana}<div><b>${equipo ? equipo[0] : 'Avisos de mis pedidos'}</b>${e === '' && equipo ? equipo[1] : txt}</div>${bt}</div>`;
+}
+/* Arriba del panel del administrador y de Pedidos del delivery: para que activen los avisos en su teléfono */
+function avisosEquipo() {
+  const e = estadoPush(), rep = esDelivery() && !esAdmin();
+  if (e === 'no' || e === 'activo') return '<div id="pushEquipo" hidden></div>';
+  const que = rep ? 'cada vez que un cliente pida a domicilio' : 'cada vez que un cliente haga un pedido';
+  if (e === 'bloqueado') return `<div class="push no" id="pushEquipo">${ICO.campana}<div class="tx"><b>Los avisos están bloqueados en este teléfono</b><span>Para que te llegue una notificación ${que}, permite las notificaciones en los ajustes del teléfono.</span></div></div>`;
+  if (e === 'ios') return `<div class="push" id="pushEquipo">${ICO.campana}<div class="tx"><b>Recibe un aviso ${que}</b><span>En iPhone los avisos llegan cuando instalas la app en tu pantalla de inicio.</span><button class="si" onclick="abrirInstalar()">${ICO.bajar}Instalar</button></div></div>`;
+  return `<div class="push" id="pushEquipo">${ICO.campana}<div class="tx"><b>Activa los avisos en este teléfono</b><span>Te llega una notificación ${que}, al momento, aunque tengas la app cerrada.</span><button class="si" onclick="activarAvisos(this)">${ICO.campana}Activar avisos</button></div></div>`;
 }
 /* Al abrir: si ya diste permiso, este teléfono queda unido a tu cuenta */
 async function revisarAvisos() {
@@ -1717,11 +1733,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   if (m.tipo === 'abrir' && m.version) buscarVersion(true);
   else if (m.tipo === 'abrir' && g) verPedido(g.codigo, g.token);
   else if (m.tipo === 'abrir' && esAdmin()) abrirPanel();
+  else if (m.tipo === 'abrir' && esDelivery()) abrirReparto();
   if (m.tipo === 'aviso' && m.nuevo && esAdmin() && ADM) cargarPanel();
+  if (m.tipo === 'aviso' && m.nuevo && esDelivery() && REP) cargarReparto();
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.25', nombre: 'Escríbenos por WhatsApp' };
+const VERSION_PEDIR = { num: '1.26', nombre: 'Avisos para el equipo' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
