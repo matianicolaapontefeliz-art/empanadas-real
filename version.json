@@ -1,12 +1,20 @@
 {
-  "version": "1.25",
-  "nombre": "Confirmar pago al entregar",
+  "version": "1.26",
+  "nombre": "Pedidos por encargo",
   "fecha": "2026-12-17",
   "novedades": [
-    "En Pedidos en línea, después de «Entregado» aparece «Confirmar pago». Solo cuando lo confirmas, el pedido se registra en la caja.",
-    "Los pedidos entregados que falta cobrar se quedan en «En curso» marcados «Entregado · por cobrar»."
+    "Pedidos por encargo: en Pedidos en línea ves el día y la hora para la que el cliente lo encargó (etiqueta ENCARGO), y En curso se ordena por fecha."
   ],
   "historial": [
+    {
+      "version": "1.25",
+      "nombre": "Confirmar pago al entregar",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "En Pedidos en línea, después de «Entregado» aparece «Confirmar pago». Solo cuando lo confirmas, el pedido se registra en la caja.",
+        "Los pedidos entregados que falta cobrar se quedan en «En curso» marcados «Entregado · por cobrar»."
+      ]
+    },
     {
       "version": "1.24",
       "nombre": "WhatsApp de la empresa",

@@ -1,13 +1,21 @@
 {
-  "version": "1.26",
-  "nombre": "Avisos para el equipo",
+  "version": "1.27",
+  "nombre": "Pedidos por encargo",
   "fecha": "2026-12-17",
   "novedades": [
-    "El administrador y el delivery reciben una notificación al momento cuando un cliente hace un pedido (el delivery, los pedidos a domicilio).",
-    "Botón «Activar avisos» arriba del panel y de Pedidos.",
-    "Botón verde de WhatsApp para escribirle a la empresa al 809-871-4484."
+    "Nuevo: pedidos por encargo. En tu pedido elige «Por encargo» y escoge el día y la hora en que lo quieres, aunque ahora estemos cerrados."
   ],
   "historial": [
+    {
+      "version": "1.26",
+      "nombre": "Avisos para el equipo",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "El administrador y el delivery reciben una notificación al momento cuando un cliente hace un pedido (el delivery, los pedidos a domicilio).",
+        "Botón «Activar avisos» arriba del panel y de Pedidos.",
+        "Botón verde de WhatsApp para escribirle a la empresa al 809-871-4484."
+      ]
+    },
     {
       "version": "1.25",
       "nombre": "Escríbenos por WhatsApp",

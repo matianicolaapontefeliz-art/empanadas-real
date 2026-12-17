@@ -1,6 +1,6 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-17';
+const CACHE = 'er-pedir-18';
 const BASE = ['./', 'manifest.json', 'legal.css', '../logo.png', '../iconos/logo-cabecera-58.png', '../iconos/logo-cabecera-116.png', '../iconos/logo-cabecera-174.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));

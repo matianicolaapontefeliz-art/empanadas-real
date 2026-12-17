@@ -4104,7 +4104,7 @@ function vEnLinea() {
   else if (tab === 'clientes') { cuerpo = '<div id="wClientes"><div class="card">Cargando clientes…</div></div>'; setTimeout(cargarClientesWeb, 0); }
   else {
     const l = (tab === 'nuevos' ? nuevos : tab === 'curso' ? curso : fin.slice().sort((a, b) => b.actualizado - a.actualizado).slice(0, 60));
-    const orden = w => w.datos.tipo === 'evento' && w.datos.evento ? w.datos.evento.fecha + w.datos.evento.hora : '0';
+    const orden = w => w.datos.tipo === 'evento' && w.datos.evento ? w.datos.evento.fecha + w.datos.evento.hora : w.datos.encargo ? w.datos.encargo.fecha + w.datos.encargo.hora : '0';
     cuerpo = l.length ? l.sort((a, b) => tab === 'fin' ? 0 : tab === 'curso' ? orden(a).localeCompare(orden(b)) || a.creado - b.creado : a.creado - b.creado).map(tarjetaWeb).join('')
       : `<div class="empty"><div class="art">${ic('web', 28)}</div><b>${tab === 'nuevos' ? 'No hay pedidos nuevos' : tab === 'curso' ? 'No hay pedidos en curso' : 'Todavía no hay pedidos terminados'}</b><p class="small">${tab === 'nuevos' ? (abiertaAhora() ? 'Cuando un cliente pida desde la página, aparece aquí con un sonido.' : 'La tienda está cerrada. Ábrela con el botón de arriba para recibir pedidos.') : ''}</p></div>`;
   }
@@ -4127,10 +4127,11 @@ function tarjetaWeb(w) {
   const d = w.datos, dom = d.entrega === 'domicilio', h = new Date(w.creado * 1000), falta = faltaPagoWeb(w);
   const sig = { aceptado: ['preparando', 'Empezar a preparar'], preparando: ['listo', dom ? 'Salió para entregar' : 'Listo para recoger'], listo: ['entregado', 'Entregado'] }[w.estado];
   return `<div class="wped ${w.estado === 'nuevo' ? 'nuevo' : ''}">
-    <div class="wh"><div><div class="wc">${esc(w.codigo)}${d.tipo === 'evento' ? '<span class="tagev">EVENTO</span>' : ''} · ${hora12(ymd(h) + 'T' + pad(h.getHours()) + ':' + pad(h.getMinutes()))}</div><div class="wn">${esc(d.nombre)}</div>
+    <div class="wh"><div><div class="wc">${esc(w.codigo)}${d.tipo === 'evento' ? '<span class="tagev">EVENTO</span>' : d.encargo ? '<span class="tagev">ENCARGO</span>' : ''} · ${hora12(ymd(h) + 'T' + pad(h.getHours()) + ':' + pad(h.getMinutes()))}</div><div class="wn">${esc(d.nombre)}</div>
       <a class="small" style="color:var(--ink2);font-weight:700" href="${linkWa(d.tel, 'Hola ' + d.nombre.split(' ')[0] + ', es sobre tu pedido ' + w.codigo + ' de ' + S.config.negocio + '.')}" target="_blank" rel="noopener">${esc(telBonito(telWa(d.tel)))}</a></div>
       <div class="wt"><span class="west ${falta ? 'nuevo' : esc(w.estado)}">${falta ? 'Entregado · por cobrar' : W_EST[w.estado] || esc(w.estado)}</span><br><b class="num">${money(d.total)}</b></div></div>
     ${d.tipo === 'evento' && d.evento ? `<div class="wev">${ic('reloj', 16)}<span>Para el ${esc(fechaEvento(d.evento))}</span></div>` : ''}
+    ${d.encargo ? `<div class="wev">${ic('reloj', 16)}<span>Por encargo: para el <b>${esc(fechaEvento(d.encargo))}</b></span></div>` : ''}
     <div class="wi">${d.items.map(i => `<div><span><b>${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${money(i.cant * i.precio)}</span></div>`).join('')}</div>
     <div class="wd"><span>${ic(dom ? 'proveedores' : 'tienda', 16)}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${ic('billete', 16)}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
     ${dom ? `<div class="wd" style="margin-top:4px"><span>${ic('casa', 16)}${esc(d.direccion)}${d.referencia ? ' · ' + esc(d.referencia) : ''}</span></div>` : ''}
@@ -4335,7 +4336,7 @@ async function aceptarWeb(id) {
 const rutaMapa = u => u && u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}` : (u && /^https:\/\//.test(u.link || '') ? u.link : '');
 function textoDelivery(w) {
   const d = w.datos;
-  return [`Pedido ${w.codigo} · ${money(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, `${d.nombre} · ${telBonito(telWa(d.tel))}`,
+  return [`Pedido ${w.codigo} · ${money(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, d.encargo ? 'Llevarlo el ' + fechaEvento(d.encargo) : '', `${d.nombre} · ${telBonito(telWa(d.tel))}`,
     d.direccion + (d.referencia ? ' (' + d.referencia + ')' : ''), d.ubicacion ? 'Cómo llegar: ' + rutaMapa(d.ubicacion) : ''].filter(Boolean).join('\n');
 }
 function crearVentaWeb(w) {
@@ -4343,7 +4344,7 @@ function crearVentaWeb(w) {
   const d = w.datos;
   const items = d.items.map(i => { const p = S.productos.find(x => x.id === i.id); return { productoId: p ? p.id : i.id, nombre: i.nombre, cant: i.cant, precio: i.precio, costo: p ? p.costo || 0 : 0 }; });
   for (const i of items) { const p = S.productos.find(x => x.id === i.productoId); if (p && p.stock != null) p.stock -= i.cant; }
-  const nota = 'Pedido en línea ' + w.codigo + (d.tipo === 'evento' && d.evento ? ' · Evento: ' + fechaEvento(d.evento) : '') + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') + (d.ubicacion && rutaMapa(d.ubicacion) ? ' · Mapa: ' + rutaMapa(d.ubicacion) : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
+  const nota = 'Pedido en línea ' + w.codigo + (d.tipo === 'evento' && d.evento ? ' · Evento: ' + fechaEvento(d.evento) : '') + (d.encargo ? ' · Encargo para el ' + fechaEvento(d.encargo) : '') + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') + (d.ubicacion && rutaMapa(d.ubicacion) ? ' · Mapa: ' + rutaMapa(d.ubicacion) : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
   const mov = { id: uid(), tipo: 'venta', fecha: ahora(), items, libre: 0, libreDesc: '', descuento: 0, total: redondear(d.total),
     costo: redondear(items.reduce((a, i) => a + i.cant * (i.costo || 0), 0)), metodo: d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo', estado: 'pendiente',
     cliente: d.nombre, nota, recibido: 0, pedido: true, pedidoWeb: w.id, num: (S.config.numFactura = (S.config.numFactura || 0) + 1) };
@@ -4840,7 +4841,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.25', nombre: 'Confirmar pago al entregar' };
+const VERSION = { num: '1.26', nombre: 'Pedidos por encargo' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

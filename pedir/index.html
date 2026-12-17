@@ -692,7 +692,7 @@ function pintarEstado() {
     html = `<span class="pill"><i></i>Recibiendo pedidos para eventos</span><span class="pill suave">${a ? `Con ${a} día${a > 1 ? 's' : ''} de anticipación` : 'Elige el día y la hora'}</span>`;
   } else {
     const c = MENU.cambio, abre = !MENU.abierto && c && c.abre ? `Abrimos ${c.manana ? 'mañana ' : 'hoy '}a las ${horaBonita(c.hora)}` : '';
-    html = (MENU.abierto ? '<span class="pill"><i></i>Recibiendo pedidos</span>' : `<span class="pill cerrado"><i></i>${MENU.cerradoManual ? 'Ahora no estamos recibiendo pedidos' : 'Cerrado ahora'}</span>`) + (abre ? `<span class="pill suave">${abre}</span>` : h ? `<span class="pill suave">${h}</span>` : '');
+    html = (MENU.abierto ? '<span class="pill"><i></i>Recibiendo pedidos</span>' : `<span class="pill cerrado"><i></i>${MENU.cerradoManual ? 'Ahora no estamos recibiendo pedidos' : 'Cerrado ahora'}</span>`) + (abre ? `<span class="pill suave">${abre}</span>` : h ? `<span class="pill suave">${h}</span>` : '') + (MENU.abierto ? '' : '<span class="pill suave">Puedes pedir por encargo</span>');
   }
   $('#estadoNeg').innerHTML = html;
   $('#lema').textContent = MODO === 'eventos' ? 'Picaderas para tu evento' : 'Haz tu pedido aquí';
@@ -923,7 +923,36 @@ function abrirCarrito() {
   pintarCarrito();
 }
 const minFecha = () => masDias(MENU.eventos.hoyRD, MENU.eventos.anticipacion || 0);
-function txtEnviar(ev) { return (ev ? 'Enviar pedido del evento' : 'Enviar pedido') + ' · <span class="num">' + dinero(totalDe(ev)) + '</span>'; }
+function txtEnviar(ev) { return (ev ? 'Enviar pedido del evento' : esEncargo() ? 'Enviar encargo' : 'Enviar pedido') + ' · <span class="num">' + dinero(totalDe(ev)) + '</span>'; }
+/* ---------- Pedido por encargo: el cliente elige el día y la hora (también con la tienda cerrada) ---------- */
+const hoyCli = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
+const minCli = () => Math.floor((Date.now() - 4 * 3600e3) / 60000) % 1440;
+const aMinC = t => { const [a, b] = String(t || '0:0').split(':').map(Number); return (a || 0) * 60 + (b || 0); };
+const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+const esEncargo = () => !!MENU && (ST.cuando === 'encargo' || !MENU.abierto);
+const cuandoEnc = e => (e.fecha === hoyCli() ? 'Hoy' : e.fecha === masDias(hoyCli(), 1) ? 'Mañana' : (f => f[0].toUpperCase() + f.slice(1))(fechaEv(e.fecha))) + ' a las ' + horaBonita(e.hora);
+function horasEncargo(fecha) {
+  const h = MENU.horario && MENU.horario.on ? MENU.horario : { desde: '08:00', hasta: '19:00' };
+  let ini = aMinC(h.desde); const fin = aMinC(h.hasta) - 30;
+  if (fecha === hoyCli()) ini = Math.max(ini, Math.ceil((minCli() + 60) / 30) * 30);
+  const r = []; for (let m = ini; m <= fin; m += 30) r.push(hhmm(m));
+  return r;
+}
+function bloqueEncargo() {
+  const cerrado = !MENU.abierto, enc = esEncargo(), hoy = hoyCli();
+  if (!ST.enc) ST.enc = { fecha: '', hora: '' };
+  if (enc && !(ST.enc.fecha >= hoy)) ST.enc.fecha = horasEncargo(hoy).length ? hoy : masDias(hoy, 1);
+  const horas = enc ? horasEncargo(ST.enc.fecha) : [];
+  if (!horas.includes(ST.enc.hora)) ST.enc.hora = '';
+  return `<label class="l">¿Para cuándo lo quieres?</label>
+    <div class="seg">
+      <button class="${enc ? '' : 'on'}" aria-pressed="${!enc}" ${cerrado ? 'disabled' : ''} onclick="ST.cuando='ya';guardar();pintarCarrito()">${ICO.reloj}Lo antes posible<small>${cerrado ? 'Ahora estamos cerrados' : 'Hoy, apenas esté listo'}</small></button>
+      <button class="${enc ? 'on' : ''}" aria-pressed="${enc}" onclick="ST.cuando='encargo';guardar();pintarCarrito()">${ICO.cal}Por encargo<small>Tú eliges día y hora</small></button>
+    </div>
+    ${enc ? `<div class="dos" style="margin-top:12px"><div><label class="l2" for="fEncF">Día</label><input class="in" type="date" id="fEncF" min="${hoy}" max="${masDias(hoy, 60)}" value="${esc(ST.enc.fecha)}" onchange="ST.enc.fecha=this.value;guardar();pintarCarrito()"></div>
+      <div><label class="l2" for="fEncH">Hora</label><select class="in" id="fEncH" onchange="ST.enc.hora=this.value;guardar();$('#cErr').innerHTML=''">${horas.length ? '<option value="">Elige</option>' + horas.map(h => `<option value="${h}" ${h === ST.enc.hora ? 'selected' : ''}>${horaBonita(h)}</option>`).join('') : '<option value="">Sin horas</option>'}</select></div></div>
+      <p class="ayuda">${horas.length ? (cerrado ? 'Ahora estamos cerrados, pero puedes dejar tu pedido encargado. ' : '') + 'Lo tenemos listo para esa hora y te avisamos cuando lo aceptemos.' : 'Para ese día ya no quedan horas. Elige otro día.'}</p>` : ''}`;
+}
 function pintarCarrito() {
   const ev = $('#hoja').dataset.v === 'carritoEv', ls = lineasDe(ev);
   if (!ls.length) { cerrarHoja(); return; }
@@ -942,6 +971,7 @@ function pintarCarrito() {
         <div><label class="l2" for="fHora">Hora en que lo necesitas</label><input class="in" type="time" id="fHora" value="${esc(ST.ev.hora)}" oninput="ST.ev.hora=this.value;guardar()"></div></div>
       ${m.eventos.anticipacion ? `<p class="ayuda">La fecha más cercana es el ${fechaEv(minF)}.</p>` : ''}
       <label class="l" for="fPer">¿Cuántas personas? <span class="opc">(opcional)</span></label><input class="in num" id="fPer" type="number" inputmode="numeric" min="1" max="5000" placeholder="Ej: 30" value="${esc(ST.ev.personas)}" oninput="ST.ev.personas=this.value;guardar()">` : ''}
+    ${ev ? '' : bloqueEncargo()}
     <label class="l">¿Cómo lo quieres?</label>
     <div class="seg">
       <button class="${ST.entrega === 'recoger' ? 'on' : ''}" aria-pressed="${ST.entrega === 'recoger'}" ${puedeRec ? '' : 'disabled'} onclick="ST.entrega='recoger';guardar();pintarCarrito()">${ICO.tienda}Lo recojo<small>${m.direccionLocal ? 'En el local' : 'Paso a buscarlo'}</small></button>
@@ -962,9 +992,7 @@ function pintarCarrito() {
     <textarea class="in" id="fNota" maxlength="300" placeholder="${ev ? 'Ej: es un cumpleaños infantil, sin picante' : 'Ej: sin picante, bien tostadas'}">${esc(vals.nota)}</textarea>
     <input id="fWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <div id="cErr"></div>`);
-  $('#carroPie').innerHTML = !ev && !m.abierto
-    ? '<button class="cta" disabled>Ahora no estamos recibiendo pedidos</button>'
-    : c ? `<button class="cta" id="btnEnviar" onclick="enviarPedido()">${txtEnviar(ev)}</button><p class="ayuda" style="text-align:center;margin:8px 0 0">Pedido a nombre de <b>${esc(c.nombre)}</b> · ${telBonito(c.tel)}</p>`
+  $('#carroPie').innerHTML = c ? `<button class="cta" id="btnEnviar" onclick="enviarPedido()">${txtEnviar(ev)}</button><p class="ayuda" style="text-align:center;margin:8px 0 0">Pedido a nombre de <b>${esc(c.nombre)}</b> · ${telBonito(c.tel)}</p>`
     : `<button class="cta" onclick="abrirCuenta('pedir')">Entrar o crear cuenta para pedir</button><p class="ayuda" style="text-align:center;margin:8px 0 0">Solo la primera vez. Así te avisamos cómo va tu pedido.</p>`;
 }
 /* Cambia el carrito sin recargar el mapa (si la ubicación no cambió, el mapa se queda donde está) */
@@ -1079,6 +1107,12 @@ async function enviarPedido() {
     if (datos.fecha < minFecha()) { $('#fFecha').focus(); return err('Esa fecha es muy pronto. La más cercana es el ' + fechaEv(minFecha()) + '.'); }
     if (!datos.hora) { $('#fHora').focus(); return err('Elige la hora en que lo necesitas.'); }
   }
+  if (!ev && esEncargo()) {
+    const f = $('#fEncF')?.value || '', h = $('#fEncH')?.value || '';
+    if (!f || f < hoyCli()) { $('#fEncF')?.focus(); return err('Elige el día de tu encargo.'); }
+    if (!h) { $('#fEncH')?.focus(); return err('Elige la hora de tu encargo.'); }
+    datos.encargo = { fecha: f, hora: h };
+  }
   if (ST.entrega === 'domicilio') {
     if (UBIC.buscando) return err('Espera un momento: todavía estamos buscando tu ubicación.');
     datos.referencia = ($('#fRef')?.value || '').trim();
@@ -1090,7 +1124,7 @@ async function enviarPedido() {
   try {
     const r = await api('/pedido', datos, true);
     ST.pedidos = [{ codigo: r.codigo, token: r.token, creado: Date.now() }, ...(ST.pedidos || [])].slice(0, 20);
-    if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '' }; } else ST.carrito = {};
+    if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '' }; } else { ST.carrito = {}; ST.cuando = 'ya'; ST.enc = null; }
     ST.nota = '';
     if (ST.entrega === 'domicilio' && ST.cuenta) { if (datos.direccion) ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; if (datos.ubicacion) ST.cuenta.ubicacion = datos.ubicacion; }
     delete ST.ubic; UBIC.previa = false;
@@ -1210,7 +1244,7 @@ async function abrirMiCuenta() {
     const r = await api('/cuenta', null, true);
     ST.cuenta = r.cuenta; guardar(); pintarCuenta(); pintarAdminBar();
     if (!$('#hist')) return;
-    $('#hist').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 3).map(p => `<button onclick="verPedido('${esc(p.codigo)}','${esc(p.token)}')"><div><b>${esc(p.codigo)}</b> ${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
+    $('#hist').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 3).map(p => `<button onclick="verPedido('${esc(p.codigo)}','${esc(p.token)}')"><div><b>${esc(p.codigo)}</b> ${p.encargo ? '<span class="tag-ev">Encargo</span> ' : ''}${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
       + (c.admin || c.delivery ? '' : `<button class="cta sec2" onclick="abrirCompras()">${ICO.recibo}Ver todas mis compras</button>`)
       : '<p class="ayuda" style="margin:0">Todavía no has hecho pedidos.</p>';
   } catch (e) { if ($('#hist')) $('#hist').innerHTML = `<div class="error">${esc(e.message)}</div>`; }
@@ -1292,6 +1326,7 @@ function tarjetaCompra(p) {
   return `<article class="pcard">
     <div class="pc-h"><div><b class="cm-c num">${esc(p.codigo)}</b>${ev ? ' <span class="tag-ev">Evento</span>' : ''}<span class="cm-f">${esc(fecha)}</span></div>
       <div class="pc-t"><span class="est ${esc(p.estado)}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></div></div>
+    ${p.encargo ? `<div class="pc-ev">${ICO.cal}<span><b>Encargo:</b> ${cuandoEnc(p.encargo)}</span></div>` : ''}
     ${ev && p.evento ? `<div class="pc-ev">${ICO.cal}<span><b>Para el evento:</b> ${fechaEv(p.evento.fecha)} · ${horaBonita(p.evento.hora)}</span></div>` : ''}
     <ul class="pc-items">${its.slice(0, max).map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${dinero(i.precio * i.cant)}</span></li>`).join('')}${its.length > max ? `<li class="mas">y ${its.length - max} producto${its.length - max > 1 ? 's' : ''} más</li>` : ''}</ul>
     ${p.estado === 'rechazado' && p.motivo ? `<p class="cm-motivo">Motivo: ${esc(p.motivo)}</p>` : ''}
@@ -1384,6 +1419,7 @@ function pintarSeguimiento(p) {
   $('#seguimiento').innerHTML = `<div class="tarjeta">
     <div class="codigo">Pedido ${esc(p.codigo)}${evt ? ' · Evento' : ''}</div>
     <h1 class="titulo-est">${titulo}</h1><p class="sub-est">${sub}</p>
+    ${p.encargo ? `<div class="evbox">${ICO.cal}<div><b>Tu encargo</b><br>${cuandoEnc(p.encargo)}</div></div>` : ''}
     ${evt ? `<div class="evbox">${ICO.cal}<div><b>Para tu evento</b><br>${fechaEv(p.evento.fecha)} · ${horaBonita(p.evento.hora)}${p.evento.personas ? ' · ' + p.evento.personas + ' personas' : ''}</div></div>` : ''}
     ${dom && p.repartidor && ['aceptado', 'preparando', 'listo'].includes(p.estado) ? `<div class="rep-cli">${ICO.moto}<span><b>${esc(p.repartidor)}</b> ${p.estado === 'listo' ? 'va en camino con tu pedido' : 'llevará tu pedido'}</span></div>` : ''}
     ${['entregado', 'rechazado'].includes(p.estado) ? '' : tarjetaAvisos()}
@@ -1458,7 +1494,7 @@ async function cargarPanel() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ADM && VISTA === 'panel') cargarPanel(); });
 function gruposAdm() {
-  const P = ADM.pedidos, fechaOrden = p => p.datos.tipo === 'evento' && p.datos.evento ? p.datos.evento.fecha + p.datos.evento.hora : '0';
+  const P = ADM.pedidos, fechaOrden = p => p.datos.tipo === 'evento' && p.datos.evento ? p.datos.evento.fecha + p.datos.evento.hora : p.datos.encargo ? p.datos.encargo.fecha + p.datos.encargo.hora : '0';
   return {
     nuevos: P.filter(p => p.estado === 'nuevo').sort((a, b) => a.creado - b.creado),
     curso: P.filter(p => ['aceptado', 'preparando', 'listo'].includes(p.estado)).sort((a, b) => fechaOrden(a).localeCompare(fechaOrden(b)) || a.creado - b.creado),
@@ -1487,6 +1523,7 @@ function tarjetaAdm(p) {
   return `<article class="pcard ${p.estado === 'nuevo' ? 'nuevo' : ''}" id="pc-${p.id}">
     <div class="pc-h"><div><div class="codigo">${esc(p.codigo)} · ${hace(p.creado)}</div><b class="pc-n">${esc(d.nombre)}</b></div>
       <div class="pc-t"><span class="est ${esc(p.estado)}">${EST_ADM[p.estado] || esc(p.estado)}</span><b class="num">${dinero(d.total)}</b></div></div>
+    ${d.encargo ? `<div class="pc-ev">${ICO.cal}<span><b>Por encargo:</b> ${cuandoEnc(d.encargo)}</span></div>` : ''}
     ${d.tipo === 'evento' && d.evento ? `<div class="pc-ev">${ICO.cal}<span><b>Evento:</b> ${fechaEv(d.evento.fecha)} · ${horaBonita(d.evento.hora)}${d.evento.personas ? ' · ' + d.evento.personas + ' personas' : ''}</span></div>` : ''}
     <ul class="pc-items">${d.items.map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${dinero(i.cant * i.precio)}</span></li>`).join('')}</ul>
     <div class="pc-d"><span>${dom ? ICO.moto : ICO.tienda}${dom ? 'A domicilio' : 'Para recoger'}</span><span>${d.pago === 'transferencia' ? ICO.banco : ICO.billete}${d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo'}</span></div>
@@ -1578,7 +1615,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && RE
 function gruposRep() {
   const yo = REP.yo && REP.yo.tel, P = REP.pedidos;
   const peso = p => p.datos.repartidor ? (p.datos.repartidor.tel === yo ? 0 : 2) : 1;
-  const cuando = p => p.datos.tipo === 'evento' && p.datos.evento ? p.datos.evento.fecha + p.datos.evento.hora : '0';
+  const cuando = p => p.datos.tipo === 'evento' && p.datos.evento ? p.datos.evento.fecha + p.datos.evento.hora : p.datos.encargo ? p.datos.encargo.fecha + p.datos.encargo.hora : '0';
   return {
     pend: P.filter(p => p.estado !== 'entregado').sort((a, b) => peso(a) - peso(b) || cuando(a).localeCompare(cuando(b)) || a.creado - b.creado),
     hechos: P.filter(p => p.estado === 'entregado' && p.datos.repartidor && p.datos.repartidor.tel === yo).sort((a, b) => b.actualizado - a.actualizado),
@@ -1619,6 +1656,7 @@ function tarjetaRep(p) {
   return `<article class="pcard${mio && !hecho ? ' mio' : ''}${otro ? ' otro' : ''}" id="rp-${p.id}">
     <div class="pc-h"><div><div class="codigo">${esc(p.codigo)} · ${hace(p.creado)}</div><b class="pc-n">${esc(d.nombre)}</b></div>
       <div class="pc-t"><span class="est ${esc(p.estado)}">${EST[p.estado] || esc(p.estado)}</span><b class="num">${dinero(d.total)}</b></div></div>
+    ${d.encargo ? `<div class="pc-ev">${ICO.cal}<span><b>Llevarlo:</b> ${cuandoEnc(d.encargo)}</span></div>` : ''}
     ${d.tipo === 'evento' && d.evento ? `<div class="pc-ev">${ICO.cal}<span><b>Evento:</b> ${fechaEv(d.evento.fecha)} · ${horaBonita(d.evento.hora)}</span></div>` : ''}
     ${hecho ? '' : `<div class="rep-pago${efectivo ? ' cobrar' : ''}">${efectivo ? ICO.billete : ICO.banco}<span>${efectivo ? `Cobrar <b class="num">${dinero(d.total)}</b> en efectivo` : 'Paga por transferencia: no cobres efectivo'}</span></div>`}
     <div class="rep-dir">${ICO.pin}<div><b>${esc(d.direccion)}</b>${d.referencia ? `<span>${esc(d.referencia)}</span>` : ''}</div></div>
@@ -1739,7 +1777,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.26', nombre: 'Avisos para el equipo' };
+const VERSION_PEDIR = { num: '1.27', nombre: 'Pedidos por encargo' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
