@@ -737,9 +737,9 @@ async function api(ruta, datos, conSesion) {
 
 /* ============ Menú ============ */
 /* WhatsApp de la empresa: se usa si en la app principal no se escribió otro */
-const WA_EMPRESA = '8098714484';
+const WA_EMPRESA = '8095564484';
 function normalizar(m) {
-  if (!String(m.whatsapp || '').replace(/\D/g, '')) m.whatsapp = WA_EMPRESA;
+  if (!String(m.whatsapp || '').replace(/\D/g, '') || String(m.whatsapp).replace(/\D/g, '') === '8098714484') m.whatsapp = WA_EMPRESA;
   const ok = x => x && /^[\w.-]{1,80}$/.test(x.id);
   m.productos = (m.productos || []).filter(ok);
   if (m.eventos) { m.eventos.productos = (m.eventos.productos || []).filter(ok).filter(e => opcionesDe(e).length); if (!m.eventos.productos.length) m.eventos = null; }
@@ -1417,7 +1417,8 @@ function pintarWa() {
   if (ok) a.href = l;
 }
 function camposCuenta(reg, pre) {
-  return `${reg ? `<label class="l" for="${pre}Nom">Tu nombre</label><input class="in" id="${pre}Nom" autocomplete="name" maxlength="60" placeholder="Nombre y apellido">` : ''}
+  return `${reg ? `<div class="dos"><div><label class="l" for="${pre}Nom">Nombre</label><input class="in" id="${pre}Nom" autocomplete="given-name" autocapitalize="words" maxlength="30" placeholder="Ej.: María"></div>
+    <div><label class="l" for="${pre}Ape">Apellido</label><input class="in" id="${pre}Ape" autocomplete="family-name" autocapitalize="words" maxlength="30" placeholder="Ej.: Gómez"></div></div>` : ''}
     <label class="l" for="${pre}Tel">Teléfono (WhatsApp)</label><input class="in num" id="${pre}Tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
     <label class="l" for="${pre}Cla">Contraseña</label><div class="cla"><input class="in" id="${pre}Cla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}"><button type="button" onclick="verClave('${pre}Cla',this)" aria-pressed="false">Mostrar</button></div>
     ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p><p class="ayuda">Al crear tu cuenta aceptas nuestra <a href="privacidad.html" style="color:var(--vino);font-weight:800">política de privacidad</a>.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
@@ -1459,8 +1460,11 @@ function abrirCuenta(para, modo) {
 async function enviarCuenta(modo, para, pre = 'a') {
   const $f = k => $('#' + pre + k);
   const err = m => { $f('Err').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; };
-  const tel = $f('Tel').value.replace(/\D/g, ''), clave = $f('Cla').value, nombre = $f('Nom')?.value.trim();
-  if (modo === 'registro' && (!nombre || nombre.length < 2)) { $f('Nom').focus(); return err('Escribe tu nombre.'); }
+  const limpio = v => (v || '').trim().replace(/\s+/g, ' ');
+  const nom = limpio($f('Nom')?.value), ape = limpio($f('Ape')?.value), tel = $f('Tel').value.replace(/\D/g, ''), clave = $f('Cla').value;
+  const nombre = modo === 'registro' ? (nom + ' ' + ape).trim() : '';
+  if (modo === 'registro' && nom.length < 2) { $f('Nom').focus(); return err('Escribe tu nombre.'); }
+  if (modo === 'registro' && ape.length < 2) { $f('Ape').focus(); return err('Escribe tu apellido.'); }
   if (tel.length < 10) { $f('Tel').focus(); return err('Escribe tu número completo (10 números).'); }
   if (modo === 'registro' && clave.length < 6) { $f('Cla').focus(); return err('La contraseña debe tener 6 caracteres o más.'); }
   if (!clave) { $f('Cla').focus(); return err('Escribe tu contraseña.'); }
@@ -2236,7 +2240,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.30', nombre: 'Buscar y pedido de siempre' };
+const VERSION_PEDIR = { num: '1.31', nombre: 'Nombre y apellido' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

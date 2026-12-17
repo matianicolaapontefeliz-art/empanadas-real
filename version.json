@@ -1,11 +1,19 @@
 {
-  "version": "1.27",
-  "nombre": "Gastos del delivery",
+  "version": "1.28",
+  "nombre": "WhatsApp nuevo de la empresa",
   "fecha": "2026-12-17",
   "novedades": [
-    "Gastos del delivery: los gastos que apruebas en tu panel de administrador pasan solos a Gastos (en efectivo, con el nombre de la factura y la fecha de compra)."
+    "El WhatsApp de la empresa ahora es 809-556-4484 (se cambió solo; lo puedes cambiar en Pedidos en línea → Ajustes)."
   ],
   "historial": [
+    {
+      "version": "1.27",
+      "nombre": "Gastos del delivery",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Gastos del delivery: los gastos que apruebas en tu panel de administrador pasan solos a Gastos (en efectivo, con el nombre de la factura y la fecha de compra)."
+      ]
+    },
     {
       "version": "1.26",
       "nombre": "Pedidos por encargo",

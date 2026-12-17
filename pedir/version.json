@@ -1,12 +1,21 @@
 {
-  "version": "1.30",
-  "nombre": "Buscar y pedido de siempre",
+  "version": "1.31",
+  "nombre": "Nombre y apellido",
   "fecha": "2026-12-17",
   "novedades": [
-    "Buscar productos: escribe y te salen sugerencias al momento (entiende \"poyo\", \"keso\", \"quipe\"…), con botón + para agregar.",
-    "Tu pedido de siempre: la app aprende lo que más pides y con un toque lo pone en Tu pedido."
+    "Para crear una cuenta ahora se pide nombre y apellido.",
+    "Nuevo WhatsApp de la empresa: 809-556-4484."
   ],
   "historial": [
+    {
+      "version": "1.30",
+      "nombre": "Buscar y pedido de siempre",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Buscar productos: escribe y te salen sugerencias al momento (entiende \"poyo\", \"keso\", \"quipe\"…), con botón + para agregar.",
+        "Tu pedido de siempre: la app aprende lo que más pides y con un toque lo pone en Tu pedido."
+      ]
+    },
     {
       "version": "1.29",
       "nombre": "Encargos más fáciles",
