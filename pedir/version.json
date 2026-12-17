@@ -1,11 +1,19 @@
 {
-  "version": "1.24",
-  "nombre": "Logo más nítido",
+  "version": "1.25",
+  "nombre": "Escríbenos por WhatsApp",
   "fecha": "2026-12-17",
   "novedades": [
-    "El logo de arriba ahora se ve más nítido en el teléfono."
+    "Nuevo botón verde de WhatsApp para escribirnos con un toque si tienes alguna pregunta."
   ],
   "historial": [
+    {
+      "version": "1.24",
+      "nombre": "Logo más nítido",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "El logo de arriba ahora se ve más nítido en el teléfono."
+      ]
+    },
     {
       "version": "1.23",
       "nombre": "Aviso de actualizaciones",

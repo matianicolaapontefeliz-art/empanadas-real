@@ -1,11 +1,20 @@
 {
-  "version": "1.22",
-  "nombre": "Aviso de actualizaciones",
+  "version": "1.23",
+  "nombre": "Aviso con el nombre del cliente",
   "fecha": "2026-12-17",
   "novedades": [
-    "Cuando haya una versión nueva te llega una notificación al teléfono (si activaste los avisos). Tócala para actualizar."
+    "La notificación de pedido nuevo ahora dice quién lo hizo, por ejemplo: «María López hizo un pedido».",
+    "En Pedidos en línea → Ajustes, «Mandar uno de prueba» manda un ejemplo igual a un pedido real."
   ],
   "historial": [
+    {
+      "version": "1.22",
+      "nombre": "Aviso de actualizaciones",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Cuando haya una versión nueva te llega una notificación al teléfono (si activaste los avisos). Tócala para actualizar."
+      ]
+    },
     {
       "version": "1.21",
       "nombre": "Avisos en iPhone",

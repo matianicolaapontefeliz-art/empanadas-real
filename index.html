@@ -4388,7 +4388,7 @@ async function activarAvisosDueno(btn) {
   } catch (e) { aviso('No se pudieron activar los avisos: ' + e.message); render(); }
 }
 async function probarAvisosDueno() {
-  try { const s = await subAvisos(); if (!s) return revisarAvisosDueno(); const r = await waApi('/dueno-avisos/prueba', { endpoint: s.endpoint }); toast(r.ok ? 'Aviso de prueba enviado' : 'El aviso no salió. Desactívalos y actívalos otra vez.'); }
+  try { const s = await subAvisos(); if (!s) return revisarAvisosDueno(); const r = await waApi('/dueno-avisos/prueba', { endpoint: s.endpoint, ejemplo: 1 }); toast(r.ok ? 'Listo: sal de la app y en unos segundos te llega «Juan Pérez hizo un pedido»' : 'El aviso no salió. Desactívalos y actívalos otra vez.'); }
   catch (e) { aviso('No se pudo: ' + e.message); }
 }
 async function quitarAvisosDueno() {
@@ -4845,7 +4845,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.22', nombre: 'Aviso de actualizaciones' };
+const VERSION = { num: '1.23', nombre: 'Aviso con el nombre del cliente' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
