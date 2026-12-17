@@ -1,7 +1,7 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.19';
+const CACHE = 'empanadas-real-1.20';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
@@ -27,4 +27,30 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(clave, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
   );
+});
+
+/* Aviso de pedido nuevo: llega a este aparato aunque la app esté cerrada */
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const viendo = cs.find(c => !new URL(c.url).pathname.includes('/pedir/') && c.visibilityState === 'visible' && c.focused);
+    if (viendo) { viendo.postMessage({ tipo: 'pedido-nuevo', ...m }); return; } // la app está abierta: ella suena y lo muestra
+    await self.registration.showNotification(m.title || 'Pedido nuevo', {
+      body: m.body || 'Llegó un pedido en línea.', tag: m.tag || 'pedido-nuevo', renotify: true, lang: 'es',
+      icon: 'iconos/logo-ig-192.png', badge: 'iconos/insignia-96.png', vibrate: [150, 80, 150, 80, 150],
+      data: { url: m.url || './?vista=enlinea' },
+    });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data || {}).url || './?vista=enlinea', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const c = cs.find(x => !new URL(x.url).pathname.includes('/pedir/'));
+    if (c) { await c.focus(); c.postMessage({ tipo: 'abrir-enlinea' }); return; }
+    await self.clients.openWindow(url);
+  })());
 });

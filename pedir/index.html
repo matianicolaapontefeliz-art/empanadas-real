@@ -134,6 +134,9 @@ main{max-width:1100px;margin:0 auto;padding:4px 16px 130px}
 .paso button{width:40px;height:40px;border:0;background:none;display:grid;place-items:center;color:var(--vino);transition:background .15s,transform .12s var(--press)}
 .paso button:active{transform:scale(.85);background:var(--crema)}
 .paso .c{min-width:24px;text-align:center;font-weight:900;font-size:15px}
+.paso input.c{width:46px;height:32px;border:0;border-radius:9px;padding:0;margin:0 2px;background:rgba(60,30,10,.07);color:inherit;font:inherit;font-weight:900;font-size:15px;text-align:center;-moz-appearance:textfield}
+.paso input.c:focus{outline:2px solid currentColor;outline-offset:0;background:#fff;color:var(--tinta)}
+.accion .paso input.c,.evpie .paso input.c{background:rgba(255,255,255,.16);font-size:16px}
 .accion .paso,.evpie .paso{justify-content:space-between;border-radius:12px;border:0;background:var(--vino);color:#fff;min-height:44px}
 .accion .paso button,.evpie .paso button{color:#fff;width:46px;height:44px}
 .accion .paso button:active,.evpie .paso button:active{background:rgba(255,255,255,.14)}
@@ -733,12 +736,12 @@ function espiar() {
 }
 addEventListener('scroll', () => { if (!espiar.r) espiar.r = requestAnimationFrame(espiar); }, { passive: true });
 
-const pasoBtns = (menos, mas, c, nombre) => `<div class="paso"><button onclick="${menos}" aria-label="Quitar uno de ${esc(nombre)}">${ICO.menos}</button><span class="c num">${c}</span><button onclick="${mas}" aria-label="Agregar uno de ${esc(nombre)}">${ICO.mas}</button></div>`;
+const pasoBtns = (menos, mas, c, nombre, fijar) => `<div class="paso"><button onclick="${menos}" aria-label="Quitar uno de ${esc(nombre)}">${ICO.menos}</button>${fijar ? `<input class="c num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="done" value="${c}" aria-label="Cantidad de ${esc(nombre)}: escribe el número" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="${fijar}">` : `<span class="c num">${c}</span>`}<button onclick="${mas}" aria-label="Agregar uno de ${esc(nombre)}">${ICO.mas}</button></div>`;
 function accionHTML(p) {
   const c = ST.carrito[p.id] || 0;
   if (p.agotado) return '<span class="agot">Agotado por hoy</span>';
   if (!c) return `<button class="agregar" onclick="sumar('${p.id}',1)" aria-label="Agregar ${esc(p.nombre)}">${ICO.mas}Agregar</button>`;
-  return pasoBtns(`sumar('${p.id}',-1)`, `sumar('${p.id}',1)`, c, p.nombre);
+  return pasoBtns(`sumar('${p.id}',-1)`, `sumar('${p.id}',1)`, c, p.nombre, `fijarCant('${p.id}',this.value)`);
 }
 function tarjeta(p) {
   return `<article class="prod ${ST.carrito[p.id] ? 'sel' : ''} ${p.agotado ? 'agotado' : ''}" id="pr-${p.id}">
@@ -761,7 +764,7 @@ function repintar(el, html, sube) {
 }
 function sumar(id, d) {
   const p = MENU.productos.find(x => x.id === id); if (!p || p.agotado) return;
-  const n = Math.max(0, Math.min(99, (ST.carrito[id] || 0) + d));
+  const n = Math.max(0, Math.min(500, (ST.carrito[id] || 0) + d));
   if (n) ST.carrito[id] = n; else delete ST.carrito[id];
   guardar(); vibrar();
   const el = document.getElementById('pr-' + id);
@@ -805,7 +808,7 @@ function tarjetaEv(e) {
       <div class="ops" role="group" aria-labelledby="ol-c-${e.id}">${['frita', 'cruda'].map(c => { const hay = +op[c] > 0;
         return `<button class="${s.c === c ? 'on' : ''}" aria-pressed="${s.c === c}" ${hay ? '' : 'disabled'} onclick="elegirEv('${e.id}','c','${c}')">${c === 'frita' ? ICO.llama : ICO.sarten}<span><b>${c === 'frita' ? 'Frita' : 'Cruda'}</b><small>${!hay ? 'No disponible' : c === 'frita' ? 'Lista para servir' : 'Para freír en casa'}</small></span></button>`; }).join('')}</div>
       <div class="evpie"><div class="pz"><b class="num">${dinero(precio)}</b><span>${s.f === 'plato' ? 'cada plato' : 'cada bandeja'}</span></div>
-        ${n ? pasoBtns(`sumarK('${k}',-1)`, `sumarK('${k}',1)`, n, e.nombre) : `<button class="agregar" onclick="sumarK('${k}',1)">${ICO.mas}Agregar</button>`}</div>
+        ${n ? pasoBtns(`sumarK('${k}',-1)`, `sumarK('${k}',1)`, n, e.nombre, `fijarK('${k}',this.value)`) : `<button class="agregar" onclick="sumarK('${k}',1)">${ICO.mas}Agregar</button>`}</div>
       ${yaTiene.length ? `<p class="enped">${ICO.ok}<span>En tu pedido: ${yaTiene.map(l => l.cant + ' × ' + detEv(e, l.f, l.c).toLowerCase()).join(', ')}</span></p>` : ''}
     </div></article>`;
 }
@@ -827,6 +830,18 @@ function repintarEv(id) {
   if (foco) { const nuevo = document.getElementById('ev-' + id); (nuevo.querySelector(`[onclick="${CSS.escape(foco).replace(/\\/g, '')}"]`) || nuevo.querySelector('.evpie button:last-child'))?.focus(); }
 }
 function elegirEv(id, k, v) { const e = MENU.eventos.productos.find(x => x.id === id); if (!e) return; selDe(e)[k] = v; selDe(e); repintarEv(id); vibrar(8); }
+/* Escribir la cantidad con el teclado (por ejemplo 50 empanadas) */
+const numDe = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
+function fijarCant(id, v) {
+  const n = Math.min(500, numDe(v));
+  if (numDe(v) > 500) toast('Lo máximo por producto son 500. Si necesitas más, escríbenos por WhatsApp.');
+  sumar(id, n - (ST.carrito[id] || 0));
+}
+function fijarK(k, v) {
+  const n = Math.min(200, numDe(v));
+  if (numDe(v) > 200) toast('Lo máximo son 200. Si necesitas más, escríbenos por WhatsApp.');
+  sumarK(k, n - (ST.carritoEv[k] || 0));
+}
 function sumarK(k, d) {
   const [id] = k.split('|');
   const n = Math.max(0, Math.min(200, (ST.carritoEv[k] || 0) + d));
@@ -839,8 +854,8 @@ function sumarK(k, d) {
 
 /* Líneas del pedido de cada modo, con la misma forma */
 function lineasDe(ev) {
-  return ev ? lineasEv().map(l => ({ nombre: l.e.nombre, det: detEv(l.e, l.f, l.c), precio: l.precio, cant: l.cant, p: l.e, menos: `sumarK('${l.k}',-1)`, mas: `sumarK('${l.k}',1)` }))
-    : lineas().map(l => ({ nombre: l.p.nombre, det: '', precio: l.p.precio, cant: l.cant, p: l.p, menos: `sumar('${l.p.id}',-1)`, mas: `sumar('${l.p.id}',1)` }));
+  return ev ? lineasEv().map(l => ({ nombre: l.e.nombre, det: detEv(l.e, l.f, l.c), precio: l.precio, cant: l.cant, p: l.e, menos: `sumarK('${l.k}',-1)`, mas: `sumarK('${l.k}',1)`, fijar: `fijarK('${l.k}',this.value)` }))
+    : lineas().map(l => ({ nombre: l.p.nombre, det: '', precio: l.p.precio, cant: l.cant, p: l.p, menos: `sumar('${l.p.id}',-1)`, mas: `sumar('${l.p.id}',1)`, fijar: `fijarCant('${l.p.id}',this.value)` }));
 }
 const totalDe = ev => lineasDe(ev).reduce((a, l) => a + l.precio * l.cant, 0);
 function pintarBarra(salto) {
@@ -908,7 +923,7 @@ function pintarCarrito() {
   const minF = ev ? minFecha() : '';
   if (ST.ubic === undefined || (!ST.ubic && c?.ubicacion && !UBIC.quitada)) { ST.ubic = c?.ubicacion || null; UBIC.previa = !!ST.ubic; }
   ponerCarro(`
-    ${ls.map(l => `<div class="lin"><img src="${esc(img(l.p))}" alt="" style="${l.p.fondo ? 'background:' + esc(l.p.fondo) : ''}"><div class="d"><b>${esc(l.nombre)}</b>${l.det ? `<span class="det">${esc(l.det)}</span>` : ''}<span class="num">${dinero(l.precio)} c/u · ${dinero(l.precio * l.cant)}</span></div>${pasoBtns(l.menos, l.mas, l.cant, l.nombre)}</div>`).join('')}
+    ${ls.map(l => `<div class="lin"><img src="${esc(img(l.p))}" alt="" style="${l.p.fondo ? 'background:' + esc(l.p.fondo) : ''}"><div class="d"><b>${esc(l.nombre)}</b>${l.det ? `<span class="det">${esc(l.det)}</span>` : ''}<span class="num">${dinero(l.precio)} c/u · ${dinero(l.precio * l.cant)}</span></div>${pasoBtns(l.menos, l.mas, l.cant, l.nombre, l.fijar)}</div>`).join('')}
     <div class="tots"><span>Total</span><span class="num">${dinero(totalDe(ev))}</span></div>
     ${ev ? `<label class="l">¿Para cuándo es el evento?</label>
       <div class="dos"><div><label class="l2" for="fFecha">Fecha</label><input class="in" type="date" id="fFecha" min="${minF}" max="${masDias(m.eventos.hoyRD, 120)}" value="${esc(ST.ev.fecha && ST.ev.fecha >= minF ? ST.ev.fecha : '')}" oninput="ST.ev.fecha=this.value;guardar()"></div>
@@ -921,9 +936,9 @@ function pintarCarrito() {
       <button class="${ST.entrega === 'domicilio' ? 'on' : ''}" aria-pressed="${ST.entrega === 'domicilio'}" ${puedeDom ? '' : 'disabled'} onclick="ST.entrega='domicilio';guardar();pintarCarrito()">${ICO.moto}A domicilio<small>Te lo llevamos</small></button>
     </div>
     ${ST.entrega === 'recoger' && m.direccionLocal ? `<p class="ayuda">Dirección del local: ${esc(m.direccionLocal)}</p>` : ''}
-    ${ST.entrega === 'domicilio' ? `<label class="l" for="fDir">Dirección de entrega</label><input class="in" id="fDir" autocomplete="street-address" maxlength="200" placeholder="Calle, número y sector" value="${esc(vals.dir)}">
-      <label class="l" for="fRef">Referencia <span class="opc">(opcional)</span></label><input class="in" id="fRef" maxlength="150" placeholder="Ej: casa azul, frente al colmado" value="${esc(vals.ref)}">
-      <label class="l">Ubicación en el mapa <span class="opc">(recomendado)</span></label>${bloqueUbic()}
+    ${ST.entrega === 'domicilio' ? `<label class="l">Tu ubicación para la entrega</label>${bloqueUbic()}
+      ${ST.ubic ? '' : `<label class="l" for="fDir">O escribe tu dirección</label><input class="in" id="fDir" autocomplete="street-address" maxlength="200" placeholder="Calle, número y sector" value="${esc(vals.dir)}">`}
+      <label class="l" for="fRef">${ST.ubic ? '¿Algo que ayude a encontrar la casa?' : 'Referencia'} <span class="opc">(opcional)</span></label><input class="in" id="fRef" maxlength="150" placeholder="Ej: casa azul, frente al colmado" value="${esc(vals.ref)}">
       ${m.notaDomicilio ? `<p class="ayuda">${esc(m.notaDomicilio)}</p>` : ''}` : ''}
     <label class="l">¿Cómo pagas?</label>
     <div class="seg">
@@ -1053,9 +1068,10 @@ async function enviarPedido() {
     if (!datos.hora) { $('#fHora').focus(); return err('Elige la hora en que lo necesitas.'); }
   }
   if (ST.entrega === 'domicilio') {
-    datos.direccion = $('#fDir').value.trim(); datos.referencia = $('#fRef').value.trim();
-    if (datos.direccion.length < 6) { $('#fDir').focus(); return err('Escribe la dirección de entrega.'); }
     if (UBIC.buscando) return err('Espera un momento: todavía estamos buscando tu ubicación.');
+    datos.referencia = ($('#fRef')?.value || '').trim();
+    datos.direccion = ST.ubic ? '' : ($('#fDir')?.value || '').trim();
+    if (!ST.ubic && datos.direccion.length < 6) { $('#fDir')?.focus(); return err('Toca «Usar mi ubicación actual» o escribe la dirección de entrega.'); }
     if (ST.ubic) datos.ubicacion = ST.ubic.lat != null ? { lat: ST.ubic.lat, lng: ST.ubic.lng, prec: ST.ubic.prec } : { link: ST.ubic.link };
   }
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Enviando…';
@@ -1064,7 +1080,7 @@ async function enviarPedido() {
     ST.pedidos = [{ codigo: r.codigo, token: r.token, creado: Date.now() }, ...(ST.pedidos || [])].slice(0, 20);
     if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '' }; } else ST.carrito = {};
     ST.nota = '';
-    if (ST.entrega === 'domicilio' && ST.cuenta) { ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; if (datos.ubicacion) ST.cuenta.ubicacion = datos.ubicacion; }
+    if (ST.entrega === 'domicilio' && ST.cuenta) { if (datos.direccion) ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; if (datos.ubicacion) ST.cuenta.ubicacion = datos.ubicacion; }
     delete ST.ubic; UBIC.previa = false;
     guardar(); cerrarHoja(); if (ev) pintarEventos(); else pintarMenu();
     pintarModos(); pintarBarra(); vibrar(30);
@@ -1662,7 +1678,7 @@ function filaAvisos() {
   if (e === 'no') return '';
   const txt = { activo: 'Activados en este teléfono', bloqueado: 'Bloqueados en los ajustes del teléfono', ios: 'Instala la app para recibirlos', '': 'Te avisamos de cada paso de tu pedido' }[e];
   const bt = e === 'activo' ? '<button onclick="quitarAvisos()">Quitar</button>' : e === 'ios' ? '<button onclick="abrirInstalar()">Instalar</button>' : e === '' ? '<button onclick="activarAvisos(this)">Activar</button>' : '';
-  return `<div class="fila-push" id="pushFila">${ICO.campana}<div><b>Avisos de mis pedidos</b>${txt}</div>${bt}</div>`;
+  return `<div class="fila-push" id="pushFila">${ICO.campana}<div><b>${esAdmin() ? 'Avisos de pedidos nuevos' : 'Avisos de mis pedidos'}</b>${e === '' && esAdmin() ? 'Te avisamos cada vez que un cliente haga un pedido' : txt}</div>${bt}</div>`;
 }
 /* Al abrir: si ya diste permiso, este teléfono queda unido a tu cuenta */
 async function revisarAvisos() {
@@ -1675,10 +1691,12 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   const g = m.codigo && (ST.pedidos || []).find(p => p.codigo === m.codigo);
   if (m.tipo === 'aviso') { vibrar([40, 60, 40]); sonar(); if (SEG && SEG.codigo === m.codigo) revisarPedido(); else toast(m.title || 'Tu pedido cambió'); }
   if (m.tipo === 'abrir' && g) verPedido(g.codigo, g.token);
+  else if (m.tipo === 'abrir' && esAdmin()) abrirPanel();
+  if (m.tipo === 'aviso' && m.nuevo && esAdmin() && ADM) cargarPanel();
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.20', nombre: 'Ubicación guardada' };
+const VERSION_PEDIR = { num: '1.21', nombre: 'Ubicación y cantidades' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

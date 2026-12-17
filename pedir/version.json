@@ -1,12 +1,22 @@
 {
-  "version": "1.20",
-  "nombre": "Ubicación guardada",
+  "version": "1.21",
+  "nombre": "Ubicación y cantidades",
   "fecha": "2026-12-17",
   "novedades": [
-    "Tu ubicación se guarda en tu cuenta la primera vez que la pones: en los próximos pedidos ya está puesta.",
-    "El botón «Usar mi ubicación actual» encuentra tu ubicación más rápido, también dentro de la casa."
+    "Si compartes tu ubicación, ya no tienes que escribir la dirección a mano.",
+    "El administrador puede recibir un aviso por cada pedido nuevo.",
+    "Puedes tocar el número de empanadas y escribir la cantidad que quieres."
   ],
   "historial": [
+    {
+      "version": "1.20",
+      "nombre": "Ubicación guardada",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Tu ubicación se guarda en tu cuenta la primera vez que la pones: en los próximos pedidos ya está puesta.",
+        "El botón «Usar mi ubicación actual» encuentra tu ubicación más rápido, también dentro de la casa."
+      ]
+    },
     {
       "version": "1.19",
       "nombre": "Mis compras y bienvenida",

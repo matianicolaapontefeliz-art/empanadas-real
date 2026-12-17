@@ -1,12 +1,22 @@
 {
-  "version": "1.19",
-  "nombre": "Pedidos en línea a la caja",
+  "version": "1.20",
+  "nombre": "Avisos y cantidades",
   "fecha": "2026-12-17",
   "novedades": [
-    "Cuando un pedido en línea se marca «Entregado» (por ti o por tu delivery), se registra solo en la caja como venta pagada, en efectivo o transferencia según eligió el cliente.",
-    "Ya no tienes que ir a Por cobrar a confirmar el pago de esos pedidos."
+    "Ahora te puede llegar una notificación al teléfono por cada pedido nuevo, aunque la app esté cerrada. Actívala en Pedidos en línea → «Activar avisos».",
+    "Al tocar el aviso se abre la app en Pedidos en línea.",
+    "En Vender puedes tocar el número de un producto y escribir la cantidad (por ejemplo 50)."
   ],
   "historial": [
+    {
+      "version": "1.19",
+      "nombre": "Pedidos en línea a la caja",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Cuando un pedido en línea se marca «Entregado» (por ti o por tu delivery), se registra solo en la caja como venta pagada, en efectivo o transferencia según eligió el cliente.",
+        "Ya no tienes que ir a Por cobrar a confirmar el pago de esos pedidos."
+      ]
+    },
     {
       "version": "1.18",
       "nombre": "Pedidos para el delivery",

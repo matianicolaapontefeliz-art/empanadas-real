@@ -286,6 +286,9 @@ h3{font-size:16px;margin:0 0 12px;font-weight:800}
 .pstep button{border:0;background:none;color:#fff;width:42px;height:36px;display:grid;place-items:center;border-radius:10px}
 .pstep button:active{background:rgba(255,255,255,.15)}
 .pstep b{font-weight:800;font-size:16px}
+.pstep input,.qty input{width:48px;height:30px;border:0;border-radius:8px;padding:0;background:rgba(255,255,255,.16);color:inherit;font:inherit;font-weight:800;font-size:16px;text-align:center;-moz-appearance:textfield}
+.qty input{background:rgba(0,0,0,.06);width:44px;font-size:15px}
+.pstep input:focus,.qty input:focus{outline:2px solid #f5c400;outline-offset:0;background:#fff;color:var(--ink)}
 .prod.sel{border:2px solid var(--dark);padding:9px}
 .prod img.pimg{width:100%;object-fit:cover;display:block}
 .dibu{position:relative;display:block;overflow:hidden}
@@ -828,6 +831,7 @@ main.entra{animation:vistaIn .32s var(--ease)}
 <script>
 /* ============ Íconos ============ */
 const IC = {
+  campana: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   vender: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
   balance: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   stats: '<path d="M4 20v-5M9.5 20V9M15 20v-7M20.5 20V5"/>',
@@ -2091,7 +2095,7 @@ function gridProds() {
       ${agotado ? '<span class="st" style="color:var(--bad);font-weight:800">Agotado</span>' : disp === Infinity ? '' : `<span class="st">${quedan} disponibles</span>`}
       ${c ? `<span class="pstep" onclick="event.stopPropagation()">
         <button onclick="cantVenta('${p.id}',-1)" aria-label="Quitar uno">${ic('minus', 18)}</button>
-        <b class="num">${c}</b>
+        <input class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" value="${c}" aria-label="Cantidad de ${esc(p.nombre)}: escribe el número" onfocus="this.select()" onkeydown="event.stopPropagation();if(event.key==='Enter')this.blur()" onchange="fijarVenta('${p.id}',this.value)">
         <button onclick="cantVenta('${p.id}',1)" aria-label="Agregar uno">${ic('plus', 18)}</button></span>` : ''}
     </div>`;
   }).join('') || (S.productos.length ? '<p class="muted">No hay productos aquí.</p>' : '');
@@ -2227,7 +2231,7 @@ function cartRender() {
     ${items.length ? items.map(i => {
       const huer = !S.productos.some(p => p.id === i.productoId);
       return `<div class="ci"><div><div class="n">${esc(i.nombre)}</div><div class="s num">${money(i.precio)} c/u</div></div>
-      ${huer ? `<span class="small muted">x${i.cant}</span>` : `<div class="qty"><button onclick="cantVenta('${i.productoId}',-1)" aria-label="Quitar uno">${ic('minus', 16)}</button><span class="num">${i.cant}</span><button onclick="cantVenta('${i.productoId}',1)" aria-label="Agregar uno">${ic('plus', 16)}</button></div>`}
+      ${huer ? `<span class="small muted">x${i.cant}</span>` : `<div class="qty"><button onclick="cantVenta('${i.productoId}',-1)" aria-label="Quitar uno">${ic('minus', 16)}</button><input class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" value="${i.cant}" aria-label="Cantidad de ${esc(i.nombre)}: escribe el número" onfocus="this.select()" onkeydown="event.stopPropagation();if(event.key==='Enter')this.blur()" onchange="fijarVenta('${i.productoId}',this.value)"><button onclick="cantVenta('${i.productoId}',1)" aria-label="Agregar uno">${ic('plus', 16)}</button></div>`}
       <div class="sub num">${money(i.cant * i.precio)}</div></div>`;
     }).join('') : `<div class="cart-empty">${ic('empanada', 30)}<div>Toca un producto para agregarlo a la venta.</div></div>`}
     <details class="mas" ${V.libre || V.descuento || V.fecha ? 'open' : ''}><summary>Otro monto, descuento o fecha</summary>
@@ -2254,6 +2258,15 @@ function cantVenta(id, d) {
   if (d > 0 && c > stockDisp(p)) { aviso('No hay más stock de ' + p.nombre + '. Agrégalo en Inventario.'); return; }
   V.cant[id] = c; gridProds(); cartRender();
   if (d > 0) { const b = $('#cartBar'); if (b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); } }
+}
+/* Escribir la cantidad con el teclado (por ejemplo 50 empanadas) */
+function fijarVenta(id, v) {
+  const p = S.productos.find(x => x.id === id); if (!p) return;
+  let n = Math.min(9999, parseInt(String(v || '').replace(/\D/g, ''), 10) || 0);
+  const disp = stockDisp(p);
+  if (n > disp) { aviso('Solo hay ' + disp + ' de ' + p.nombre + ' en el inventario. Si tienes más, agrégalas en Inventario.'); n = Math.max(0, disp); }
+  V.cant[id] = n; if (!n) delete V.cant[id];
+  gridProds(); cartRender();
 }
 function itemsVenta() {
   return S.productos.filter(p => V.cant[p.id] > 0).map(p => ({ productoId: p.id, nombre: p.nombre, cant: V.cant[p.id], precio: p.precio, costo: p.costo || 0 })).concat(V.huerfanos);
@@ -2495,6 +2508,10 @@ function cantPedido(pid, d) {
   if (!it.cant) PD.items = PD.items.filter(i => i !== it);
   pintarPedido();
 }
+function fijarPedido(pid, v) {
+  const it = PD.items.find(i => i.pid === pid); if (!it) return;
+  cantPedido(pid, Math.min(9999, parseInt(String(v || '').replace(/\D/g, ''), 10) || 0) - it.cant);
+}
 function agregarAlPedido(pid) {
   const it = PD.items.find(i => i.pid === pid);
   if (it) it.cant++; else PD.items.push({ pid, cant: 1, dudoso: false, orig: [] });
@@ -2514,7 +2531,7 @@ function pintarPedido() {
       return `<div class="ci">
         <div><div class="n">${esc(p.nombre)}</div>
           ${i.dudoso ? `<div class="pd-rev">Revisa: escribió “${esc(i.orig.join(', '))}”</div>` : `<div class="s num">${money(p.precio)} c/u</div>`}</div>
-        <div class="qty"><button onclick="cantPedido('${p.id}',-1)" aria-label="Quitar uno">${ic('minus', 16)}</button><span class="num">${i.cant}</span><button onclick="cantPedido('${p.id}',1)" aria-label="Agregar uno">${ic('plus', 16)}</button></div>
+        <div class="qty"><button onclick="cantPedido('${p.id}',-1)" aria-label="Quitar uno">${ic('minus', 16)}</button><input class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="done" value="${i.cant}" aria-label="Cantidad de ${esc(p.nombre)}: escribe el número" onfocus="this.select()" onkeydown="event.stopPropagation();if(event.key==='Enter')this.blur()" onchange="fijarPedido('${p.id}',this.value)"><button onclick="cantPedido('${p.id}',1)" aria-label="Agregar uno">${ic('plus', 16)}</button></div>
         <div class="sub num">${money(i.cant * p.precio)}</div></div>`; }).join('')
       : '<div class="cart-empty" style="padding:14px">No encontré productos en el mensaje. Agrégalos abajo.</div>'}
     ${PD.noEnt.length ? `<div class="hint" style="margin:10px 0 0">No entendí: ${PD.noEnt.map(t => '“' + esc(t) + '”').join(', ')}. Agrégalo a mano si es un producto.</div>` : ''}
@@ -4076,11 +4093,12 @@ setInterval(() => {
 }, 30000);
 function vEnLinea() {
   const t = tienda(), lista = S.pedidosWeb || [], tab = UI.wtab || 'nuevos';
+  setTimeout(revisarAvisosDueno, 0);
   const nuevos = lista.filter(w => w.estado === 'nuevo'), curso = lista.filter(w => ['aceptado', 'preparando', 'listo'].includes(w.estado)), fin = lista.filter(w => ['entregado', 'rechazado'].includes(w.estado));
   const tabs = [['nuevos', 'Nuevos', nuevos.length], ['curso', 'En curso', curso.length], ['fin', 'Terminados', 0], ['clientes', 'Clientes', 0], ['ajustes', 'Ajustes', 0]];
   let cuerpo;
   if (!waListo()) cuerpo = `<div class="card" style="max-width:720px"><h3>Conecta tu servidor</h3><p>Para recibir pedidos en línea, la app necesita la dirección y la clave del servidor. Ponlas en <b>Configuraciones → WhatsApp automático</b> (sirven para las dos cosas).</p><button class="btn dark" onclick="ir('config')">Ir a Configuraciones</button></div>`;
-  else if (tab === 'ajustes') cuerpo = ajustesTienda();
+  else if (tab === 'ajustes') cuerpo = tarjetaAvisosDueno() + ajustesTienda();
   else if (tab === 'clientes') { cuerpo = '<div id="wClientes"><div class="card">Cargando clientes…</div></div>'; setTimeout(cargarClientesWeb, 0); }
   else {
     const l = (tab === 'nuevos' ? nuevos : tab === 'curso' ? curso : fin.slice().sort((a, b) => b.actualizado - a.actualizado).slice(0, 60));
@@ -4094,6 +4112,7 @@ function vEnLinea() {
     html: `${waListo() ? `<div class="wbar">${ic('web', 20)}<span class="lk">Tu página de pedidos: <b style="color:var(--ink)">${URL_PEDIR}</b>${revisarWeb.error ? `<br><span style="color:var(--bad)">Sin conexión: ${esc(revisarWeb.error)}</span>` : ''}</span>
       <button class="btn line sm" onclick="copiarTexto(URL_PEDIR,'Enlace copiado')">Copiar enlace</button><button class="btn line sm" onclick="window.open(linkWa('', 'Haz tu pedido de Empanadas Real aquí: ' + URL_PEDIR),'_blank','noopener')">${ic('mensaje', 16)}Compartir</button></div>
       ${autoOn(t) ? `<div class="whor">${ic('reloj', 18)}<span><b>Automática:</b> se abre a las ${horaAMPM(t.horario.desde)} y se cierra a las ${horaAMPM(t.horario.hasta)}. <span class="muted">${esc(notaHorario())}</span></span><button class="btn line sm" onclick="UI.wtab='ajustes';render()">Cambiar horario</button></div>` : ''}
+      ${bannerAvisosDueno()}
       <div class="utabs">${tabs.map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" onclick="UI.wtab='${k}';render()">${l}${n ? ` <span class="c">${n}</span>` : ''}</button>`).join('')}</div><div style="height:12px"></div>` : ''}${cuerpo}`,
   };
 }
@@ -4338,6 +4357,64 @@ function crearVentaWeb(w) {
   if (!reg) { reg = { id: uid(), tipo: 'venta', nombre: d.nombre, nota: '' }; S.contactos.push(reg); }
   if (!reg.telefono) reg.telefono = d.tel;
 }
+/* ---------- Avisos de pedidos nuevos en este aparato (teléfono o computadora) ----------
+   El servidor manda una notificación cada vez que un cliente hace un pedido, aunque la app esté cerrada. */
+const AVD = { estado: '', sincronizado: false }; /* '', 'activo', 'inactivo', 'bloqueado', 'ios', 'no' */
+const deB64u = t => Uint8Array.from(atob(String(t).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(t).length + 3) % 4)), c => c.charCodeAt(0));
+async function subAvisos() { const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
+async function revisarAvisosDueno() {
+  let e;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) e = esIOS() ? 'ios' : 'no';
+  else if (Notification.permission === 'denied') e = 'bloqueado';
+  else { try { e = Notification.permission === 'granted' && await subAvisos() ? 'activo' : 'inactivo'; } catch (x) { e = 'inactivo'; } }
+  /* si ya estaba activo, se vuelve a anotar en el servidor (por si el aparato cambió su dirección de avisos) */
+  if (e === 'activo' && !AVD.sincronizado && waListo()) { AVD.sincronizado = true; subAvisos().then(s => s && waApi('/dueno-avisos', s.toJSON())).catch(() => {}); }
+  if (e !== AVD.estado) { AVD.estado = e; if (UI.vista === 'enlinea') render(); }
+}
+async function activarAvisosDueno(btn) {
+  if (AVD.estado === 'ios') return aviso('En iPhone: primero instala la app (en Safari toca Compartir → «Agregar a pantalla de inicio»), ábrela desde ese ícono y toca otra vez «Activar avisos».');
+  if (AVD.estado === 'no') return aviso('Este navegador no permite avisos. Usa Chrome en tu teléfono Android o en tu computadora.');
+  if (btn) { btn.disabled = true; btn.textContent = 'Activando…'; }
+  try {
+    if (await Notification.requestPermission() !== 'granted') { await revisarAvisosDueno(); render(); return aviso('No diste permiso para los avisos. Si te equivocaste, actívalo en los permisos del navegador: toca el candado junto a la dirección → Notificaciones → Permitir.'); }
+    const { publica } = await waApi('/dueno-avisos');
+    if (!publica) throw new Error('El servidor todavía no tiene los avisos configurados.');
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: deB64u(publica) });
+    await waApi('/dueno-avisos', sub.toJSON());
+    AVD.sincronizado = true; await revisarAvisosDueno(); render();
+    toast('Avisos activados. Te mandamos uno de prueba.');
+    waApi('/dueno-avisos/prueba', { endpoint: sub.endpoint }).catch(() => {});
+  } catch (e) { aviso('No se pudieron activar los avisos: ' + e.message); render(); }
+}
+async function probarAvisosDueno() {
+  try { const s = await subAvisos(); if (!s) return revisarAvisosDueno(); const r = await waApi('/dueno-avisos/prueba', { endpoint: s.endpoint }); toast(r.ok ? 'Aviso de prueba enviado' : 'El aviso no salió. Desactívalos y actívalos otra vez.'); }
+  catch (e) { aviso('No se pudo: ' + e.message); }
+}
+async function quitarAvisosDueno() {
+  try { const s = await subAvisos(); if (s) { await waApi('/dueno-avisos/quitar', { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch (e) {}
+  await revisarAvisosDueno(); render(); toast('Avisos desactivados en este aparato');
+}
+function bannerAvisosDueno() {
+  const e = AVD.estado;
+  if (e === 'activo' || e === 'no' || e === '' || UI.sinBannerAvisos) return '';
+  const txt = e === 'bloqueado' ? '<b>Los avisos están bloqueados en este aparato.</b> Para recibir cada pedido nuevo: toca el candado junto a la dirección (o Ajustes del teléfono → Aplicaciones → Chrome) → Notificaciones → Permitir.'
+    : e === 'ios' ? '<b>¿Quieres un aviso en tu iPhone por cada pedido?</b> Instala la app (Compartir → «Agregar a pantalla de inicio») y actívalos desde ahí.'
+    : '<b>Recibe un aviso en este teléfono por cada pedido nuevo</b>, aunque la app esté cerrada.';
+  return `<div class="whor">${ic('campana', 18)}<span>${txt}</span>${e === 'inactivo' ? '<button class="btn ok sm" onclick="activarAvisosDueno(this)">Activar avisos</button>' : ''}<button class="btn line sm" onclick="UI.sinBannerAvisos=1;render()">Ahora no</button></div>`;
+}
+function tarjetaAvisosDueno() {
+  const e = AVD.estado;
+  const txt = { activo: 'Activados en este aparato: te llega una notificación por cada pedido nuevo, aunque la app esté cerrada.', inactivo: 'Recibe una notificación en este teléfono o computadora por cada pedido nuevo.', bloqueado: 'Bloqueados en este aparato. Actívalos en los permisos del navegador: candado junto a la dirección → Notificaciones → Permitir.', ios: 'En iPhone: instala la app (Compartir → «Agregar a pantalla de inicio») y actívalos desde ahí.', no: 'Este navegador no permite avisos. Usa Chrome.', '': 'Revisando…' }[e];
+  const bts = e === 'activo' ? '<button class="btn line" onclick="probarAvisosDueno()">Mandar uno de prueba</button><button class="btn line" onclick="quitarAvisosDueno()">Desactivar</button>'
+    : e === 'inactivo' ? '<button class="btn ok" onclick="activarAvisosDueno(this)">Activar avisos</button>' : '';
+  return `<div class="card" style="max-width:720px"><h3 style="display:flex;align-items:center;gap:8px">${ic('campana', 20)}Avisos de pedidos nuevos</h3><p style="margin-top:0">${txt}</p>${bts ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${bts}</div>` : ''}<p class="small muted" style="margin-bottom:0">Actívalos en cada aparato donde quieras recibirlos (por ejemplo, tu teléfono y tu computadora).</p></div>`;
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const m = e.data || {};
+  if (m.tipo === 'pedido-nuevo') revisarWeb();
+  if (m.tipo === 'abrir-enlinea') { UI.wtab = 'nuevos'; ir('enlinea'); revisarWeb(); }
+});
 function rechazarWeb(id) {
   const w = S.pedidosWeb.find(x => x.id === id); if (!w) return;
   const razones = ['Se nos acabó un producto', 'Ya cerramos por hoy', 'No llegamos a esa zona', 'Tenemos demasiados pedidos'];
@@ -4767,7 +4844,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.19', nombre: 'Pedidos en línea a la caja' };
+const VERSION = { num: '1.20', nombre: 'Avisos y cantidades' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);
