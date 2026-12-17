@@ -1,13 +1,21 @@
 {
-  "version": "1.20",
-  "nombre": "Avisos y cantidades",
+  "version": "1.21",
+  "nombre": "Avisos en iPhone",
   "fecha": "2026-12-17",
   "novedades": [
-    "Ahora te puede llegar una notificación al teléfono por cada pedido nuevo, aunque la app esté cerrada. Actívala en Pedidos en línea → «Activar avisos».",
-    "Al tocar el aviso se abre la app en Pedidos en línea.",
-    "En Vender puedes tocar el número de un producto y escribir la cantidad (por ejemplo 50)."
+    "Arreglado: en iPhone no llegaba la notificación de pedido nuevo. Ahora sale siempre, aunque la app esté abierta o en segundo plano."
   ],
   "historial": [
+    {
+      "version": "1.20",
+      "nombre": "Avisos y cantidades",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Ahora te puede llegar una notificación al teléfono por cada pedido nuevo, aunque la app esté cerrada. Actívala en Pedidos en línea → «Activar avisos».",
+        "Al tocar el aviso se abre la app en Pedidos en línea.",
+        "En Vender puedes tocar el número de un producto y escribir la cantidad (por ejemplo 50)."
+      ]
+    },
     {
       "version": "1.19",
       "nombre": "Pedidos en línea a la caja",

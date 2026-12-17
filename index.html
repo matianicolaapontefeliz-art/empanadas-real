@@ -4844,7 +4844,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.20', nombre: 'Avisos y cantidades' };
+const VERSION = { num: '1.21', nombre: 'Avisos en iPhone' };
 let NUEVA = null;
 if (new URLSearchParams(location.search).has('v')) { const u = new URL(location.href); u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
 const numVer = v => String(v).split('.').map(n => +n || 0);

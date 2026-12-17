@@ -1,6 +1,6 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-12';
+const CACHE = 'er-pedir-13';
 const BASE = ['./', 'manifest.json', 'legal.css', '../logo.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
@@ -29,9 +29,9 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (x) {}
   e.waitUntil((async () => {
+    /* La notificación sale SIEMPRE (el iPhone la exige en cada aviso); si la página está abierta, además se actualiza */
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const viendo = cs.find(c => c.visibilityState === 'visible' && c.focused);
-    if (viendo) { viendo.postMessage({ tipo: 'aviso', ...m }); return; } // la página está abierta: ella misma lo muestra
+    cs.filter(c => new URL(c.url).pathname.includes('/pedir/')).forEach(c => c.postMessage({ tipo: 'aviso', ...m }));
     await self.registration.showNotification(m.title || 'Empanadas Real', {
       body: m.body || 'Tu pedido cambió.', tag: m.tag || 'pedido', renotify: true, lang: 'es',
       icon: '../iconos/logo-ig-192.png', badge: '../iconos/insignia-96.png', vibrate: [80, 60, 80],

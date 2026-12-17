@@ -1,7 +1,7 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.20';
+const CACHE = 'empanadas-real-1.21';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
@@ -34,9 +34,10 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch (x) {}
   e.waitUntil((async () => {
+    /* La notificación sale SIEMPRE: el iPhone la exige en cada aviso (si no, deja de mandarlos)
+       y una app en segundo plano puede parecer abierta. Si la app está abierta, además se actualiza sola. */
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const viendo = cs.find(c => !new URL(c.url).pathname.includes('/pedir/') && c.visibilityState === 'visible' && c.focused);
-    if (viendo) { viendo.postMessage({ tipo: 'pedido-nuevo', ...m }); return; } // la app está abierta: ella suena y lo muestra
+    cs.filter(c => !new URL(c.url).pathname.includes('/pedir/')).forEach(c => c.postMessage({ tipo: 'pedido-nuevo', ...m }));
     await self.registration.showNotification(m.title || 'Pedido nuevo', {
       body: m.body || 'Llegó un pedido en línea.', tag: m.tag || 'pedido-nuevo', renotify: true, lang: 'es',
       icon: 'iconos/logo-ig-192.png', badge: 'iconos/insignia-96.png', vibrate: [150, 80, 150, 80, 150],

@@ -1,13 +1,21 @@
 {
-  "version": "1.21",
-  "nombre": "Ubicación y cantidades",
+  "version": "1.22",
+  "nombre": "Avisos en iPhone",
   "fecha": "2026-12-17",
   "novedades": [
-    "Si compartes tu ubicación, ya no tienes que escribir la dirección a mano.",
-    "El administrador puede recibir un aviso por cada pedido nuevo.",
-    "Puedes tocar el número de empanadas y escribir la cantidad que quieres."
+    "Las notificaciones de tus pedidos ahora llegan siempre en iPhone."
   ],
   "historial": [
+    {
+      "version": "1.21",
+      "nombre": "Ubicación y cantidades",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Si compartes tu ubicación, ya no tienes que escribir la dirección a mano.",
+        "El administrador puede recibir un aviso por cada pedido nuevo.",
+        "Puedes tocar el número de empanadas y escribir la cantidad que quieres."
+      ]
+    },
     {
       "version": "1.20",
       "nombre": "Ubicación guardada",
