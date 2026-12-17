@@ -461,6 +461,11 @@ details.mas summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--in
 dialog{border:0;padding:0;margin:0 0 0 auto;top:var(--vvt,0px);bottom:auto;height:100vh;max-height:100vh;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);width:min(460px,100%);max-width:100%;background:#fff;color:var(--ink);box-shadow:-12px 0 40px rgba(17,24,39,.18)}
 dialog[open]{animation:panel .32s var(--ease)}
 dialog::backdrop{background:rgba(17,24,39,.4)}
+.escritorio{border:1.5px solid #f3d98a;background:linear-gradient(160deg,#fffdf6,#fff8e6)}
+.esc-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.esc-i{flex:none;width:52px;height:52px;border-radius:16px;background:#7a1414;color:#f5c400;display:grid;place-items:center}
+.esc-l{margin:0 0 14px;padding-left:20px;line-height:1.7}
+.esc-ok{display:flex;gap:10px;align-items:flex-start;background:#f0faf2;border:1px solid #bfe3c8;color:#1e6b34;border-radius:12px;padding:12px 14px}
 .bv-t{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:16px}
 .bv-fila{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line,#eee)}
 .bv-q{flex:1;min-width:150px;display:flex;flex-direction:column}
@@ -3757,6 +3762,7 @@ function vConfig() {
       <div class="row" style="flex-wrap:wrap;gap:10px"><span class="verchip">Versión ${VERSION.num}</span><b>${VERSION.nombre}</b></div>
       <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn line sm" onclick="buscarVersion(true)">${ic('girar', 16)}Buscar actualización</button><button class="btn line sm" onclick="abrirNovedades()">Ver lo nuevo</button></div>
     </div>
+    ${tarjetaEscritorio()}
     <div class="card" style="max-width:720px"><h3>Instalar la app en el celular</h3>
       <div class="qrbox"><img src="iconos/qr-instalar.svg" alt="Código QR para instalar la app">
         <div style="flex:1;min-width:200px"><p style="margin-top:0">Abre la <b>cámara del celular</b>, apunta a este código y toca el enlace. La app te muestra el botón <b>Instalar</b>.</p>
@@ -5066,7 +5072,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.31', nombre: 'Cuentas y contraseñas' };
+const VERSION = { num: '1.32', nombre: 'App de escritorio' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
@@ -5217,6 +5223,19 @@ function abrirInstalar() {
   $('#dlg').innerHTML = `<div class="dlg inst">${cabeceraDlg('Instalar la app')}
     <div class="dlg-b"><div class="hero"><img src="iconos/logo-ig-192.png" alt=""><h3>${esc(S.config.negocio)}</h3><p>${TACTIL ? 'Ten la app en tu pantalla de inicio, a un toque.' : 'Ten la app en tu laptop, a un clic, como cualquier programa.'}</p></div>${cuerpo}</div></div>`;
   if (!$('#dlg').open) $('#dlg').showModal();
+}
+/* Configuraciones: la app de escritorio para la laptop o computadora */
+function tarjetaEscritorio() {
+  if (TACTIL) return '';
+  const lista = yaInstalada();
+  return `<div class="card escritorio" style="max-width:720px">
+    <div class="esc-h"><span class="esc-i">${ic('descargar', 26)}</span><div><h3 style="margin:0">App de escritorio</h3>
+      <p class="small muted" style="margin:2px 0 0">Para tu laptop o computadora</p></div></div>
+    ${lista ? `<div class="esc-ok">${ic('check', 18)}<span><b>Ya la estás usando como app de escritorio.</b> La encuentras en el escritorio y en el menú Inicio.</span></div>`
+      : `<ul class="esc-l"><li>Queda con el logo en el <b>escritorio</b> y en el <b>menú Inicio</b>.</li><li>Se abre en <b>su propia ventana</b>, sin la barra del navegador, como cualquier programa.</li><li>Funciona aunque se vaya el internet, y se actualiza sola.</li></ul>
+      <button class="btn vino big" onclick="instalarYa()">${ic('descargar', 20)}Descargar app de escritorio</button>
+      ${location.protocol.startsWith('http') ? '' : '<p class="small muted">Para poder descargarla, abre la app desde su enlace: <b>' + esc(URL_APP) + '</b></p>'}`}
+  </div>`;
 }
 /* En el celular, ofrece instalarla una vez (al terminar la intro), o siempre si se entró con el código QR */
 

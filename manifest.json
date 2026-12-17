@@ -117,5 +117,11 @@
       "form_factor": "narrow",
       "label": "Tu inventario siempre al día"
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  }
 }
