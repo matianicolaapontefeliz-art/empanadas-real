@@ -522,7 +522,7 @@ footer a{color:var(--vino);font-weight:800}
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="logo"><img src="../logo.png" alt="Logo de Empanadas Real" width="58" height="58"></div>
+    <div class="logo"><img src="../iconos/logo-cabecera-174.png" srcset="../iconos/logo-cabecera-58.png 1x, ../iconos/logo-cabecera-116.png 2x, ../iconos/logo-cabecera-174.png 3x" alt="Logo de Empanadas Real" width="58" height="58"></div>
     <div class="marca"><div class="m1">EMPANADAS</div><div class="m2" id="nomNeg">Real</div><div class="m3" id="lema">Haz tu pedido aquí</div></div>
     <button class="btn-cuenta" id="btnCuenta" onclick="abrirCuenta()"><span class="av" id="avCuenta" aria-hidden="true"></span><span id="txtCuenta">Entrar</span></button>
   </div>
@@ -1698,7 +1698,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.23', nombre: 'Aviso de actualizaciones' };
+const VERSION_PEDIR = { num: '1.24', nombre: 'Logo más nítido' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

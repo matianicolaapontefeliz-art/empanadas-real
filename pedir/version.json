@@ -1,11 +1,19 @@
 {
-  "version": "1.23",
-  "nombre": "Aviso de actualizaciones",
+  "version": "1.24",
+  "nombre": "Logo más nítido",
   "fecha": "2026-12-17",
   "novedades": [
-    "Si tienes los avisos activados, te avisamos cuando la app tenga una versión nueva."
+    "El logo de arriba ahora se ve más nítido en el teléfono."
   ],
   "historial": [
+    {
+      "version": "1.23",
+      "nombre": "Aviso de actualizaciones",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "Si tienes los avisos activados, te avisamos cuando la app tenga una versión nueva."
+      ]
+    },
     {
       "version": "1.22",
       "nombre": "Avisos en iPhone",
