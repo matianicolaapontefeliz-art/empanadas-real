@@ -1,11 +1,21 @@
 {
-  "version": "1.33",
-  "nombre": "Arreglo de Ver mi pedido e Instalar",
+  "version": "1.34",
+  "nombre": "Tus pedidos de siempre",
   "fecha": "2026-12-17",
   "novedades": [
-    "«Ver mi pedido» e «Instalar» ahora abren bien en todos los teléfonos, también en los viejos y dentro de Instagram o Facebook."
+    "«Tus pedidos de siempre» (el botón del carrito, arriba): eliges tus productos y cantidades una vez y los guardas.",
+    "Cada vez que quieras pedir, tocas «Agregar a mi pedido» y luego «Enviar pedido».",
+    "Si no eliges nada, la app los arma sola con lo que sueles pedir."
   ],
   "historial": [
+    {
+      "version": "1.33",
+      "nombre": "Arreglo de Ver mi pedido e Instalar",
+      "fecha": "2026-12-17",
+      "novedades": [
+        "«Ver mi pedido» e «Instalar» ahora abren bien en todos los teléfonos, también en los viejos y dentro de Instagram o Facebook."
+      ]
+    },
     {
       "version": "1.32",
       "nombre": "Pedido de siempre y descargar en la computadora",

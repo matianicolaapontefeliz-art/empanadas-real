@@ -133,6 +133,23 @@ svg{flex:none}
 .bus-siempre{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:64px;border:0;border-radius:14px;background:var(--vino);color:#fff;font-size:11.5px;font-weight:900;padding:4px 8px;box-shadow:0 4px 12px rgba(122,20,20,.22);transition:transform .15s var(--press)}
 .bus-siempre svg{color:var(--oro)}
 .bus-siempre:active{transform:scale(.95)}
+.habito.invita{background:#fff;border-style:dashed}
+.habito.invita .cta{margin-top:12px}
+.habito.invita .cta svg,.habito .cta.sec2 svg{color:var(--vino)}
+.sp-intro{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.sp-intro p{margin:0;color:var(--tinta2);font-size:14.5px;line-height:1.45}
+.sp-l{list-style:none;margin:8px 0;padding:0}
+.sp-l li,.sp-f{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea)}
+.sp-l img,.sp-f img{flex:none;width:48px;height:48px;border-radius:12px;object-fit:cover;background:var(--crema)}
+.sp-l .n,.sp-f .n{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.25}
+.sp-l small,.sp-f small{display:block;font-weight:700;font-size:13px;color:var(--suave);margin-top:2px}
+.sp-l b{font-size:16px;color:var(--vino-o)}
+.sp-f.sel .n{color:var(--vino-o)}
+.sp-f.sp-agot img{filter:grayscale(.8);opacity:.6}
+.sp-f .paso{flex:none}
+.sp-mas{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--vino);background:#fff;color:var(--vino);display:grid;place-items:center}
+.sp-mas:active{transform:scale(.94)}
+.sp-bus{margin:4px 0 6px;max-width:none}
 .hab-nota{margin:10px 2px 0;font-size:13px;color:var(--suave);line-height:1.45}
 .hab-nota .link{font-size:13px}
 .habito .cta svg{margin-right:6px;color:var(--oro)}
@@ -647,7 +664,7 @@ footer a{color:var(--vino);font-weight:800}
   <div class="buscar oculto" id="buscar"><div class="buscar-in">
     <label class="bus-box"><span class="bus-i" aria-hidden="true"></span><input id="fBus" type="search" placeholder="Buscar productos" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-label="Buscar productos" aria-controls="sug" aria-expanded="false" aria-autocomplete="list" oninput="pintarSug()" onfocus="pintarSug()" onblur="setTimeout(cerrarSug,120)" onkeydown="teclaBus(event)">
       <button type="button" class="bus-x oculto" id="busX" onmousedown="event.preventDefault()" onclick="limpiarBus();$('#fBus').focus()" aria-label="Borrar la búsqueda"></button></label>
-    <button type="button" class="bus-siempre oculto" id="busSiempre" onclick="pedirHabito()" aria-label="Agregar pedido de siempre"></button>
+    <button type="button" class="bus-siempre oculto" id="busSiempre" onclick="abrirSiempre()" aria-label="Tus pedidos de siempre"></button>
     <div class="sug" id="sug" role="listbox" aria-label="Sugerencias"></div></div></div>
   <nav class="cats oculto" id="cats" aria-label="Categorías"><div class="cats-in" id="catsIn"></div></nav>
 </div>
@@ -1020,19 +1037,91 @@ function habitoDisponible() {
 }
 async function cargarHabito() {
   if (!usaHabito()) return;
-  try { const r = await api('/cuenta/pedidos', null, true); ST.habito = calcularHabito(r.pedidos); guardar(); pintarHabito(); } catch (e) {}
+  try { const r = await api('/cuenta/pedidos', null, true); ST.habito = calcularHabito(r.pedidos) || { tel: ST.cuenta.tel, n: 0, items: [] }; guardar(); pintarHabito(); } catch (e) {}
 }
 function pintarHabito() {
-  const box = $('#habito'), L = habitoDisponible(), bs = $('#busSiempre');
-  if (bs) { bs.classList.toggle('oculto', !L.length || MODO !== 'menu'); if (!bs.innerHTML) bs.innerHTML = ICO.super + '<span>De siempre</span>'; }
+  const box = $('#habito'), L = habitoDisponible(), bs = $('#busSiempre'), puede = usaHabito() && MODO === 'menu';
+  if (bs) { bs.classList.toggle('oculto', !puede); if (!bs.innerHTML) bs.innerHTML = ICO.super + '<span>De siempre</span>'; }
   if (!box) return;
-  if (!L.length || MODO !== 'menu') { box.innerHTML = ''; return; }
+  if (!puede) { box.innerHTML = ''; return; }
+  if (!L.length) {
+    /* Todavía no tiene: lo invitamos a elegir sus productos (cuando ya sabemos que no hay nada que sugerir) */
+    const revisado = guardoSiempre() || (ST.habito && ST.habito.tel === ST.cuenta.tel);
+    box.innerHTML = revisado ? `<section class="habito invita" aria-labelledby="habT">
+      <div class="hab-h"><span class="hab-i">${ICO.super}</span><div><h2 id="habT">Tus pedidos de siempre</h2><span>¿Siempre pides lo mismo? Elige tus productos una vez y la próxima vez los agregas con un toque.</span></div></div>
+      <button class="cta sec2" onclick="editarSiempre()">${ICO.super}Elegir mis productos</button></section>` : '';
+    return;
+  }
   const total = L.reduce((a, i) => a + i.cant * i.p.precio, 0), listo = L.every(i => ST.carrito[i.id] === i.cant), suyo = guardoSiempre(), n = ST.habito ? ST.habito.n : 0;
   box.innerHTML = `<section class="habito" aria-labelledby="habT">
-    <div class="hab-h"><span class="hab-i">${ICO.super}</span><div><h2 id="habT">Tu pedido de siempre</h2><span>${suyo ? 'El que guardaste tú' : n > 1 ? `Lo que más pides en tus últimos ${n} pedidos` : 'Igual que tu último pedido'} · <b class="num">${dinero(total)}</b></span></div></div>
+    <div class="hab-h"><span class="hab-i">${ICO.super}</span><div><h2 id="habT">Tus pedidos de siempre</h2><span>${suyo ? 'Los que elegiste tú' : n > 1 ? `Lo que más pides en tus últimos ${n} pedidos` : 'Igual que tu último pedido'} · <b class="num">${dinero(total)}</b></span></div></div>
     <ul class="hab-l">${L.slice(0, 4).map(i => `<li><b class="num">${i.cant}</b> ${esc(i.p.nombre)}</li>`).join('')}${L.length > 4 ? `<li class="mas">y ${L.length - 4} más</li>` : ''}</ul>
     <button class="cta" onclick="pedirHabito()">${listo ? 'Ver tu pedido' : ICO.super + 'Agregar pedido de siempre'}</button>
-    <p class="hab-nota">${suyo ? `Para cambiarlo, arma tu pedido y en <b>Tu pedido</b> toca «Guardar como pedido de siempre». <button class="link" onclick="borrarSiempre()">Volver al automático</button>` : 'Lo armamos solos con lo que sueles pedir. También puedes guardar el tuyo desde <b>Tu pedido</b>.'}</p></section>`;
+    <p class="hab-nota">${suyo ? '' : 'Lo armamos solos con lo que sueles pedir. '}<button class="link" onclick="editarSiempre()">${suyo ? 'Cambiar mis productos' : 'Elegir mis productos'}</button>${suyo ? ` · <button class="link" onclick="borrarSiempre()">Volver al automático</button>` : ''}</p></section>`;
+}
+/* ---------- «Tus pedidos de siempre»: ver la lista y agregarla, o elegir los productos ---------- */
+let ED = null;
+function abrirSiempre() {
+  if (sinCuenta()) return abrirCuenta();
+  const L = habitoDisponible();
+  if (!L.length) return editarSiempre();
+  const total = L.reduce((a, i) => a + i.cant * i.p.precio, 0), suyo = guardoSiempre();
+  abrirHoja('siempre', 'Tus pedidos de siempre', `<div class="sp-intro"><span class="hab-i">${ICO.super}</span><p>${suyo ? 'Estos son los productos que elegiste. Agrégalos con un toque y después envías tu pedido.' : 'Lo armamos con lo que sueles pedir. Si quieres, elige tú los productos.'}</p></div>
+    <ul class="sp-l">${L.map(i => `<li><img src="${esc(img(i.p))}" alt="" style="${i.p.fondo ? 'background:' + esc(i.p.fondo) : ''}"><span class="n">${esc(i.p.nombre)}<small>${dinero(i.p.precio)} c/u</small></span><b class="num">× ${i.cant}</b></li>`).join('')}</ul>
+    <div class="tots"><span>Total</span><span class="num">${dinero(total)}</span></div>
+    <button class="g-siempre" onclick="editarSiempre()">${suyo ? 'Cambiar mis productos' : 'Elegir mis productos'}</button>`,
+    `<button class="cta" onclick="pedirHabito()">${ICO.super}Agregar a mi pedido · <span class="num">${dinero(total)}</span></button><p class="ayuda" style="text-align:center;margin:8px 0 0">Después solo tocas «Enviar pedido».</p>`);
+}
+function editarSiempre() {
+  if (sinCuenta()) return abrirCuenta();
+  ED = { q: '', c: Object.fromEntries(habitoDisponible().map(i => [i.id, i.cant])) };
+  if (guardoSiempre()) for (const i of ST.cuenta.siempre) if (MENU.productos.some(p => p.id === i.id)) ED.c[i.id] = i.cant; /* también los agotados de hoy */
+  abrirHoja('siempreEd', 'Elige tus productos de siempre', `<p class="ayuda" style="margin-top:0">Pon cuántos de cada uno pides siempre. Después los agregas a tu pedido con un toque.</p>
+    <label class="bus-box sp-bus"><span class="bus-i" aria-hidden="true">${ICO.lupa}</span><input id="edBus" type="search" placeholder="Buscar productos" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar productos" oninput="ED.q=this.value;pintarEd()"></label>
+    <div id="spEd"></div>`, '<div id="spPie"></div>');
+  pintarEd();
+}
+function filaEd(p) {
+  const c = ED.c[p.id] || 0;
+  return `<div class="sp-f${c ? ' sel' : ''}${p.agotado ? ' sp-agot' : ''}" id="ed-${p.id}"><img src="${esc(img(p))}" alt="" loading="lazy" style="${p.fondo ? 'background:' + esc(p.fondo) : ''}"><span class="n">${esc(p.nombre)}<small>${dinero(p.precio)}${p.agotado ? ' · Agotado hoy' : ''}</small></span>
+    ${c ? pasoBtns(`edSumar('${p.id}',-1)`, `edSumar('${p.id}',1)`, c, p.nombre, `edFijar('${p.id}',this.value)`) : `<button class="sp-mas" onclick="edSumar('${p.id}',1)" aria-label="Agregar ${esc(p.nombre)}">${ICO.mas}</button>`}</div>`;
+}
+function pintarEd() {
+  const q = ED.q.trim(), ps = q ? buscarProductos(q) : categorias().flatMap(c => MENU.productos.filter(p => (p.categoria || 'Otros') === c));
+  $('#spEd').innerHTML = ps.length ? ps.map(filaEd).join('') : `<p class="ayuda">No encontramos «${esc(q)}». Prueba con otra palabra.</p>`;
+  pintarPieEd();
+}
+function pintarPieEd() {
+  const ids = Object.keys(ED.c), n = ids.reduce((a, id) => a + ED.c[id], 0);
+  const total = ids.reduce((a, id) => { const p = MENU.productos.find(x => x.id === id); return a + (p ? p.precio * ED.c[id] : 0); }, 0);
+  $('#spPie').innerHTML = `<button class="cta" id="edOk" onclick="guardarEd()" ${ids.length ? '' : 'disabled'}>${ids.length ? `Guardar · ${n} ${n === 1 ? 'producto' : 'productos'} · <span class="num">${dinero(total)}</span>` : 'Elige al menos un producto'}</button>
+    ${guardoSiempre() ? '<p class="ayuda" style="text-align:center;margin:8px 0 0"><button class="link" onclick="borrarSiempre(1)">Quitar mis productos de siempre</button></p>' : ''}`;
+}
+function edSumar(id, d) {
+  const n = Math.max(0, Math.min(500, (ED.c[id] || 0) + d));
+  if (n) ED.c[id] = n; else delete ED.c[id];
+  vibrar(8);
+  const el = document.getElementById('ed-' + id), p = MENU.productos.find(x => x.id === id);
+  if (el && p) {
+    const tenia = el.contains(document.activeElement);
+    el.outerHTML = filaEd(p);
+    const nuevo = document.getElementById('ed-' + id);
+    if (tenia) (nuevo.querySelector(d > 0 ? '.paso button:last-child' : '.paso button:first-child') || nuevo.querySelector('.sp-mas'))?.focus();
+    if (d > 0) nuevo.querySelector('.c')?.classList.add('pop');
+  }
+  pintarPieEd();
+}
+function edFijar(id, v) { const n = Math.min(500, numDe(v)); edSumar(id, n - (ED.c[id] || 0)); }
+async function guardarEd() {
+  const items = Object.entries(ED.c).map(([id, cant]) => ({ id, cant }));
+  if (!items.length) return;
+  const b = $('#edOk'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Guardando…';
+  try {
+    const r = await api('/cuenta/siempre', { items }, true);
+    ST.cuenta.siempre = r.siempre; guardar(); vibrar(20); pintarHabito();
+    abrirSiempre();
+    toast('¡Listo! Ahora los agregas con un toque.');
+  } catch (e) { toast(e.message); pintarPieEd(); }
 }
 function botonGuardarSiempre() {
   const ls = lineas(), igual = guardoSiempre() && ls.length === ST.cuenta.siempre.length && ls.every(l => ST.cuenta.siempre.some(i => i.id === l.p.id && i.cant === l.cant));
@@ -1051,8 +1140,9 @@ async function guardarSiempre(b) {
   if ($('#hoja').open && $('#hoja').dataset.v === 'carrito') pintarCarrito();
   pintarHabito(); pintarSug();
 }
-async function borrarSiempre() {
-  try { const r = await api('/cuenta/siempre', { items: [] }, true); ST.cuenta.siempre = r.siempre; guardar(); pintarHabito(); toast('Listo: tu pedido de siempre vuelve a armarse solo.'); }
+async function borrarSiempre(enHoja) {
+  if (enHoja && !confirm('¿Quitar tus productos de siempre?')) return;
+  try { const r = await api('/cuenta/siempre', { items: [] }, true); ST.cuenta.siempre = r.siempre; guardar(); pintarHabito(); if (enHoja) cerrarHoja(); toast('Listo: tu pedido de siempre vuelve a armarse solo.'); }
   catch (e) { toast(e.message); }
 }
 const fotoOk = f => /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f || '') ? f : '';
@@ -2310,7 +2400,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.33', nombre: 'Arreglo de Ver mi pedido e Instalar' };
+const VERSION_PEDIR = { num: '1.34', nombre: 'Tus pedidos de siempre' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
