@@ -214,6 +214,21 @@ label.l:first-child{margin-top:0}
 .in:focus{outline:none;border-color:var(--vino);box-shadow:0 0 0 3px rgba(143,21,21,.12)}
 textarea.in{min-height:76px;resize:vertical}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dos>div{min-width:0}
+.enc-t{margin-top:14px}
+.enc-dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:16px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.enc-dias::-webkit-scrollbar{display:none}
+.enc-dias button,.enc-horas button{border:1.5px solid var(--borde);background:#fff;border-radius:14px;color:var(--tinta2);transition:background .15s,border-color .15s,transform .15s var(--press)}
+.enc-dias button{flex:none;min-width:72px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:1px;scroll-snap-align:start}
+.enc-dias small{font-size:12.5px;font-weight:800;color:var(--suave);text-transform:capitalize}
+.enc-dias b{font-size:15.5px;font-weight:900}
+.enc-dias .otra{border-style:dashed}
+.enc-horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.enc-horas button{min-height:46px;padding:8px 4px;font-weight:800;font-size:14.5px;font-variant-numeric:tabular-nums}
+.enc-dias button:active,.enc-horas button:active{transform:scale(.96)}
+.enc-dias button.on,.enc-horas button.on{border-color:var(--vino);background:#fff5f5;color:var(--vino-o);box-shadow:0 0 0 1px var(--vino) inset}
+.enc-dias button.on small{color:var(--vino-o)}
+.enc-otra{margin-top:8px;display:block;-webkit-appearance:none;appearance:none;text-align:left}
 .ayuda{font-size:13px;color:var(--suave);margin-top:6px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:1.5px solid var(--borde);background:#fff;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;color:var(--tinta2);transition:border-color .18s,background .18s,color .18s,transform .12s var(--press)}
@@ -979,6 +994,21 @@ function horasEncargo(fecha) {
   const r = []; for (let m = ini; m <= fin; m += 30) r.push(hhmm(m));
   return r;
 }
+const diaSem = f => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(f + 'T12:00:00').getDay()];
+const cuandoDia = f => f === hoyCli() ? 'hoy' : f === masDias(hoyCli(), 1) ? 'mañana' : diaSem(f) + ' ' + fechaG(f);
+/* Los próximos 14 días con horas libres (y la fecha elegida aparte, si es más lejos) */
+function diasEncargo() {
+  const hoy = hoyCli(), l = [];
+  for (let i = 0; i < 14; i++) { const f = masDias(hoy, i); if (horasEncargo(f).length) l.push(f); }
+  if (ST.enc.fecha && !l.includes(ST.enc.fecha)) l.push(ST.enc.fecha);
+  return l;
+}
+function elegirDiaEnc(f, otra) { ST.enc.fecha = f; if (!otra) ST.enc.otra = false; guardar(); pintarCarrito(); $('#cErr').innerHTML = ''; ponerDiaEnc(); }
+function ponerDiaEnc() {
+  const c = document.querySelector('.enc-dias'), b = c && c.querySelector('.on'); if (!b) return;
+  const x = b.offsetLeft - c.offsetLeft;  /* si el día elegido no se ve, se pone en el centro */
+  c.scrollLeft = x + b.offsetWidth > c.clientWidth - 16 ? x - (c.clientWidth - b.offsetWidth) / 2 : 0;
+}
 function bloqueEncargo() {
   const cerrado = !MENU.abierto, enc = esEncargo(), hoy = hoyCli();
   if (!ST.enc) ST.enc = { fecha: '', hora: '' };
@@ -990,8 +1020,13 @@ function bloqueEncargo() {
       <button class="${enc ? '' : 'on'}" aria-pressed="${!enc}" ${cerrado ? 'disabled' : ''} onclick="ST.cuando='ya';guardar();pintarCarrito()">${ICO.reloj}Lo antes posible<small>${cerrado ? 'Ahora estamos cerrados' : 'Hoy, apenas esté listo'}</small></button>
       <button class="${enc ? 'on' : ''}" aria-pressed="${enc}" onclick="ST.cuando='encargo';guardar();pintarCarrito()">${ICO.cal}Por encargo<small>Tú eliges día y hora</small></button>
     </div>
-    ${enc ? `<div class="dos" style="margin-top:12px"><div><label class="l2" for="fEncF">Día</label><input class="in" type="date" id="fEncF" min="${hoy}" max="${masDias(hoy, 60)}" value="${esc(ST.enc.fecha)}" onchange="ST.enc.fecha=this.value;guardar();pintarCarrito()"></div>
-      <div><label class="l2" for="fEncH">Hora</label><select class="in" id="fEncH" onchange="ST.enc.hora=this.value;guardar();$('#cErr').innerHTML=''">${horas.length ? '<option value="">Elige</option>' + horas.map(h => `<option value="${h}" ${h === ST.enc.hora ? 'selected' : ''}>${horaBonita(h)}</option>`).join('') : '<option value="">Sin horas</option>'}</select></div></div>
+    ${enc ? `<label class="l2 enc-t" id="encDiaT">Día</label>
+      <div class="enc-dias" role="group" aria-labelledby="encDiaT">${diasEncargo().map(f => { const on = f === ST.enc.fecha, h = f === hoy ? 'Hoy' : f === masDias(hoy, 1) ? 'Mañana' : diaSem(f);
+        return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="elegirDiaEnc('${f}')"><small>${h}</small><b>${fechaG(f)}</b></button>`; }).join('')}
+        <button type="button" class="otra${ST.enc.otra ? ' on' : ''}" aria-pressed="${!!ST.enc.otra}" onclick="ST.enc.otra=!ST.enc.otra;guardar();pintarCarrito()"><small>Otra</small><b>fecha</b></button></div>
+      ${ST.enc.otra ? `<input class="in enc-otra" type="date" id="fEncF" aria-label="Otra fecha" min="${hoy}" max="${masDias(hoy, 60)}" value="${esc(ST.enc.fecha)}" onchange="if(this.value)elegirDiaEnc(this.value,1)">` : ''}
+      <label class="l2 enc-t" id="encHoraT">Hora${ST.enc.fecha ? ' · ' + cuandoDia(ST.enc.fecha) : ''}</label>
+      ${horas.length ? `<div class="enc-horas" role="group" aria-labelledby="encHoraT">${horas.map(h => `<button type="button" class="${h === ST.enc.hora ? 'on' : ''}" aria-pressed="${h === ST.enc.hora}" onclick="ST.enc.hora='${h}';guardar();pintarCarrito();$('#cErr').innerHTML=''">${horaBonita(h)}</button>`).join('')}</div>` : ''}
       <p class="ayuda">${horas.length ? (cerrado ? 'Ahora estamos cerrados, pero puedes dejar tu pedido encargado. ' : '') + 'Lo tenemos listo para esa hora y te avisamos cuando lo aceptemos.' : 'Para ese día ya no quedan horas. Elige otro día.'}</p>` : ''}`;
 }
 function pintarCarrito() {
@@ -1149,9 +1184,9 @@ async function enviarPedido() {
     if (!datos.hora) { $('#fHora').focus(); return err('Elige la hora en que lo necesitas.'); }
   }
   if (!ev && esEncargo()) {
-    const f = $('#fEncF')?.value || '', h = $('#fEncH')?.value || '';
-    if (!f || f < hoyCli()) { $('#fEncF')?.focus(); return err('Elige el día de tu encargo.'); }
-    if (!h) { $('#fEncH')?.focus(); return err('Elige la hora de tu encargo.'); }
+    const f = ST.enc.fecha || '', h = ST.enc.hora || '';
+    if (!f || f < hoyCli()) return err('Elige el día de tu encargo.');
+    if (!h) { document.querySelector('.enc-horas button')?.focus(); return err('Elige la hora de tu encargo.'); }
     datos.encargo = { fecha: f, hora: h };
   }
   if (ST.entrega === 'domicilio') {
@@ -2022,7 +2057,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.28', nombre: 'Gastos del delivery' };
+const VERSION_PEDIR = { num: '1.29', nombre: 'Encargos más fáciles' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
