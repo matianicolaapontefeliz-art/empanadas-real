@@ -60,3 +60,21 @@
 - Los datos personales no van en URLs: solo el código del pedido en el `#` (que el navegador no envía al servidor) y `Referrer-Policy: no-referrer`. No hay `console.log` con datos.
 - Los mensajes de `wa.me` llevan nombre, teléfono y dirección **a propósito** (del administrador al delivery); la política de privacidad ya lo explica.
 - Las notificaciones pueden verse en la pantalla bloqueada: el servidor debe poner textos cortos («Tu pedido está listo»), sin dirección ni nombre completo.
+
+## Coherencia legal: lo que DEBES confirmar tú (ronda 9)
+
+Los textos de `pedir/terminos.html` y `pedir/privacidad.html` ya coinciden con lo que hace el código
+(ubicación solo al tocar un botón, SMS solo con el número, avisos solo si se activan, borrar cuenta, mayores de 18).
+Pero hay cosas que **solo el negocio puede confirmar**, y que no puedo comprobar desde el código:
+
+1. **ITBIS y comprobante fiscal (DGII).** La app muestra los precios sin desglosar ITBIS y no emite comprobante.
+   Los términos dicen «si necesitas comprobante fiscal, pídelo por WhatsApp». **Confirma con tu contador**
+   que estás inscrito, si tus precios ya incluyen ITBIS, y si debes dar NCF/e-CF en cada venta.
+   Si no puedes darlo, **quita esa frase** de los términos (punto 3).
+2. **Cobros extra.** El total de la app es solo productos (sin delivery ni propina). Los términos dicen que cualquier
+   cobro adicional se avisa antes de aceptar. Asegúrate de que sea cierto en tu forma de trabajar.
+3. **Cuenta de transferencia, zonas de entrega y horario:** confirma que lo que dicen los términos coincide con la realidad.
+4. **Registro de datos personales:** la Ley 172-13 puede exigir obligaciones adicionales según el volumen de datos;
+   consúltalo con un abogado local.
+5. **Google Maps embebido:** el iframe usa `referrerpolicy="no-referrer-when-downgrade"` y Google recibe coordenadas e IP.
+   Está dicho en la política (punto 5). No lo cambié porque no pude probar que el mapa siga cargando sin referrer.
