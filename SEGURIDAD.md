@@ -52,3 +52,11 @@
 - Three.js es la r159 (2023), cargada solo desde tu dominio y sin modelos de terceros: sin riesgo práctico. Conviene actualizarla de vez en cuando.
 - **Revisa tú:** las fotos de `capturas/` deben mostrar solo datos de ejemplo. En `capturas/foto-app-pc-2.jpg` sale un pedido de «Carmen Rosario» con un teléfono: confirma que no es una persona real; si lo es, cambia la foto.
 - Si algún día se sube un secreto por error: **rótalo de inmediato** (cambia la clave en el servicio) aunque lo borres del repositorio, porque el historial público ya lo habría copiado.
+
+## Caché y privacidad en el teléfono (ronda 8)
+
+- Los service workers solo guardan archivos de la propia app (páginas, fuentes, iconos). El menú, los pedidos y las cuentas van directo al servidor y **no se guardan en caché**. `version.json` tampoco.
+- «Salir de mi cuenta» borra pedidos, ubicación, hábitos y nota del teléfono (ronda 3). «Borrar mi cuenta» borra todo el almacenamiento y cancela los avisos, tanto desde la app como desde `borrar-cuenta.html` (corregido en la ronda 8).
+- Los datos personales no van en URLs: solo el código del pedido en el `#` (que el navegador no envía al servidor) y `Referrer-Policy: no-referrer`. No hay `console.log` con datos.
+- Los mensajes de `wa.me` llevan nombre, teléfono y dirección **a propósito** (del administrador al delivery); la política de privacidad ya lo explica.
+- Las notificaciones pueden verse en la pantalla bloqueada: el servidor debe poner textos cortos («Tu pedido está listo»), sin dirección ni nombre completo.
