@@ -1,12 +1,20 @@
 {
-  "version": "1.39",
-  "nombre": "Picaderas en la venta y en el menú",
+  "version": "1.40",
+  "nombre": "Botón Eventos en Haz tu pedido",
   "fecha": "2026-12-18",
   "novedades": [
-    "Las picaderas (empanadas, bollitos, kipes, pastelitos, albóndigas y pollo empanizado) ya están como productos: se venden en Vender y salen en el Menú de la página.",
-    "Precio de arranque RD$35 cada una; lo cambias en Inventario."
+    "La sección Eventos de tu página se enciende sola con las picaderas ya cargadas."
   ],
   "historial": [
+    {
+      "version": "1.39",
+      "nombre": "Picaderas en la venta y en el menú",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Las picaderas (empanadas, bollitos, kipes, pastelitos, albóndigas y pollo empanizado) ya están como productos: se venden en Vender y salen en el Menú de la página.",
+        "Precio de arranque RD$35 cada una; lo cambias en Inventario."
+      ]
+    },
     {
       "version": "1.38",
       "nombre": "Bocadiños y servicio para eventos",

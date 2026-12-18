@@ -1,12 +1,20 @@
 {
-  "version": "1.45",
-  "nombre": "Servicio para picaderas fritas",
+  "version": "1.46",
+  "nombre": "Botón Eventos",
   "fecha": "2026-12-18",
   "novedades": [
-    "En pedidos para eventos, si la picadera es frita puedes elegir bandeja (pequeña, mediana o grande) o platos.",
-    "Los bocadiños se piden por unidad."
+    "Nuevo botón «Eventos» junto a «Menú»: ahí están las picaderas, las bandejas y los platos para tu evento."
   ],
   "historial": [
+    {
+      "version": "1.45",
+      "nombre": "Servicio para picaderas fritas",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "En pedidos para eventos, si la picadera es frita puedes elegir bandeja (pequeña, mediana o grande) o platos.",
+        "Los bocadiños se piden por unidad."
+      ]
+    },
     {
       "version": "1.44",
       "nombre": "Arreglo al crear cuenta",

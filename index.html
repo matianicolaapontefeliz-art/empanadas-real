@@ -1533,6 +1533,11 @@ function cargarBocadinos(d) {
     for (const nombre of nombres) if (!d.productos.some(p => p.nombre.trim().toLowerCase() === nombre.toLowerCase())) d.productos.push({ id: uid(), nombre, precio: 35, costo: 0, stock: null, categoria: 'Picaderas' });
     d.config.bocadinosVenta = true;
   }
+  /* La sección Eventos de la página se enciende sola (si ya tienes la página de pedidos configurada) */
+  if (!d.config.eventosAuto && d.config.tienda) {
+    if (!d.config.tienda.eventos) d.config.tienda.eventos = { on: true, anticipacion: 1, nota: '', servicio: SERVICIO_EVENTO };
+    d.config.eventosAuto = true;
+  }
   if (d.config.bocadinos) return;
   for (const nombre of nombres) {
     if (d.eventos.some(e => e.nombre.trim().toLowerCase() === nombre.toLowerCase())) continue;
@@ -1541,6 +1546,7 @@ function cargarBocadinos(d) {
   d.config.bocadinos = true;
 }
 let S = cargar();
+guardar(); /* guarda lo que se agregó al cargar y publica el menú si cambió */
 function guardar() {
   if (typeof quizasPublicar === 'function') quizasPublicar();
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -5192,7 +5198,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.39', nombre: 'Picaderas en la venta y en el menú' };
+const VERSION = { num: '1.40', nombre: 'Botón Eventos en Haz tu pedido' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

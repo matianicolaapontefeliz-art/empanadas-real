@@ -855,7 +855,7 @@ function pintarModos() {
   $('#modos').classList.toggle('oculto', !hay);
   if (!hay) return;
   const nM = lineas().reduce((a, l) => a + l.cant, 0), nE = lineasEv().reduce((a, l) => a + l.cant, 0);
-  $('#modosIn').innerHTML = [['menu', ICO.empanada, 'Menú', nM], ['eventos', ICO.fiesta, 'Para eventos', nE]].map(([k, i, t, n]) =>
+  $('#modosIn').innerHTML = [['menu', ICO.empanada, 'Menú', nM], ['eventos', ICO.fiesta, 'Eventos', nE]].map(([k, i, t, n]) =>
     `<button class="${MODO === k ? 'on' : ''}" aria-pressed="${MODO === k}" onclick="cambiarModo('${k}')">${i}${t}${n && MODO !== k ? `<span class="mc num" aria-label="${n} en el pedido">${n}</span>` : ''}</button>`).join('');
 }
 function cambiarModo(m) {
@@ -2535,7 +2535,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.45', nombre: 'Servicio para picaderas fritas' };
+const VERSION_PEDIR = { num: '1.46', nombre: 'Botón Eventos' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
