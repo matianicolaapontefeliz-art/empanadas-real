@@ -42,3 +42,13 @@
 - Cada ruta `/admin/*` y `/reparto/*` debe comprobar el **rol** en el servidor, no solo que haya sesión.
 - CORS: permitir solo el dominio de las apps, no `*`.
 - Las IP de seguridad se borran a las 24 horas (como dice la política de privacidad).
+
+## Secretos y repositorio público (ronda 7)
+
+- **El repositorio es público**: cualquiera puede leer todo el código, incluidas las rutas del servidor que usa la app. Por eso el servidor debe validar todo (ver arriba).
+- Revisé los 57 commits del historial: **no hay claves, tokens, contraseñas, correos ni llaves privadas**. Los únicos teléfonos son los de WhatsApp del negocio (públicos a propósito).
+- `whatsapp-servidor/` y `copias anteriores/` están en `.gitignore` y **nunca estuvieron en el historial**.
+- Añadí al `.gitignore`: `.env`, `.dev.vars`, `*.pem`, `*.key`, `wrangler.toml`, etc., para que una clave del servidor no se suba por accidente.
+- Three.js es la r159 (2023), cargada solo desde tu dominio y sin modelos de terceros: sin riesgo práctico. Conviene actualizarla de vez en cuando.
+- **Revisa tú:** las fotos de `capturas/` deben mostrar solo datos de ejemplo. En `capturas/foto-app-pc-2.jpg` sale un pedido de «Carmen Rosario» con un teléfono: confirma que no es una persona real; si lo es, cambia la foto.
+- Si algún día se sube un secreto por error: **rótalo de inmediato** (cambia la clave en el servicio) aunque lo borres del repositorio, porque el historial público ya lo habría copiado.
