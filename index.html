@@ -1546,7 +1546,7 @@ function cargarBocadinos(d) {
   d.config.bocadinos = true;
 }
 let S = cargar();
-guardar(); /* guarda lo que se agregó al cargar y publica el menú si cambió */
+setTimeout(guardar, 1500); /* ya con todo cargado: guarda lo que se agregó y publica el menú si cambió */
 function guardar() {
   if (typeof quizasPublicar === 'function') quizasPublicar();
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
@@ -5198,7 +5198,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.40', nombre: 'Botón Eventos en Haz tu pedido' };
+const VERSION = { num: '1.41', nombre: 'Arreglo: la app no abría' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
