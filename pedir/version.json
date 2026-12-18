@@ -1,12 +1,61 @@
 {
-  "version": "1.37",
-  "nombre": "Términos y condiciones",
+  "version": "1.43",
+  "nombre": "Límites en los pedidos",
   "fecha": "2026-12-18",
   "novedades": [
-    "Nueva página de términos y condiciones: precios, pagos, entregas, cancelaciones y reclamos.",
-    "Al crear tu cuenta ahora marcas que tienes 18 años o más y aceptas los términos y la política de privacidad."
+    "Los pedidos y los gastos tienen límites razonables (personas, total, largo de los textos) para evitar errores y abusos."
   ],
   "historial": [
+    {
+      "version": "1.42",
+      "nombre": "Menú más seguro",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "El menú ahora revisa los colores de fondo de los productos antes de mostrarlos."
+      ]
+    },
+    {
+      "version": "1.41",
+      "nombre": "Salir sin dejar rastro",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Al tocar «Salir de mi cuenta» se borran del teléfono tus pedidos, tu ubicación y tus datos guardados, para que nadie más los vea en un teléfono compartido."
+      ]
+    },
+    {
+      "version": "1.40",
+      "nombre": "Fotos más seguras",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Las fotos de facturas del delivery ahora deben ser imágenes de máximo 30 MB, para que el teléfono no se trabe."
+      ]
+    },
+    {
+      "version": "1.39",
+      "nombre": "Avisos más seguros",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Los avisos del teléfono ahora solo pueden abrir páginas de la propia app."
+      ]
+    },
+    {
+      "version": "1.38",
+      "nombre": "Más seguridad",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Más seguridad: se cerraron dos huecos que un cliente malicioso podía usar contra el panel del administrador y del delivery.",
+        "Los botones de «Cómo llegar» solo abren enlaces reales de Google Maps."
+      ]
+    },
+    {
+      "version": "1.37",
+      "nombre": "Términos y condiciones",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Nueva página de términos y condiciones: precios, pagos, entregas, cancelaciones y reclamos.",
+        "Al crear tu cuenta ahora marcas que tienes 18 años o más y aceptas los términos y la política de privacidad."
+      ]
+    },
     {
       "version": "1.36",
       "nombre": "Código por SMS",

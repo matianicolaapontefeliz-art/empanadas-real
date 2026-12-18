@@ -1,6 +1,6 @@
 // Página de pedidos instalada en el teléfono.
 // Con internet siempre trae la versión nueva; sin internet abre la última guardada.
-const CACHE = 'er-pedir-29';
+const CACHE = 'er-pedir-35';
 const BASE = ['./', 'manifest.json', 'legal.css', '../logo.png', '../iconos/logo-cabecera-58.png', '../iconos/logo-cabecera-116.png', '../iconos/logo-cabecera-174.png', '../iconos/logo-ig-192.png', '../iconos/logo-ig-512.png', '../fuentes/nunito-latin.woff2', '../fuentes/nunito-latin-ext.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE.map(a => new Request(a, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
@@ -39,6 +39,8 @@ self.addEventListener('push', e => {
     });
   })());
 });
+/* Un aviso solo puede abrir páginas de esta misma app: si trajera un enlace externo, se ignora */
+const urlPropia = u => { try { const x = new URL(u, self.registration.scope); return x.origin === self.location.origin && x.pathname.startsWith(new URL(self.registration.scope).pathname) ? x.href : new URL(self.registration.scope).href; } catch (e) { return new URL(self.registration.scope).href; } };
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {};
@@ -47,6 +49,6 @@ self.addEventListener('notificationclick', e => {
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const c = cs.find(x => new URL(x.url).pathname.startsWith(base));
     if (c) { await c.focus(); c.postMessage({ tipo: 'abrir', codigo: d.codigo, version: d.version, gasto: d.gasto }); return; }
-    await self.clients.openWindow(new URL(d.url || './', self.registration.scope).href);
+    await self.clients.openWindow(urlPropia(d.url || './'));
   })());
 });

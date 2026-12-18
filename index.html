@@ -1532,6 +1532,8 @@ window.addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S =
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Texto seguro dentro de onclick="…": esc solo no basta, porque el navegador deshace &#39; antes de ejecutar el JS */
+const ja = v => esc(JSON.stringify(String(v ?? '')));
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
 const redondear = n => Math.round(n * 100) / 100;
 function money(n) {
@@ -1713,14 +1715,14 @@ function pintarBandeja() {
     (gs.length ? gs.map(g => {
       const ult = g.msgs[g.msgs.length - 1], hora = new Date(ult.ts * 1000);
       return `<div class="bj">
-        <div class="bj-h"><b>${esc(nombreWa(g.de, g.nombre))}</b><span class="small muted">${telBonito(g.de)} · ${fechaCorta(ymd(hora) + 'T' + pad(hora.getHours()) + ':' + pad(hora.getMinutes()))}</span></div>
+        <div class="bj-h"><b>${esc(nombreWa(g.de, g.nombre))}</b><span class="small muted">${esc(telBonito(g.de))} · ${fechaCorta(ymd(hora) + 'T' + pad(hora.getHours()) + ':' + pad(hora.getMinutes()))}</span></div>
         ${g.msgs.map(m => `<div class="bj-m">${esc(m.texto)}</div>`).join('')}
-        <div class="bj-r" id="bjR-${g.de}" hidden><textarea class="in" rows="2" placeholder="Escribe tu respuesta…"></textarea>
-          <button class="btn ok sm" onclick="responderWa('${g.de}')">${ic('mensaje', 16)}Enviar</button></div>
+        <div class="bj-r" id="bjR-${esc(g.de)}" hidden><textarea class="in" rows="2" placeholder="Escribe tu respuesta…"></textarea>
+          <button class="btn ok sm" onclick="responderWa(${ja(g.de)})">${ic('mensaje', 16)}Enviar</button></div>
         <div class="row bj-b">
-          <button class="btn ok sm" onclick="pedidoDeBandeja('${g.de}')">${ic('plus', 16)}Armar pedido</button>
-          <button class="btn line sm" onclick="const r=$('#bjR-${g.de}');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()">Responder</button>
-          <button class="btn line sm" onclick="descartarBandeja('${g.de}')">Descartar</button>
+          <button class="btn ok sm" onclick="pedidoDeBandeja(${ja(g.de)})">${ic('plus', 16)}Armar pedido</button>
+          <button class="btn line sm" onclick="const r=this.closest('.bj').querySelector('.bj-r');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()">Responder</button>
+          <button class="btn line sm" onclick="descartarBandeja(${ja(g.de)})">Descartar</button>
         </div></div>`;
     }).join('') : `<div class="cart-empty" style="padding:22px 14px">No hay mensajes nuevos.<br><span class="small">Cuando un cliente le escriba a la línea del negocio, aparecerá aquí solo.</span></div>`);
 }
@@ -2630,7 +2632,7 @@ function guardarPedido() {
     </div>
     <div class="dlg-f" style="flex-direction:column;align-items:stretch">
       ${avisar ? `<div class="enviada" id="waEst">${ic('mensaje', 18)}<span>${auto ? 'Enviando el aviso a ' + esc(cliente.split(' ')[0]) + '…' : 'Se abrió WhatsApp con el aviso para ' + esc(cliente.split(' ')[0]) + '. Solo toca <b>Enviar</b>.'}</span></div>` : ''}
-      <button class="btn line big" onclick="mandarWa('${esc(tel)}', S.movimientos.find(x => x.id === '${mov.id}'), true)">${ic('mensaje')}${avisar ? (auto ? 'Enviar de nuevo' : 'Abrir de nuevo') : 'Avisar por WhatsApp'}</button>
+      <button class="btn line big" onclick="mandarWa(${ja(tel)}, S.movimientos.find(x => x.id === '${mov.id}'), true)">${ic('mensaje')}${avisar ? (auto ? 'Enviar de nuevo' : 'Abrir de nuevo') : 'Avisar por WhatsApp'}</button>
       ${auto && S.bandeja.length ? `<button class="btn ok big" onclick="abrirBandeja()">${ic('mensaje')}Ver más pedidos (${new Set(S.bandeja.map(b => b.de)).size})</button>` : `<button class="btn ok big" onclick="abrirPedido()">${ic('plus')}Pegar otro pedido</button>`}
       <button class="btn line" onclick="cerrar()">Listo</button>
     </div></div>`;
@@ -4214,14 +4216,14 @@ function tarjetaGastoDel(g) {
       <div class="wt"><span class="west ${p ? 'nuevo' : ok ? 'entregado' : 'rechazado'}">${p ? 'Por confirmar' : ok ? 'Aprobado' : 'Rechazado'}</span><br><b class="num">${money(+g.total || 0)}</b></div></div>
     ${g.nota ? `<div class="wnota">${esc(g.nota)}</div>` : ''}
     ${p ? '' : `<div class="small muted" style="margin-top:8px">${ok ? 'Aprobado' : 'Rechazado'}${g.decidio ? ' por ' + esc(g.decidio) : ''}${g.motivo ? ' · Motivo: ' + esc(g.motivo) : ''}${ok && S.movimientos.some(m => m.gastoDelivery === g.id) ? ' · Ya está en Gastos' : ''}</div>`}
-    <div class="wb"><button class="btn line" onclick="verFacturaDel('${esc(g.id)}')">${ic('foto', 18)}Ver factura</button>
-      ${p ? `<button class="btn ok" onclick="decidirGastoDel('${esc(g.id)}','aprobado','',this)">${ic('check', 18)}Aprobar · ${money(+g.total || 0)}</button><button class="btn line" onclick="rechazarGastoDel('${esc(g.id)}')">Rechazar</button>` : ''}</div></div>`;
+    <div class="wb"><button class="btn line" onclick="verFacturaDel(${ja(g.id)})">${ic('foto', 18)}Ver factura</button>
+      ${p ? `<button class="btn ok" onclick="decidirGastoDel(${ja(g.id)},'aprobado','',this)">${ic('check', 18)}Aprobar · ${money(+g.total || 0)}</button><button class="btn line" onclick="rechazarGastoDel(${ja(g.id)})">Rechazar</button>` : ''}</div></div>`;
 }
 async function verFacturaDel(id) {
   const g = (GASTOS_DEL || []).find(x => x.id === id); if (!g) return;
   $('#dlg').innerHTML = `<div class="dlg ancho">${cabeceraDlg('Factura · ' + esc(g.negocio || 'Gasto'))}<div class="dlg-b"><div class="wg-foto" id="gdFoto">Cargando la foto…</div>
     <p class="small muted" style="margin:10px 0 0">${esc(g.fecha ? fechaCorta(g.fecha) : '')} · ${money(+g.total || 0)} · Lo registró ${esc(String(g.nombre || '').split(' ')[0])}</p></div>
-    ${g.estado === 'pendiente' ? `<div class="dlg-f"><button class="btn line big" onclick="rechazarGastoDel('${esc(id)}')">Rechazar</button><button class="btn ok big" onclick="cerrar();decidirGastoDel('${esc(id)}','aprobado','')">${ic('check', 18)}Aprobar</button></div>` : ''}</div>`;
+    ${g.estado === 'pendiente' ? `<div class="dlg-f"><button class="btn line big" onclick="rechazarGastoDel(${ja(id)})">Rechazar</button><button class="btn ok big" onclick="cerrar();decidirGastoDel(${ja(id)},'aprobado','')">${ic('check', 18)}Aprobar</button></div>` : ''}</div>`;
   if (!$('#dlg').open) $('#dlg').showModal();
   try {
     const j = await waApi('/delivery-gasto-foto?id=' + encodeURIComponent(id));
@@ -4236,7 +4238,7 @@ function rechazarGastoDel(id) {
     <p style="margin-top:0">${esc(g.negocio || 'Gasto')} · <b>${money(+g.total || 0)}</b>. ${esc(String(g.nombre || 'El delivery').split(' ')[0])} verá el motivo en su teléfono.</p>
     <label class="f" for="gdMot">Motivo</label><input class="in" id="gdMot" maxlength="200" placeholder="Escribe el motivo">
     <div class="razones">${razones.map(r => `<button class="btn line sm" onclick="$('#gdMot').value=this.textContent">${r}</button>`).join('')}</div></div>
-    <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Volver</button><button class="btn bad big" onclick="decidirGastoDel('${esc(id)}','rechazado',$('#gdMot').value.trim(),this)">Rechazar gasto</button></div></div>`;
+    <div class="dlg-f"><button class="btn line big" onclick="cerrar()">Volver</button><button class="btn bad big" onclick="decidirGastoDel(${ja(id)},'rechazado',$('#gdMot').value.trim(),this)">Rechazar gasto</button></div></div>`;
   if (!$('#dlg').open) $('#dlg').showModal();
   setTimeout(() => $('#gdMot')?.focus(), 60);
 }
@@ -4276,9 +4278,9 @@ function tarjetaWeb(w) {
     ${dom && d.repartidor ? `<div class="wd wrep"><span>${ic('proveedores', 16)}${w.estado === 'entregado' ? 'Lo entregó' : w.estado === 'listo' ? 'En camino con' : 'Lo lleva'} <b>${esc(String(d.repartidor.nombre || '').split(' ')[0])}</b></span></div>` : ''}
     ${d.nota ? `<div class="wnota">${esc(d.nota)}</div>` : ''}
     ${w.estado === 'rechazado' && w.motivo ? `<div class="small" style="margin-top:8px;color:var(--bad)">Motivo: ${esc(w.motivo)}</div>` : ''}
-    <div class="wb">${w.estado === 'nuevo' ? `<button class="btn ok" onclick="aceptarWeb('${w.id}')">${ic('check', 18)}Aceptar</button><button class="btn line" onclick="rechazarWeb('${w.id}')">Rechazar</button>`
-      : sig ? `<button class="btn dark" onclick="estadoWeb('${w.id}','${sig[0]}')">${sig[1]}</button>` : ''}
-      ${falta ? `<button class="btn ok" onclick="confirmarPagoWeb('${w.id}')">${ic('billete', 18)}Confirmar pago · ${money(ventaWeb(w).total)}</button><span class="small muted" style="align-self:center">Al confirmarlo se registra en la caja.</span>`
+    <div class="wb">${w.estado === 'nuevo' ? `<button class="btn ok" onclick="aceptarWeb(${ja(w.id)})">${ic('check', 18)}Aceptar</button><button class="btn line" onclick="rechazarWeb(${ja(w.id)})">Rechazar</button>`
+      : sig ? `<button class="btn dark" onclick="estadoWeb(${ja(w.id)},'${sig[0]}')">${sig[1]}</button>` : ''}
+      ${falta ? `<button class="btn ok" onclick="confirmarPagoWeb(${ja(w.id)})">${ic('billete', 18)}Confirmar pago · ${money(ventaWeb(w).total)}</button><span class="small muted" style="align-self:center">Al confirmarlo se registra en la caja.</span>`
         : w.estado === 'entregado' && ventaWeb(w) ? `<span class="badge">${ic('check', 14)}Registrado en caja</span>` : ''}</div></div>`;
 }
 async function abrirCerrarTienda() {
@@ -4488,7 +4490,9 @@ async function aceptarWeb(id) {
 }
 /* Convierte un pedido en línea aceptado en una venta pendiente (Por cobrar) */
 /* Ubicación del cliente: abre Google Maps con la ruta hasta su casa */
-const rutaMapa = u => u && u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}` : (u && /^https:\/\//.test(u.link || '') ? u.link : '');
+/* Solo https de Google Maps: un cliente malicioso no puede colar javascript: ni sitios falsos en el botón «Cómo llegar» */
+const mapaOk = l => { try { const u = new URL(String(l || '')); return u.protocol === 'https:' && !u.username && !u.password && /^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.[a-z.]{2,8})$/i.test(u.hostname) ? u.href : ''; } catch (e) { return ''; } };
+const rutaMapa = u => u && u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${+u.lat || 0},${+u.lng || 0}` : mapaOk(u && u.link);
 function textoDelivery(w) {
   const d = w.datos;
   return [`Pedido ${w.codigo} · ${money(d.total)} (${d.pago === 'transferencia' ? 'transferencia' : 'cobrar en efectivo'})`, d.encargo ? 'Llevarlo el ' + fechaEvento(d.encargo) : '', `${d.nombre} · ${telBonito(telWa(d.tel))}`,
@@ -4584,9 +4588,9 @@ async function cargarClientesWeb() {
     box.innerHTML = `<div class="card" style="max-width:820px"><h3>Clientes con cuenta (${j.cuentas.length})</h3>
       <p class="small muted" style="margin-top:0">Las contraseñas están cifradas: nadie puede verlas. Si un cliente olvida la suya, genérale una nueva y mándasela por WhatsApp.</p>
       ${j.cuentas.length ? j.cuentas.map(c => `<div class="wchk" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(c.nombre)}</b><br><span class="small muted">${esc(telBonito(telWa(c.tel)))} · ${c.pedidos} pedido${c.pedidos === 1 ? '' : 's'}${c.direccion ? ' · ' + esc(c.direccion) : ''}</span></div>
-        ${c.admin ? `<span class="badge n">${ic('escudo', 14)}Administrador</span>` : c.delivery ? `<span class="badge n">${ic('proveedores', 14)}Delivery</span>` : `<button class="btn line sm" onclick="historialTel('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Ver compras</button>`}
-        <button class="btn line sm" onclick="nuevaClaveCliente('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Nueva contraseña</button>
-        ${c.admin ? '' : `<button class="btn line sm" style="color:var(--rojo,#b42318)" onclick="borrarCuentaCliente('${esc(c.tel)}','${esc(c.nombre).replace(/'/g, '')}')">Borrar cuenta</button>`}</div>`).join('') : '<p class="muted">Todavía nadie ha creado su cuenta.</p>'}</div>`;
+        ${c.admin ? `<span class="badge n">${ic('escudo', 14)}Administrador</span>` : c.delivery ? `<span class="badge n">${ic('proveedores', 14)}Delivery</span>` : `<button class="btn line sm" onclick="historialTel(${ja(c.tel)},${ja(c.nombre).replace(/'/g, '')})">Ver compras</button>`}
+        <button class="btn line sm" onclick="nuevaClaveCliente(${ja(c.tel)},${ja(c.nombre).replace(/'/g, '')})">Nueva contraseña</button>
+        ${c.admin ? '' : `<button class="btn line sm" style="color:var(--rojo,#b42318)" onclick="borrarCuentaCliente(${ja(c.tel)},${ja(c.nombre).replace(/'/g, '')})">Borrar cuenta</button>`}</div>`).join('') : '<p class="muted">Todavía nadie ha creado su cuenta.</p>'}</div>`;
   } catch (e) { box.innerHTML = `<div class="card">No se pudo cargar: ${esc(e.message)}</div>`; }
 }
 /* Si un cliente pide por WhatsApp que borres su cuenta (lo exigen las tiendas de apps) */
@@ -4781,7 +4785,7 @@ function tarjetaDelivery() {
   return `<div class="card" style="max-width:720px"><h3 style="display:flex;align-items:center;gap:8px">${ic('proveedores', 20)}Tus delivery</h3>
     <p class="small muted" style="margin-top:0">Cada delivery entra a tu página de pedidos con su número y su contraseña. Ve solo los pedidos <b>a domicilio que ya aceptaste</b>, con la ruta en Google Maps hasta la casa del cliente, y marca cuando sale y cuando entrega. Aquí ves quién lleva cada pedido.</p>
     ${L.length ? L.map(r => `<div class="wchk" style="flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>${esc(r.nombre)}</b><br><span class="small muted num">${esc(telBonito(telWa(r.tel)))}</span></div>
-      <button class="btn line sm" onclick="claveDelivery('${esc(r.tel)}')">Nueva contraseña</button><button class="btn del sm" onclick="quitarDelivery('${esc(r.tel)}')">Quitar</button></div>`).join('') : ''}
+      <button class="btn line sm" onclick="claveDelivery(${ja(r.tel)})">Nueva contraseña</button><button class="btn del sm" onclick="quitarDelivery(${ja(r.tel)})">Quitar</button></div>`).join('') : ''}
     <div class="grid2"><div><label class="f" for="dlNom">${L.length ? 'Agregar otro delivery: nombre' : 'Nombre del delivery'}</label><input class="in" id="dlNom" maxlength="60" autocomplete="off" placeholder="Ej: Juan Pérez"></div>
       <div><label class="f" for="dlTel">Su teléfono</label><input class="in" id="dlTel" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="809-000-0000"></div></div>
     <label class="f" for="dlCla">Su contraseña</label>
@@ -5155,7 +5159,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.34', nombre: 'Gastos del delivery en Pedidos en línea' };
+const VERSION = { num: '1.37', nombre: 'Bandeja más segura' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

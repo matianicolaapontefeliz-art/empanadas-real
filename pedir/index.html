@@ -792,6 +792,10 @@ const WA_EMPRESA = '8095564484';
 function normalizar(m) {
   if (!String(m.whatsapp || '').replace(/\D/g, '') || String(m.whatsapp).replace(/\D/g, '') === '8098714484') m.whatsapp = WA_EMPRESA;
   const ok = x => x && /^[\w.-]{1,80}$/.test(x.id);
+  /* El «fondo» de cada producto va dentro de un style: solo colores y degradados simples (nada de url(), @import ni expression) */
+  const fondoOk = f => typeof f === 'string' && /^[\w#%.,()\s\/-]{1,120}$/.test(f) && !/url|expression|import|@/i.test(f);
+  const limpiar = x => { if (x && x.fondo && !fondoOk(x.fondo)) delete x.fondo; return x; };
+  (m.productos || []).forEach(limpiar); ((m.eventos && m.eventos.productos) || []).forEach(limpiar);
   m.productos = (m.productos || []).filter(ok);
   if (m.eventos) { m.eventos.productos = (m.eventos.productos || []).filter(ok).filter(e => opcionesDe(e).length); if (!m.eventos.productos.length) m.eventos = null; }
   return m;
@@ -1433,8 +1437,14 @@ function ponerCarro(html) {
   viejo.before(...antes); viejo.after(...despues);
 }
 const UBIC = { buscando: false, err: '', pegar: false, previa: false, quitada: false };
-const linkMapa = u => u.lat != null ? `https://www.google.com/maps/search/?api=1&query=${u.lat},${u.lng}` : u.link;
-const linkRuta = u => u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${u.lat},${u.lng}` : u.link;
+/* Un cliente malicioso puede mandar al servidor un «enlace» que no es de Google Maps (p. ej. javascript:…).
+   Antes de ponerlo en un botón que toca el administrador o el delivery, solo se acepta https de Google. */
+const mapaOk = l => { try { const u = new URL(String(l || '')); return u.protocol === 'https:' && !u.username && !u.password && /^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.)?google\.[a-z.]{2,8})$/i.test(u.hostname) ? u.href : ''; } catch (e) { return ''; } };
+const coordOk = n => Number.isFinite(+n) ? +n : 0;
+const linkMapa = u => u.lat != null ? `https://www.google.com/maps/search/?api=1&query=${coordOk(u.lat)},${coordOk(u.lng)}` : mapaOk(u.link);
+const linkRuta = u => u.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${coordOk(u.lat)},${coordOk(u.lng)}` : mapaOk(u.link);
+/* Texto seguro dentro de onclick="…": entre comillas JS y escapado para HTML (esc solo no basta: el navegador deshace &#39; antes de ejecutar) */
+const ja = v => esc(JSON.stringify(String(v ?? '')));
 function bloqueUbic() {
   const u = ST.ubic, k = JSON.stringify([u, UBIC]);
   let h;
@@ -1518,16 +1528,16 @@ function pegarUbic() {
 }
 function cuentaHTML() {
   const t = MENU.transferencia;
-  return `<b>${esc(t.banco)}</b>${t.tipo ? ' · ' + esc(t.tipo) : ''}<br>Cuenta <b class="num">${esc(t.numero)}</b><button class="copiar" onclick="copiar('${esc(t.numero).replace(/'/g, '')}')">Copiar</button>${t.titular ? '<br>A nombre de ' + esc(t.titular) : ''}`;
+  return `<b>${esc(t.banco)}</b>${t.tipo ? ' · ' + esc(t.tipo) : ''}<br>Cuenta <b class="num">${esc(t.numero)}</b><button class="copiar" onclick="copiar(${ja(t.numero)})">Copiar</button>${t.titular ? '<br>A nombre de ' + esc(t.titular) : ''}`;
 }
 function copiar(t) { navigator.clipboard?.writeText(t).then(() => toast('Número de cuenta copiado'), () => toast(t)); }
 async function enviarPedido() {
   const ev = $('#hoja').dataset.v === 'carritoEv', b = $('#btnEnviar');
   const err = m => { $('#cErr').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; $('#cErr').scrollIntoView({ block: 'nearest', behavior: MOV ? 'smooth' : 'auto' }); };
   ST.nota = $('#fNota').value; guardar();
-  const datos = { items: ev ? lineasEv().map(l => ({ id: l.e.id, formato: l.f, coccion: l.c, cant: l.cant })) : lineas().map(l => ({ id: l.p.id, cant: l.cant })), entrega: ST.entrega, pago: ST.pago, nota: ST.nota, web: $('#fWeb').value };
+  const datos = { items: ev ? lineasEv().map(l => ({ id: l.e.id, formato: l.f, coccion: l.c, cant: l.cant })) : lineas().map(l => ({ id: l.p.id, cant: l.cant })), entrega: ST.entrega, pago: ST.pago, nota: String(ST.nota || '').slice(0, 300), web: $('#fWeb').value };
   if (ev) {
-    Object.assign(datos, { tipo: 'evento', fecha: $('#fFecha').value, hora: $('#fHora').value, personas: Math.floor(+$('#fPer').value) || 0 });
+    Object.assign(datos, { tipo: 'evento', fecha: $('#fFecha').value, hora: $('#fHora').value, personas: Math.min(5000, Math.max(0, Math.floor(+$('#fPer').value) || 0)) });
     if (!datos.fecha) { $('#fFecha').focus(); return err('Elige la fecha del evento.'); }
     if (datos.fecha < minFecha()) { $('#fFecha').focus(); return err('Esa fecha es muy pronto. La más cercana es el ' + fechaEv(minFecha()) + '.'); }
     if (!datos.hora) { $('#fHora').focus(); return err('Elige la hora en que lo necesitas.'); }
@@ -1540,8 +1550,8 @@ async function enviarPedido() {
   }
   if (ST.entrega === 'domicilio') {
     if (UBIC.buscando) return err('Espera un momento: todavía estamos buscando tu ubicación.');
-    datos.referencia = ($('#fRef')?.value || '').trim();
-    datos.direccion = ST.ubic ? '' : ($('#fDir')?.value || '').trim();
+    datos.referencia = ($('#fRef')?.value || '').trim().slice(0, 150);
+    datos.direccion = ST.ubic ? '' : ($('#fDir')?.value || '').trim().slice(0, 200);
     if (!ST.ubic && datos.direccion.length < 6) { $('#fDir')?.focus(); return err('Toca «Usar mi ubicación actual» o escribe la dirección de entrega.'); }
     if (ST.ubic) datos.ubicacion = ST.ubic.lat != null ? { lat: ST.ubic.lat, lng: ST.ubic.lng, prec: ST.ubic.prec } : { link: ST.ubic.link };
   }
@@ -1735,7 +1745,7 @@ async function abrirMiCuenta() {
     const r = await api('/cuenta', null, true);
     ST.cuenta = r.cuenta; guardar(); pintarCuenta(); pintarAdminBar();
     if (!$('#hist')) return;
-    $('#hist').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 3).map(p => `<button onclick="verPedido('${esc(p.codigo)}','${esc(p.token)}')"><div><b>${esc(p.codigo)}</b> ${p.encargo ? '<span class="tag-ev">Encargo</span> ' : ''}${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
+    $('#hist').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 3).map(p => `<button onclick="verPedido(${ja(p.codigo)},${ja(p.token)})"><div><b>${esc(p.codigo)}</b> ${p.encargo ? '<span class="tag-ev">Encargo</span> ' : ''}${p.tipo === 'evento' ? '<span class="tag-ev">Evento</span>' : ''}<br><span style="font-size:13.5px;color:var(--suave)">${p.tipo === 'evento' && p.evento ? 'Para el ' + fechaEv(p.evento.fecha) : fechaBonita(p.creado)} · <span class="num">${dinero(p.total)}</span></span></div><span class="e ${ESTADO_CLS[p.estado] || ''}">${ESTADO_TXT[p.estado] || esc(p.estado)}</span></button>`).join('')
       + (c.admin || c.delivery ? '' : `<button class="cta sec2" onclick="abrirCompras()">${ICO.recibo}Ver todas mis compras</button>`)
       : '<p class="ayuda" style="margin:0">Todavía no has hecho pedidos.</p>';
   } catch (e) { if ($('#hist')) $('#hist').innerHTML = `<div class="error">${esc(e.message)}</div>`; }
@@ -1771,7 +1781,10 @@ async function borrarMiCuenta() {
 async function salir() {
   if (ST.avisos) await quitarAvisos(true);
   try { await api('/cuenta/salir', {}, true); } catch (e) {}
-  ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); cerrarHoja();
+  ST.token = ''; ST.cuenta = null;
+  /* Al salir no debe quedar nada de esa persona en el teléfono (puede ser compartido): pedidos con sus claves, ubicación, hábitos y nota */
+  ST.pedidos = []; delete ST.ubic; delete ST.habito; ST.nota = '';
+  guardar(); pintarCuenta(); cerrarHoja();
   ADM = null; clearTimeout(cargarPanel.t); REP = null; clearTimeout(cargarReparto.t); pintarAdminBar();
   if (VISTA === 'panel' || VISTA === 'reparto') volverMenu(); else if (VISTA === 'tienda') { mostrar('tienda'); scrollTo(0, 0); }
   toast('Saliste de tu cuenta');
@@ -1822,7 +1835,7 @@ function tarjetaCompra(p) {
     <ul class="pc-items">${its.slice(0, max).map(i => `<li><span><b class="num">${i.cant}</b> × ${esc(i.nombre)}</span><span class="num">${dinero(i.precio * i.cant)}</span></li>`).join('')}${its.length > max ? `<li class="mas">y ${its.length - max} producto${its.length - max > 1 ? 's' : ''} más</li>` : ''}</ul>
     ${p.estado === 'rechazado' && p.motivo ? `<p class="cm-motivo">Motivo: ${esc(p.motivo)}</p>` : ''}
     <div class="cm-tot"><span>${como}</span><b class="num">${dinero(p.total)}</b></div>
-    <div class="pc-b"><button class="bt" onclick="verDesdeCompras('${esc(p.codigo)}','${esc(p.token)}')">Ver detalle</button>${repetir ? `<button class="bt vino" onclick="pedirOtraVez('${esc(p.codigo)}')">Pedir otra vez</button>` : ''}</div>
+    <div class="pc-b"><button class="bt" onclick="verDesdeCompras(${ja(p.codigo)},${ja(p.token)})">Ver detalle</button>${repetir ? `<button class="bt vino" onclick="pedirOtraVez(${ja(p.codigo)})">Pedir otra vez</button>` : ''}</div>
   </article>`;
 }
 function pintarCompras() {
@@ -1933,7 +1946,7 @@ async function pintarEnCurso() {
   try {
     const p = await api(`/estado-pedido?c=${encodeURIComponent(ult.codigo)}&t=${encodeURIComponent(ult.token)}`);
     if (['entregado', 'rechazado'].includes(p.estado) || VISTA !== 'tienda') return box.classList.add('oculto');
-    box.innerHTML = `<button onclick="verPedido('${esc(p.codigo)}','${esc(ult.token)}')"><span class="dot"></span><span style="flex:1">Tu pedido ${esc(p.codigo)}: <b>${ESTADO_TXT[p.estado]}</b></span><span>Ver ›</span></button>`;
+    box.innerHTML = `<button onclick="verPedido(${ja(p.codigo)},${ja(ult.token)})"><span class="dot"></span><span style="flex:1">Tu pedido ${esc(p.codigo)}: <b>${ESTADO_TXT[p.estado]}</b></span><span>Ver ›</span></button>`;
     box.classList.remove('oculto');
   } catch (e) { box.classList.add('oculto'); }
 }
@@ -2149,7 +2162,7 @@ function pintarReparto() {
 function tarjetaRep(p) {
   const d = p.datos, yo = REP.yo && REP.yo.tel, r = d.repartidor, mio = !!(r && r.tel === yo), otro = !!(r && !mio), hecho = p.estado === 'entregado';
   const tel = String(d.tel || '').replace(/\D/g, ''), pn = String(d.nombre || '').split(' ')[0], efectivo = d.pago !== 'transferencia';
-  const ruta = d.ubicacion ? linkRuta(d.ubicacion) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.direccion);
+  const ruta = (d.ubicacion && linkRuta(d.ubicacion)) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.direccion);
   const EST = { aceptado: 'Aceptado', preparando: 'En la cocina', listo: 'En camino', entregado: 'Entregado' };
   const quien = r ? String(r.nombre || '').split(' ')[0] : '';
   const hora = ts => new Date(ts * 1000).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
@@ -2207,6 +2220,9 @@ function elegirFotoGasto(camara) {
 /* La foto se achica en el teléfono (lado largo 1400 px, JPEG) antes de subirla */
 function achicarFoto(file) {
   return new Promise((ok, mal) => {
+    /* Antes de leerla entera en la memoria del teléfono: tiene que ser una imagen y no pasar de 30 MB */
+    if (!/^image\//.test(file.type || '')) return mal(new Error('Ese archivo no es una foto. Elige una imagen.'));
+    if (file.size > 30 * 1024 * 1024) return mal(new Error('Esa foto es demasiado pesada. Prueba con otra o saca la foto de nuevo.'));
     const fr = new FileReader();
     fr.onerror = () => mal(new Error('No pudimos abrir esa foto. Prueba con otra.'));
     fr.onload = () => {
@@ -2282,9 +2298,10 @@ async function enviarGasto() {
   if (String(v.negocio).trim().length < 2) { $('#gNeg').focus(); return err('Escribe el nombre de la factura (dónde compraste).'); }
   if (!v.fecha || v.fecha > hoyCli()) { $('#gFecha').focus(); return err('Revisa la fecha de la compra.'); }
   if (!(total > 0)) { $('#gTotal').focus(); return err('Escribe el total de la factura.'); }
+  if (!Number.isFinite(total) || total > 5000000) { $('#gTotal').focus(); return err('Ese total parece muy grande. Revísalo.'); }
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Enviando…';
   try {
-    await api('/reparto/gasto', { id: G.id, negocio: v.negocio.trim(), fecha: v.fecha, total, categoria: v.categoria, nota: v.nota.trim() }, true);
+    await api('/reparto/gasto', { id: G.id, negocio: v.negocio.trim().slice(0, 80), fecha: v.fecha, total, categoria: v.categoria, nota: String(v.nota || '').trim().slice(0, 300) }, true);
     GASTO = null; cerrarHoja(); vibrar(30); toast('Gasto enviado. El administrador lo va a revisar.');
     if (REP) REP.tab = 'gastos';
     cargarReparto();
@@ -2320,10 +2337,10 @@ function tarjetaGastoAdm(g, todos) {
     ${g.nota ? `<div class="pc-nota">${esc(g.nota)}</div>` : ''}
     ${cambio ? `<div class="g-ojo">${ICO.alerta}<span>La factura dice <span class="num">${plata(l.total)}</span>, pero escribió <span class="num">${plata(g.total)}</span>. Mira la foto.</span></div>` : ''}
     ${repetido ? `<div class="g-ojo">${ICO.alerta}<span>Parece repetido: hay otro gasto de ${plata(g.total)} con la misma fecha.</span></div>` : ''}
-    ${f ? `<button class="g-foto" onclick="verFotoGasto('${esc(g.id)}')" aria-label="Ver la factura en grande"><img src="${fotoOk(f)}" alt="Factura de ${esc(g.negocio)}"></button>`
+    ${f ? `<button class="g-foto" onclick="verFotoGasto(${ja(g.id)})" aria-label="Ver la factura en grande"><img src="${fotoOk(f)}" alt="Factura de ${esc(g.negocio)}"></button>`
       : g.estado === 'pendiente' && !(g.id in ADM.fotos) ? '<div class="g-foto esq" aria-label="Cargando la factura"></div>'
-      : `<div class="pc-b"><button class="bt" onclick="delete ADM.fotos['${esc(g.id)}'];cargarFotoGasto('${esc(g.id)}')">${ICO.recibo}Ver la factura</button></div>`}
-    ${g.estado === 'pendiente' ? `<div class="pc-b"><button class="bt ok" onclick="decidirGasto('${esc(g.id)}','aprobado')">${ICO.ok}Aprobar</button><button class="bt" onclick="rechazarGasto('${esc(g.id)}')">Rechazar</button></div>`
+      : `<div class="pc-b"><button class="bt" onclick="delete ADM.fotos[${ja(g.id)}];cargarFotoGasto(${ja(g.id)})">${ICO.recibo}Ver la factura</button></div>`}
+    ${g.estado === 'pendiente' ? `<div class="pc-b"><button class="bt ok" onclick="decidirGasto(${ja(g.id)},'aprobado')">${ICO.ok}Aprobar</button><button class="bt" onclick="rechazarGasto(${ja(g.id)})">Rechazar</button></div>`
       : `<div class="g-dec">${g.estado === 'aprobado' ? 'Aprobado' : 'Rechazado'}${g.decidio ? ' por ' + esc(String(g.decidio).split(' ')[0]) : ''} · ${hace(g.actualizado)}${g.estado === 'rechazado' && g.motivo ? `<div class="g-motivo">Motivo: ${esc(g.motivo)}</div>` : ''}</div>`}
   </article>`;
 }
@@ -2345,7 +2362,7 @@ function rechazarGasto(id) {
     <label class="l" for="gMot">¿Por qué? <span class="opc">(se lo decimos al delivery)</span></label>
     <div class="g-chips">${['La foto no se ve bien', 'No es un gasto del negocio', 'Está repetido', 'El total no coincide'].map(t => `<button type="button" onclick="$('#gMot').value=this.textContent">${t}</button>`).join('')}</div>
     <textarea class="in" id="gMot" maxlength="200" placeholder="O escribe el motivo"></textarea>`,
-    `<button class="cta borrar" onclick="decidirGasto('${esc(g.id)}','rechazado',$('#gMot').value.trim())">Rechazar gasto</button>`);
+    `<button class="cta borrar" onclick="decidirGasto(${ja(g.id)},'rechazado',$('#gMot').value.trim())">Rechazar gasto</button>`);
 }
 async function decidirGasto(id, estado, motivo = '') {
   const btns = document.querySelectorAll('#ga-' + CSS.escape(id) + ' button.bt, #hoja .cta'); btns.forEach(b => b.disabled = true);
@@ -2472,7 +2489,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.37', nombre: 'Términos y condiciones' };
+const VERSION_PEDIR = { num: '1.43', nombre: 'Límites en los pedidos' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
