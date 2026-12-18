@@ -1,12 +1,21 @@
 {
-  "version": "1.37",
-  "nombre": "Términos y condiciones",
+  "version": "1.38",
+  "nombre": "Más seguridad",
   "fecha": "2026-12-18",
   "novedades": [
-    "Nueva página de términos y condiciones: precios, pagos, entregas, cancelaciones y reclamos.",
-    "Al crear tu cuenta ahora marcas que tienes 18 años o más y aceptas los términos y la política de privacidad."
+    "Más seguridad: se cerraron dos huecos que un cliente malicioso podía usar contra el panel del administrador y del delivery.",
+    "Los botones de «Cómo llegar» solo abren enlaces reales de Google Maps."
   ],
   "historial": [
+    {
+      "version": "1.37",
+      "nombre": "Términos y condiciones",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Nueva página de términos y condiciones: precios, pagos, entregas, cancelaciones y reclamos.",
+        "Al crear tu cuenta ahora marcas que tienes 18 años o más y aceptas los términos y la política de privacidad."
+      ]
+    },
     {
       "version": "1.36",
       "nombre": "Código por SMS",
