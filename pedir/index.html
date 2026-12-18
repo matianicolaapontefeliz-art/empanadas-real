@@ -1777,7 +1777,10 @@ async function borrarMiCuenta() {
 async function salir() {
   if (ST.avisos) await quitarAvisos(true);
   try { await api('/cuenta/salir', {}, true); } catch (e) {}
-  ST.token = ''; ST.cuenta = null; guardar(); pintarCuenta(); cerrarHoja();
+  ST.token = ''; ST.cuenta = null;
+  /* Al salir no debe quedar nada de esa persona en el teléfono (puede ser compartido): pedidos con sus claves, ubicación, hábitos y nota */
+  ST.pedidos = []; delete ST.ubic; delete ST.habito; ST.nota = '';
+  guardar(); pintarCuenta(); cerrarHoja();
   ADM = null; clearTimeout(cargarPanel.t); REP = null; clearTimeout(cargarReparto.t); pintarAdminBar();
   if (VISTA === 'panel' || VISTA === 'reparto') volverMenu(); else if (VISTA === 'tienda') { mostrar('tienda'); scrollTo(0, 0); }
   toast('Saliste de tu cuenta');
@@ -2481,7 +2484,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.40', nombre: 'Fotos más seguras' };
+const VERSION_PEDIR = { num: '1.41', nombre: 'Salir sin dejar rastro' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

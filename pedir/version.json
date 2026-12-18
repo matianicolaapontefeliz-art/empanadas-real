@@ -1,11 +1,19 @@
 {
-  "version": "1.40",
-  "nombre": "Fotos más seguras",
+  "version": "1.41",
+  "nombre": "Salir sin dejar rastro",
   "fecha": "2026-12-18",
   "novedades": [
-    "Las fotos de facturas del delivery ahora deben ser imágenes de máximo 30 MB, para que el teléfono no se trabe."
+    "Al tocar «Salir de mi cuenta» se borran del teléfono tus pedidos, tu ubicación y tus datos guardados, para que nadie más los vea en un teléfono compartido."
   ],
   "historial": [
+    {
+      "version": "1.40",
+      "nombre": "Fotos más seguras",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Las fotos de facturas del delivery ahora deben ser imágenes de máximo 30 MB, para que el teléfono no se trabe."
+      ]
+    },
     {
       "version": "1.39",
       "nombre": "Avisos más seguros",
