@@ -1,11 +1,19 @@
 {
-  "version": "1.36",
-  "nombre": "Avisos más seguros",
+  "version": "1.37",
+  "nombre": "Bandeja más segura",
   "fecha": "2026-12-18",
   "novedades": [
-    "Los avisos del teléfono ahora solo pueden abrir páginas de la propia app."
+    "La bandeja de WhatsApp ahora trata el número de quien escribe como texto, nunca como código."
   ],
   "historial": [
+    {
+      "version": "1.36",
+      "nombre": "Avisos más seguros",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Los avisos del teléfono ahora solo pueden abrir páginas de la propia app."
+      ]
+    },
     {
       "version": "1.35",
       "nombre": "Más seguridad",

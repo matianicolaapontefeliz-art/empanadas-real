@@ -1715,13 +1715,13 @@ function pintarBandeja() {
     (gs.length ? gs.map(g => {
       const ult = g.msgs[g.msgs.length - 1], hora = new Date(ult.ts * 1000);
       return `<div class="bj">
-        <div class="bj-h"><b>${esc(nombreWa(g.de, g.nombre))}</b><span class="small muted">${telBonito(g.de)} · ${fechaCorta(ymd(hora) + 'T' + pad(hora.getHours()) + ':' + pad(hora.getMinutes()))}</span></div>
+        <div class="bj-h"><b>${esc(nombreWa(g.de, g.nombre))}</b><span class="small muted">${esc(telBonito(g.de))} · ${fechaCorta(ymd(hora) + 'T' + pad(hora.getHours()) + ':' + pad(hora.getMinutes()))}</span></div>
         ${g.msgs.map(m => `<div class="bj-m">${esc(m.texto)}</div>`).join('')}
-        <div class="bj-r" id="bjR-${g.de}" hidden><textarea class="in" rows="2" placeholder="Escribe tu respuesta…"></textarea>
+        <div class="bj-r" id="bjR-${esc(g.de)}" hidden><textarea class="in" rows="2" placeholder="Escribe tu respuesta…"></textarea>
           <button class="btn ok sm" onclick="responderWa(${ja(g.de)})">${ic('mensaje', 16)}Enviar</button></div>
         <div class="row bj-b">
           <button class="btn ok sm" onclick="pedidoDeBandeja(${ja(g.de)})">${ic('plus', 16)}Armar pedido</button>
-          <button class="btn line sm" onclick="const r=$('#bjR-${g.de}');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()">Responder</button>
+          <button class="btn line sm" onclick="const r=this.closest('.bj').querySelector('.bj-r');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('textarea').focus()">Responder</button>
           <button class="btn line sm" onclick="descartarBandeja(${ja(g.de)})">Descartar</button>
         </div></div>`;
     }).join('') : `<div class="cart-empty" style="padding:22px 14px">No hay mensajes nuevos.<br><span class="small">Cuando un cliente le escriba a la línea del negocio, aparecerá aquí solo.</span></div>`);
@@ -5159,7 +5159,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.36', nombre: 'Avisos más seguros' };
+const VERSION = { num: '1.37', nombre: 'Bandeja más segura' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
