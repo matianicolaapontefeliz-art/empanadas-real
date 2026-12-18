@@ -312,6 +312,8 @@ textarea.in{min-height:76px;resize:vertical}
 .ayuda{font-size:13px;color:var(--suave);margin-top:6px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:1.5px solid var(--borde);background:#fff;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;color:var(--tinta2);transition:border-color .18s,background .18s,color .18s,transform .12s var(--press)}
+.seg3{grid-template-columns:repeat(3,1fr)}
+.seg3 button{padding:12px 6px;text-align:center}
 .seg button small{font-weight:600;color:var(--suave);font-size:12.5px}
 .seg button:active{transform:scale(.96)}
 .seg button.on{border-color:var(--vino);background:#fff7f5;color:var(--vino-o);outline:1px solid var(--vino);outline-offset:-2px}
@@ -1176,7 +1178,7 @@ function selDe(e) {
   return s;
 }
 const claveEv = (id, f, c) => id + '|' + f + '|' + c;
-const detEv = (e, f, c) => (f === 'plato' ? 'Plato individual' : 'Bandeja') + (e[f].piezas ? ' de ' + e[f].piezas : '') + ' · ' + (c === 'frita' ? 'Frita' : 'Cruda');
+const detEv = (e, f, c) => (+e[f].piezas === 1 ? 'Por unidad' : (f === 'plato' ? 'Plato individual' : 'Bandeja') + (e[f].piezas ? ' de ' + e[f].piezas : '')) + ' · ' + (c === 'frita' ? 'Frita' : 'Cruda');
 function lineasEv() {
   if (!MENU || !MENU.eventos) return [];
   const evs = Object.fromEntries(MENU.eventos.productos.map(e => [e.id, e]));
@@ -1194,11 +1196,11 @@ function tarjetaEv(e) {
     <div class="evb">
       <h3>${esc(e.nombre)}</h3>${e.desc ? `<p class="desc">${esc(e.desc)}</p>` : ''}
       <div class="op-l" id="ol-f-${e.id}">Presentación</div>
-      <div class="ops" role="group" aria-labelledby="ol-f-${e.id}">${formatos.map(f => `<button class="${s.f === f ? 'on' : ''}" aria-pressed="${s.f === f}" onclick="elegirEv('${e.id}','f','${f}')">${f === 'plato' ? ICO.plato : ICO.bandeja}<span><b>${f === 'plato' ? 'Plato individual' : 'Bandeja'}</b><small>${e[f].piezas ? e[f].piezas + ' unidades' : f === 'plato' ? 'Para una persona' : 'Para compartir'}</small></span></button>`).join('')}</div>
+      <div class="ops" role="group" aria-labelledby="ol-f-${e.id}">${formatos.map(f => `<button class="${s.f === f ? 'on' : ''}" aria-pressed="${s.f === f}" onclick="elegirEv('${e.id}','f','${f}')">${f === 'plato' ? ICO.plato : ICO.bandeja}<span><b>${+e[f].piezas === 1 ? 'Por unidad' : f === 'plato' ? 'Plato individual' : 'Bandeja'}</b><small>${+e[f].piezas === 1 ? 'Tú eliges cuántas' : e[f].piezas ? e[f].piezas + ' unidades' : f === 'plato' ? 'Para una persona' : 'Para compartir'}</small></span></button>`).join('')}</div>
       <div class="op-l" id="ol-c-${e.id}">¿Cómo la quieres?</div>
       <div class="ops" role="group" aria-labelledby="ol-c-${e.id}">${['frita', 'cruda'].map(c => { const hay = +op[c] > 0;
         return `<button class="${s.c === c ? 'on' : ''}" aria-pressed="${s.c === c}" ${hay ? '' : 'disabled'} onclick="elegirEv('${e.id}','c','${c}')">${c === 'frita' ? ICO.llama : ICO.sarten}<span><b>${c === 'frita' ? 'Frita' : 'Cruda'}</b><small>${!hay ? 'No disponible' : c === 'frita' ? 'Lista para servir' : 'Para freír en casa'}</small></span></button>`; }).join('')}</div>
-      <div class="evpie"><div class="pz"><b class="num">${dinero(precio)}</b><span>${s.f === 'plato' ? 'cada plato' : 'cada bandeja'}</span></div>
+      <div class="evpie"><div class="pz"><b class="num">${dinero(precio)}</b><span>${+op.piezas === 1 ? 'cada unidad' : s.f === 'plato' ? 'cada plato' : 'cada bandeja'}</span></div>
         ${n ? pasoBtns(`sumarK('${k}',-1)`, `sumarK('${k}',1)`, n, e.nombre, `fijarK('${k}',this.value)`) : `<button class="agregar" onclick="sumarK('${k}',1)">${ICO.mas}Agregar</button>`}</div>
       ${yaTiene.length ? `<p class="enped">${ICO.ok}<span>En tu pedido: ${yaTiene.map(l => l.cant + ' × ' + detEv(e, l.f, l.c).toLowerCase()).join(', ')}</span></p>` : ''}
     </div></article>`;
@@ -1248,7 +1250,21 @@ function lineasDe(ev) {
   return ev ? lineasEv().map(l => ({ nombre: l.e.nombre, det: detEv(l.e, l.f, l.c), precio: l.precio, cant: l.cant, p: l.e, menos: `sumarK('${l.k}',-1)`, mas: `sumarK('${l.k}',1)`, fijar: `fijarK('${l.k}',this.value)` }))
     : lineas().map(l => ({ nombre: l.p.nombre, det: '', precio: l.p.precio, cant: l.cant, p: l.p, menos: `sumar('${l.p.id}',-1)`, mas: `sumar('${l.p.id}',1)`, fijar: `fijarCant('${l.p.id}',this.value)` }));
 }
-const totalDe = ev => lineasDe(ev).reduce((a, l) => a + l.precio * l.cant, 0);
+/* Servicio de la picadera frita: una bandeja (precio fijo) o platos (cada plato lleva hasta N piezas) */
+function tamanosBandeja(s) { return (s.tamanos && s.tamanos.length ? s.tamanos : s.bandeja ? [{ id: 'u', nombre: 'Bandeja', precio: s.bandeja }] : []).filter(t => t.precio > 0); }
+function servicioEv() {
+  const s = MENU && MENU.eventos && MENU.eventos.servicio;
+  const fritas = s ? lineasEv().filter(l => l.c === 'frita') : [];
+  if (!s || !fritas.length) return null;
+  const por = Math.max(1, s.piezas || 4);
+  const platos = fritas.reduce((a, l) => a + Math.ceil(l.cant * (+l.e[l.f].piezas || 1) / por), 0);
+  const tams = tamanosBandeja(s), modo = (ST.ev.servicio === 'bandeja' && tams.length) || ST.ev.servicio === 'platos' ? ST.ev.servicio : '';
+  const tam = ST.ev.tam || {}, cuenta = Object.fromEntries(tams.map(t => [t.id, Math.max(0, Math.min(50, Math.floor(+tam[t.id]) || 0))]));
+  const nB = Object.values(cuenta).reduce((a, n) => a + n, 0), costoB = tams.reduce((a, t) => a + cuenta[t.id] * t.precio, 0);
+  const extra = modo === 'bandeja' ? costoB : modo === 'platos' ? platos * s.plato : 0;
+  return { s, por, platos, modo, extra, tams, cuenta, nB, costoB };
+}
+const totalDe = ev => lineasDe(ev).reduce((a, l) => a + l.precio * l.cant, 0) + (ev ? (servicioEv() || {}).extra || 0 : 0);
 function pintarBarra(salto) {
   const ev = MODO === 'eventos', ls = lineasDe(ev), n = ls.reduce((a, l) => a + l.cant, 0), b = $('#barra');
   const ver = n > 0 && VISTA === 'tienda' && !sinCuenta();
@@ -1374,6 +1390,29 @@ function bloqueEncargo() {
       ${horas.length ? `<div class="enc-horas" role="group" aria-labelledby="encHoraT">${horas.map(h => `<button type="button" class="${h === ST.enc.hora ? 'on' : ''}" aria-pressed="${h === ST.enc.hora}" onclick="ST.enc.hora='${h}';guardar();pintarCarrito();$('#cErr').innerHTML=''">${horaBonita(h)}</button>`).join('')}</div>` : ''}
       <p class="ayuda">${horas.length ? (cerrado ? 'Ahora estamos cerrados, pero puedes dejar tu pedido encargado. ' : '') + 'Lo tenemos listo para esa hora y te avisamos cuando lo aceptemos.' : 'Para ese día ya no quedan horas. Elige otro día.'}</p>` : ''}`;
 }
+function elegirServicio(k) {
+  ST.ev.servicio = k;
+  if (k === 'bandeja') { const v = servicioEv(); if (v && !v.nB && v.tams.length) { ST.ev.tam = { [v.tams[0].id]: 1 }; } }
+  guardar(); pintarCarrito(); pintarBarra();
+}
+function fijarTam(id, n) {
+  n = Math.max(0, Math.min(50, Math.floor(+n) || 0));
+  if (numDe(n) >= 50) toast('Lo máximo son 50 por tamaño. Si necesitas más, escríbenos por WhatsApp.');
+  ST.ev.tam = { ...(ST.ev.tam || {}), [id]: n }; guardar(); vibrar(8); pintarCarrito(); pintarBarra();
+}
+const sumarTam = (id, d) => fijarTam(id, ((servicioEv() || { cuenta: {} }).cuenta[id] || 0) + d);
+function bloqueServicio() {
+  const v = servicioEv(); if (!v) return '';
+  const { s, por, platos, modo, tams, cuenta, nB, costoB } = v, op = (k, ico, t, sub) => `<button class="${modo === k ? 'on' : ''}" aria-pressed="${modo === k}" onclick="elegirServicio('${k}')">${ico}${t}<small>${sub}</small></button>`;
+  return `<label class="l">¿Cómo quieres servir la picadera frita?</label>
+    <div class="seg seg3">
+      ${op('', ICO.sarten, 'Sin servicio', 'Solo la picadera')}
+      ${tams.length ? op('bandeja', ICO.bandeja, nB > 1 ? 'Bandejas' : 'Bandeja', modo === 'bandeja' && nB ? '+ ' + dinero(costoB) : 'Elige el tamaño') : ''}
+      ${s.plato ? op('platos', ICO.plato, platos + ' plato' + (platos === 1 ? '' : 's'), '+ ' + dinero(platos * s.plato) + ' · ' + dinero(s.plato) + ' c/u') : ''}
+    </div>
+    ${modo === 'bandeja' ? `<label class="l2">¿Qué tamaño y cuántas?</label>${tams.map(t => `<div class="lin" style="align-items:center"><div class="d"><b>${esc(t.nombre)}</b><span class="num">${dinero(t.precio)} cada una${t.piezas ? ' · unas ' + t.piezas + ' piezas' : ''}</span></div>${pasoBtns(`sumarTam('${t.id}',-1)`, `sumarTam('${t.id}',1)`, cuenta[t.id], 'bandeja ' + t.nombre, `fijarTam('${t.id}',numDe(this.value))`)}</div>`).join('')}` : ''}
+    <p class="ayuda">${modo === 'platos' ? 'Cada plato lleva hasta ' + por + ' piezas.' : modo === 'bandeja' ? (nB ? 'Te entregamos la picadera en ' + nB + ' bandeja' + (nB > 1 ? 's' : '') + '.' : 'Elige al menos una bandeja.') : 'Puedes pedirla en bandeja o en platos de hasta ' + por + ' piezas (' + dinero(s.plato) + ' cada plato).'}</p>`;
+}
 function pintarCarrito() {
   const ev = $('#hoja').dataset.v === 'carritoEv', ls = lineasDe(ev);
   if (!ls.length) { cerrarHoja(); return; }
@@ -1386,6 +1425,7 @@ function pintarCarrito() {
   if (ST.ubic === undefined || (!ST.ubic && c?.ubicacion && !UBIC.quitada)) { ST.ubic = c?.ubicacion || null; UBIC.previa = !!ST.ubic; }
   ponerCarro(`
     ${ls.map(l => `<div class="lin"><img src="${esc(img(l.p))}" alt="" style="${l.p.fondo ? 'background:' + esc(l.p.fondo) : ''}"><div class="d"><b>${esc(l.nombre)}</b>${l.det ? `<span class="det">${esc(l.det)}</span>` : ''}<span class="num">${dinero(l.precio)} c/u · ${dinero(l.precio * l.cant)}</span></div>${pasoBtns(l.menos, l.mas, l.cant, l.nombre, l.fijar)}</div>`).join('')}
+    ${ev ? bloqueServicio() : ''}
     <div class="tots"><span>Total</span><span class="num">${dinero(totalDe(ev))}</span></div>
     ${!ev && usaHabito() ? botonGuardarSiempre() : ''}
     ${ev ? `<label class="l">¿Para cuándo es el evento?</label>
@@ -1524,6 +1564,7 @@ async function enviarPedido() {
   ST.nota = $('#fNota').value; guardar();
   const datos = { items: ev ? lineasEv().map(l => ({ id: l.e.id, formato: l.f, coccion: l.c, cant: l.cant })) : lineas().map(l => ({ id: l.p.id, cant: l.cant })), entrega: ST.entrega, pago: ST.pago, nota: ST.nota, web: $('#fWeb').value };
   if (ev) {
+    const sv = servicioEv(); if (sv && sv.modo) { datos.servicio = sv.modo; if (sv.modo === 'bandeja') { if (!sv.nB) return err('Elige al menos una bandeja, o quita el servicio.'); datos.bandejas = sv.cuenta; } }
     Object.assign(datos, { tipo: 'evento', fecha: $('#fFecha').value, hora: $('#fHora').value, personas: Math.floor(+$('#fPer').value) || 0 });
     if (!datos.fecha) { $('#fFecha').focus(); return err('Elige la fecha del evento.'); }
     if (datos.fecha < minFecha()) { $('#fFecha').focus(); return err('Esa fecha es muy pronto. La más cercana es el ' + fechaEv(minFecha()) + '.'); }
@@ -1546,7 +1587,7 @@ async function enviarPedido() {
   try {
     const r = await api('/pedido', datos, true);
     ST.pedidos = [{ codigo: r.codigo, token: r.token, creado: Date.now() }, ...(ST.pedidos || [])].slice(0, 20);
-    if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '' }; } else { ST.carrito = {}; ST.cuando = 'ya'; ST.enc = null; }
+    if (ev) { ST.carritoEv = {}; ST.ev = { fecha: '', hora: '', personas: '', servicio: '', tam: {} }; } else { ST.carrito = {}; ST.cuando = 'ya'; ST.enc = null; }
     ST.nota = '';
     if (ST.entrega === 'domicilio' && ST.cuenta) { if (datos.direccion) ST.cuenta.direccion = datos.direccion; ST.cuenta.referencia = datos.referencia; if (datos.ubicacion) ST.cuenta.ubicacion = datos.ubicacion; }
     delete ST.ubic; UBIC.previa = false;
@@ -1590,7 +1631,7 @@ function camposCuenta(reg, pre) {
     <div><label class="l" for="${pre}Ape">Apellido</label><input class="in" id="${pre}Ape" autocomplete="family-name" autocapitalize="words" maxlength="30" placeholder="Ej.: Gómez"></div></div>` : ''}
     <label class="l" for="${pre}Tel">Teléfono (WhatsApp)</label><input class="in num" id="${pre}Tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
     <label class="l" for="${pre}Cla">Contraseña</label><div class="cla"><input class="in" id="${pre}Cla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}"><button type="button" onclick="verClave('${pre}Cla',this)" aria-pressed="false">Mostrar</button></div>
-    ${reg && MENU && MENU.sms ? `<p class="ayuda sms-nota">${ICO.chat}Te mandaremos un código por SMS para confirmar que el número es tuyo.</p>` : ''}
+    ${reg && MENU && MENU.sms ? `<p class="ayuda sms-nota">${ICO.chat}Te mandaremos un código por ${MENU.canal==='whatsapp'?'WhatsApp':'SMS'} para confirmar que el número es tuyo.</p>` : ''}
     ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p><p class="ayuda">Al crear tu cuenta aceptas nuestra <a href="privacidad.html" style="color:var(--vino);font-weight:800">política de privacidad</a>.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
     <div id="${pre}Err"></div>`;
 }
@@ -1627,6 +1668,10 @@ function abrirCuenta(para, modo) {
   setTimeout(() => (reg ? $('#aNom') : $('#aTel'))?.focus(), 80);
   enterEnvia($('#hoja'), '#aBtn');
 }
+function dispositivo() {
+  try { let d = localStorage.getItem('er_disp'); if (!d || d.length < 16) { d = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('er_disp', d); } return d; }
+  catch (e) { return ''; }
+}
 async function enviarCuenta(modo, para, pre = 'a') {
   const $f = k => $('#' + pre + k);
   const err = m => { $f('Err').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; };
@@ -1640,8 +1685,8 @@ async function enviarCuenta(modo, para, pre = 'a') {
   if (!clave) { $f('Cla').focus(); return err('Escribe tu contraseña.'); }
   const b = $f('Btn'), txtB = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Un momento…';
   try {
-    const r = await api(modo === 'registro' ? '/cuenta/registro' : '/cuenta/entrar', { nombre, tel, clave });
-    if (r.verificar) { b.disabled = false; b.innerHTML = txtB; return pedirCodigo({ nombre, tel, clave, para, pre }, r); }
+    const r = await api(modo === 'registro' ? '/cuenta/registro' : '/cuenta/entrar', { nombre, tel, clave, disp: dispositivo() });
+    if (r.verificar) { b.disabled = false; b.innerHTML = txtB; return pedirCodigo({ nombre, tel, clave, para, pre, modo }, r); }
     entroCuenta(r, modo, para);
   } catch (e) { b.disabled = false; b.innerHTML = txtB; err(e.message); }
 }
@@ -1666,12 +1711,12 @@ function entroCuenta(r, modo, para) {
 let VERIF = null;
 function pedirCodigo(datos, r) {
   VERIF = { ...datos, hasta: Date.now() + (r.espera || 60) * 1000 };
-  abrirHoja('codigo', 'Confirma tu número', `<div class="cod-h"><span class="cod-i">${ICO.chat}</span><p>Te mandamos un <b>código de 6 números por SMS</b> al <b class="num">${telBonito(datos.tel)}</b>. Escríbelo aquí para crear tu cuenta.</p></div>
+  abrirHoja('codigo', 'Confirma tu número', `<div class="cod-h"><span class="cod-i">${ICO.chat}</span><p>Te mandamos un <b>código de 6 números por ${MENU && MENU.canal==='whatsapp'?'WhatsApp':'SMS'}</b> al <b class="num">${telBonito(datos.tel)}</b>. Escríbelo aquí para ${VERIF.modo === 'entrar' ? 'entrar a tu cuenta' : 'crear tu cuenta'}.</p></div>
     <label class="l" for="cCod">Código</label>
     <input class="in num cod-in" id="cCod" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="······" aria-describedby="cErr" oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===6)confirmarCodigo()">
     <div id="cErr"></div>
     <p class="ayuda cod-re" id="cRe" aria-live="polite"></p>`,
-    `<button class="cta" id="cBtn" onclick="confirmarCodigo()">Confirmar y crear cuenta</button>
+    `<button class="cta" id="cBtn" onclick="confirmarCodigo()">${VERIF.modo === 'entrar' ? 'Confirmar y entrar' : 'Confirmar y crear cuenta'}</button>
      <p style="text-align:center;margin:10px 0 0"><button class="link" onclick="cambiarNumero()">Cambiar número</button></p>`);
   pintarReenviar();
   setTimeout(() => $('#cCod')?.focus(), 80);
@@ -1687,7 +1732,7 @@ function pintarReenviar() {
 async function reenviarCodigo(b) {
   b.disabled = true; $('#cErr').innerHTML = '';
   try {
-    const r = await api('/cuenta/registro', { nombre: VERIF.nombre, tel: VERIF.tel, clave: VERIF.clave });
+    const r = await api(VERIF.modo === 'entrar' ? '/cuenta/entrar' : '/cuenta/registro', { nombre: VERIF.nombre, tel: VERIF.tel, clave: VERIF.clave, disp: dispositivo() });
     VERIF.hasta = Date.now() + (r.espera || 60) * 1000;
     toast(r.yaEnviado ? 'Espera un momento para pedir otro código' : 'Te mandamos un código nuevo');
     $('#cCod').value = ''; $('#cCod').focus();
@@ -1700,19 +1745,20 @@ async function confirmarCodigo() {
   if (cod.length < 6) { i.focus(); $('#cErr').innerHTML = '<div class="error" role="alert">Escribe los 6 números del código.</div>'; return; }
   const t = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Revisando…'; $('#cErr').innerHTML = '';
   try {
-    const r = await api('/cuenta/registro', { nombre: VERIF.nombre, tel: VERIF.tel, clave: VERIF.clave, codigo: cod });
+    const r = await api(VERIF.modo === 'entrar' ? '/cuenta/entrar' : '/cuenta/registro', { nombre: VERIF.nombre, tel: VERIF.tel, clave: VERIF.clave, codigo: cod, disp: dispositivo() });
     const v = VERIF; VERIF = null; clearTimeout(pintarReenviar.t);
     vibrar(20); cerrarHoja();
-    entroCuenta(r, 'registro', v.para);
+    entroCuenta(r, v.modo === 'entrar' ? 'entrar' : 'registro', v.para);
   } catch (e) { b.disabled = false; b.innerHTML = t; $('#cErr').innerHTML = `<div class="error" role="alert">${esc(e.message)}</div>`; i.select(); }
 }
 function cambiarNumero() {
   const v = VERIF; VERIF = null; clearTimeout(pintarReenviar.t);
   cerrarHoja(); if (!v) return;
-  if (v.pre === 'a') abrirCuenta(v.para, 'registro');
+  if (v.pre === 'a') abrirCuenta(v.para, v.modo === 'entrar' ? 'entrar' : 'registro');
   setTimeout(() => {
     const f = k => $('#' + v.pre + k), [nom, ...ape] = v.nombre.split(' ');
-    if (f('Nom') && !f('Nom').value) { f('Nom').value = nom; f('Ape').value = ape.join(' '); f('Cla').value = v.clave; }
+    if (v.modo === 'entrar') { if (f('Cla') && !f('Cla').value) f('Cla').value = v.clave; if (f('Tel') && !f('Tel').value) f('Tel').value = v.tel; }
+    else if (f('Nom') && !f('Nom').value) { f('Nom').value = nom; f('Ape').value = ape.join(' '); f('Cla').value = v.clave; }
     f('Tel')?.focus(); f('Tel')?.select();
   }, 120);
 }
@@ -2468,7 +2514,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.36', nombre: 'Código por SMS' };
+const VERSION_PEDIR = { num: '1.37', nombre: 'Servicio para picaderas fritas' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

@@ -1514,8 +1514,26 @@ function cargar() {
     if (!d.config.dib2d) { d.config.estiloImg = '2d'; d.config.dib2d = true; } /* el dueño pidió los productos en 2D */
     /* Empanadas Real no vende refresco: se quita una sola vez (las ventas pasadas se conservan) */
     if (!d.config.sinRefresco) { d.productos = d.productos.filter(x => !/^refrescos?$/i.test(x.nombre.trim())); d.config.sinRefresco = true; }
+    cargarBocadinos(d);
     return d; } } catch (e) {}
-  return datosIniciales();
+  const nuevo = datosIniciales(); cargarBocadinos(nuevo); return nuevo;
+}
+/* Bocadiños para eventos: se crean una sola vez, por unidad (crudo RD$30, frito RD$35). Después se editan en Inventario → Para eventos */
+/* Servicio de la picadera frita en eventos: bandeja (pequeña, mediana o grande; por ahora RD$100 cada una) o platos a RD$5 (hasta 4 piezas cada uno) */
+const SERVICIO_EVENTO = { tamanos: [{ id: 'pequena', nombre: 'Pequeña', precio: 100 }, { id: 'mediana', nombre: 'Mediana', precio: 100 }, { id: 'grande', nombre: 'Grande', precio: 100 }], plato: 5, piezas: 4 };
+/* Precios del servicio: los que el dueño puso en Ajustes, o los de arranque */
+function servicioEvento() {
+  const g = S.config.tienda && S.config.tienda.eventos && S.config.tienda.eventos.servicio;
+  return g && g.tamanos && g.tamanos.length ? g : SERVICIO_EVENTO;
+}
+function cargarBocadinos(d) {
+  if (d.config.bocadinos) return;
+  const nombres = ['Empanadas pequeñas', 'Bollitos pequeños', 'Kipes pequeños', 'Pastelitos', 'Albóndigas', 'Pollo empanizado', 'Empanadas pequeñas de harina'];
+  for (const nombre of nombres) {
+    if (d.eventos.some(e => e.nombre.trim().toLowerCase() === nombre.toLowerCase())) continue;
+    d.eventos.push({ id: uid(), nombre, desc: 'Bocadiño para picar. Se vende por unidad.', foto: '', dibujo: '', plato: { piezas: 1, frita: 35, cruda: 30 }, bandeja: null, activo: true });
+  }
+  d.config.bocadinos = true;
 }
 let S = cargar();
 function guardar() {
@@ -4315,6 +4333,13 @@ function ajustesTienda() {
       <select class="in" id="tEvAnt">${[0, 1, 2, 3, 5, 7].map(n => `<option value="${n}" ${((t.eventos && t.eventos.anticipacion != null) ? t.eventos.anticipacion : 1) === n ? 'selected' : ''}>${n ? n + ' día' + (n > 1 ? 's' : '') + ' antes' : 'El mismo día'}</option>`).join('')}</select>
       <label class="f" for="tEvNota">Nota para los clientes <span class="muted" style="font-weight:500">(opcional)</span></label><input class="in" id="tEvNota" maxlength="200" value="${esc((t.eventos && t.eventos.nota) || '')}" placeholder="Ej: Para pedidos de más de 5 bandejas, escríbenos por WhatsApp">
       <p class="small muted">Los pedidos para eventos entran aunque la tienda esté cerrada en ese momento, porque son para otro día.</p>
+      ${(sv => `<h4 style="margin:18px 0 4px">Servicio de la picadera frita</h4>
+      <p class="small muted" style="margin-top:0">Si el cliente pide picadera frita, puede elegir una <b>bandeja</b> (tres tamaños) o <b>platos</b>. Aquí pones lo que cobras por eso.</p>
+      ${sv.tamanos.map((x, i) => `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;margin-top:8px"><div><label class="f" for="tSv${i}n">Bandeja</label><input class="in" id="tSv${i}n" maxlength="20" value="${esc(x.nombre)}"></div>
+        <div><label class="f" for="tSv${i}p">Precio</label><input class="in num" id="tSv${i}p" type="number" min="0" step="any" inputmode="decimal" value="${x.precio}"></div>
+        <div><label class="f" for="tSv${i}z">Piezas <span class="muted" style="font-weight:500">(opcional)</span></label><input class="in num" id="tSv${i}z" type="number" min="0" inputmode="numeric" value="${x.piezas || ''}" placeholder="Ej: 50"></div></div>`).join('')}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><div><label class="f" for="tSvPl">Precio de cada plato</label><input class="in num" id="tSvPl" type="number" min="0" step="any" inputmode="decimal" value="${sv.plato}"></div>
+        <div><label class="f" for="tSvPz">Piezas por plato (hasta)</label><input class="in num" id="tSvPz" type="number" min="1" max="50" inputmode="numeric" value="${sv.piezas}"></div></div>`)(servicioEvento())}
     </div>
     <div style="max-width:720px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px"><button class="btn vino big" onclick="guardarTienda()">Guardar y publicar</button><a class="btn line big" href="${URL_PEDIR}" target="_blank" rel="noopener">Ver mi página</a></div>
     ${tarjetaAdmin()}${tarjetaDelivery()}${tarjetaBoveda()}<div style="height:30px"></div>`;
@@ -4330,7 +4355,10 @@ async function guardarTienda() {
   t.horario = hor;
   t.banco = v('tBanco'); t.tipoCuenta = v('tTipo'); t.cuenta = v('tCta'); t.titular = v('tTit'); t.whatsapp = v('tWa').replace(/\D/g, '');
   t.ocultos = S.productos.filter(p => !$('#tP-' + p.id)?.checked).map(p => p.id);
-  t.eventos = { on: $('#tEv').checked, anticipacion: +$('#tEvAnt').value || 0, nota: v('tEvNota') };
+  const base = servicioEvento();
+  t.eventos = { on: $('#tEv').checked, anticipacion: +$('#tEvAnt').value || 0, nota: v('tEvNota'),
+    servicio: { tamanos: base.tamanos.map((x, i) => ({ id: x.id, nombre: v('tSv' + i + 'n') || x.nombre, precio: Math.max(0, num(v('tSv' + i + 'p'))), piezas: Math.max(0, Math.round(num(v('tSv' + i + 'z')))) || 0 })),
+      plato: Math.max(0, num(v('tSvPl'))), piezas: Math.max(1, Math.min(50, Math.round(num(v('tSvPz'))) || 4)) } };
   if (t.eventos.on && !(S.eventos || []).some(e => e.activo !== false)) toast('Eventos activados. Crea tus picaderas en Inventario → Para eventos.');
   guardar();
   if (await publicarMenu(true)) toast('Guardado y publicado en tu página');
@@ -4376,7 +4404,7 @@ async function publicarMenu(avisar) {
     }
     const cfg = { negocio: S.config.negocio, moneda: S.config.moneda, decimales: S.config.decimales, abierto: !!t.abierto, horario: t.horario, manual: autoOn(t) && t.manual && t.manual.hasta > Date.now() ? t.manual : null, recoger: t.recoger !== false, domicilio: t.domicilio !== false,
       notaDomicilio: t.notaDomicilio || '', direccionLocal: t.direccionLocal || '', banco: t.banco || '', tipoCuenta: t.tipoCuenta || '', cuenta: t.cuenta || '', titular: t.titular || '', whatsapp: t.whatsapp || '8095564484',
-      eventos: t.eventos && t.eventos.on ? { on: true, anticipacion: t.eventos.anticipacion || 0, nota: t.eventos.nota || '' } : null };
+      eventos: t.eventos && t.eventos.on ? { on: true, anticipacion: t.eventos.anticipacion || 0, nota: t.eventos.nota || '', servicio: servicioEvento() } : null };
     try {
       let r = await waApi('/menu', { config: cfg, productos, eventos, imagenes });
       if (r.faltanImagenes && r.faltanImagenes.length) { /* el servidor perdió alguna foto: se reenvían */
@@ -4394,7 +4422,7 @@ function firmaMenu() {
   const t = S.config.tienda; if (!t) return '';
   const { abiertoCambio, manual, ...tt } = t;
   return hashTxt(JSON.stringify([tt, S.config.negocio, S.config.moneda, S.productos.map(p => [p.id, p.nombre, p.precio, catDe(p), p.stock != null && p.stock <= 0, p.foto ? hashTxt(p.foto) : dibujoDe(p)]),
-    (S.eventos || []).map(e => [e.id, e.nombre, e.desc, e.plato, e.bandeja, e.activo, e.foto ? hashTxt(e.foto) : dibujoDe(e)])]));
+    (S.eventos || []).map(e => [e.id, e.nombre, e.desc, e.plato, e.bandeja, e.activo, e.foto ? hashTxt(e.foto) : dibujoDe(e)]), servicioEvento()]));
 }
 /* Si cambias un producto o un precio, la página se actualiza sola */
 function quizasPublicar() {
@@ -5155,7 +5183,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.34', nombre: 'Gastos del delivery en Pedidos en línea' };
+const VERSION = { num: '1.35', nombre: 'Bocadiños y servicio para eventos' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
