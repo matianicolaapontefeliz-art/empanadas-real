@@ -1,7 +1,7 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.35';
+const CACHE = 'empanadas-real-1.36';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',
@@ -45,6 +45,8 @@ self.addEventListener('push', e => {
     });
   })());
 });
+/* Un aviso solo puede abrir páginas de esta misma app: si trajera un enlace externo, se ignora */
+const urlPropia = u => { try { const x = new URL(u, self.registration.scope); return x.origin === self.location.origin && x.pathname.startsWith(new URL(self.registration.scope).pathname) ? x.href : new URL(self.registration.scope).href; } catch (e) { return new URL(self.registration.scope).href; } };
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = new URL((e.notification.data || {}).url || './?vista=enlinea', self.registration.scope).href;
@@ -52,6 +54,6 @@ self.addEventListener('notificationclick', e => {
     const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const c = cs.find(x => !new URL(x.url).pathname.includes('/pedir/'));
     if (c) { await c.focus(); c.postMessage({ tipo: (e.notification.data || {}).version ? 'abrir-version' : 'abrir-enlinea' }); return; }
-    await self.clients.openWindow(url);
+    await self.clients.openWindow(urlPropia(url));
   })());
 });

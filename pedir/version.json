@@ -1,12 +1,20 @@
 {
-  "version": "1.38",
-  "nombre": "Más seguridad",
+  "version": "1.39",
+  "nombre": "Avisos más seguros",
   "fecha": "2026-12-18",
   "novedades": [
-    "Más seguridad: se cerraron dos huecos que un cliente malicioso podía usar contra el panel del administrador y del delivery.",
-    "Los botones de «Cómo llegar» solo abren enlaces reales de Google Maps."
+    "Los avisos del teléfono ahora solo pueden abrir páginas de la propia app."
   ],
   "historial": [
+    {
+      "version": "1.38",
+      "nombre": "Más seguridad",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Más seguridad: se cerraron dos huecos que un cliente malicioso podía usar contra el panel del administrador y del delivery.",
+        "Los botones de «Cómo llegar» solo abren enlaces reales de Google Maps."
+      ]
+    },
     {
       "version": "1.37",
       "nombre": "Términos y condiciones",
