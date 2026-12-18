@@ -310,6 +310,9 @@ textarea.in{min-height:76px;resize:vertical}
 .enc-dias button.on small{color:var(--vino-o)}
 .enc-otra{margin-top:8px;display:block;-webkit-appearance:none;appearance:none;text-align:left}
 .ayuda{font-size:13px;color:var(--suave);margin-top:6px}
+.acepto{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;line-height:1.45;color:var(--tinta2);font-weight:600;cursor:pointer}
+.acepto input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--vino)}
+.acepto a{color:var(--vino);font-weight:800}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{border:1.5px solid var(--borde);background:#fff;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;color:var(--tinta2);transition:border-color .18s,background .18s,color .18s,transform .12s var(--press)}
 .seg button small{font-weight:600;color:var(--suave);font-size:12.5px}
@@ -1263,7 +1266,7 @@ function pintarPie() {
   if (!MENU) return;
   pintarWa();
   const formas = [MENU.recoger && 'recoges en el local', MENU.domicilio && 'te lo llevamos a domicilio'].filter(Boolean).join(' o ');
-  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}<span class="ver-app">Haz tu pedido · versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></span><span class="legal"><a href="privacidad.html">Política de privacidad</a><a href="borrar-cuenta.html">Borrar mi cuenta</a></span>`;
+  $('#pie').innerHTML = `${formas ? formas[0].toUpperCase() + formas.slice(1) + '.' : ''}${MENU.direccionLocal ? '<br>' + esc(MENU.direccionLocal) : ''}${MENU.whatsapp ? `<br>¿Dudas? <a href="https://wa.me/${waNum(MENU.whatsapp)}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>` : ''}${yaInstalada() ? '' : `<br><button class="inst-pie" onclick="abrirInstalar()">${ICO.bajar}Instala la app en tu teléfono</button>`}<span class="ver-app">Haz tu pedido · versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></span><span class="legal"><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Política de privacidad</a><a href="borrar-cuenta.html">Borrar mi cuenta</a></span>`;
 }
 /* Qué se ve: la tienda, el seguimiento de un pedido o el panel del administrador */
 const sinCuenta = () => !ST.cuenta || !ST.token;
@@ -1591,7 +1594,7 @@ function camposCuenta(reg, pre) {
     <label class="l" for="${pre}Tel">Teléfono (WhatsApp)</label><input class="in num" id="${pre}Tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="809-000-0000">
     <label class="l" for="${pre}Cla">Contraseña</label><div class="cla"><input class="in" id="${pre}Cla" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" maxlength="100" placeholder="${reg ? '6 caracteres o más' : ''}"><button type="button" onclick="verClave('${pre}Cla',this)" aria-pressed="false">Mostrar</button></div>
     ${reg && MENU && MENU.sms ? `<p class="ayuda sms-nota">${ICO.chat}Te mandaremos un código por SMS para confirmar que el número es tuyo.</p>` : ''}
-    ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p><p class="ayuda">Al crear tu cuenta aceptas nuestra <a href="privacidad.html" style="color:var(--vino);font-weight:800">política de privacidad</a>.</p>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
+    ${reg ? '<p class="ayuda">Guárdala bien: la necesitas para entrar desde otro teléfono.</p><label class="acepto" for="${pre}Acepto"><input type="checkbox" id="${pre}Acepto"><span>Tengo 18 años o más y acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span></label>' : `<p class="ayuda">¿Olvidaste tu contraseña? ${MENU && MENU.whatsapp ? `<a href="https://wa.me/${waNum(MENU.whatsapp)}?text=${encodeURIComponent('Hola, olvidé la contraseña de mi cuenta para hacer pedidos.')}" target="_blank" rel="noopener" style="color:var(--vino);font-weight:800">Escríbenos por WhatsApp</a> y te damos una nueva.` : 'Escríbenos por WhatsApp y te damos una nueva.'}</p>`}
     <div id="${pre}Err"></div>`;
 }
 function verClave(id, b) { const i = $('#' + id), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); }
@@ -1638,6 +1641,7 @@ async function enviarCuenta(modo, para, pre = 'a') {
   if (tel.length < 10) { $f('Tel').focus(); return err('Escribe tu número completo (10 números).'); }
   if (modo === 'registro' && clave.length < 6) { $f('Cla').focus(); return err('La contraseña debe tener 6 caracteres o más.'); }
   if (!clave) { $f('Cla').focus(); return err('Escribe tu contraseña.'); }
+  if (modo === 'registro' && !$f('Acepto')?.checked) { $f('Acepto')?.focus(); return err('Para crear tu cuenta marca que tienes 18 años o más y aceptas los términos y la política de privacidad.'); }
   const b = $f('Btn'), txtB = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Un momento…';
   try {
     const r = await api(modo === 'registro' ? '/cuenta/registro' : '/cuenta/entrar', { nombre, tel, clave });
@@ -1726,7 +1730,7 @@ async function abrirMiCuenta() {
     ${filaAvisos()}
     <label class="l">Mis compras</label><div class="hist" id="hist"><div class="esq" style="aspect-ratio:auto;height:60px"></div></div>`,
     `${!c.admin && !c.delivery && linkWa() ? `<a class="cta sec2" href="${esc(linkWa())}" target="_blank" rel="noopener" style="margin-bottom:10px">${ICO.wa}Escríbenos por WhatsApp</a>` : ''}<button class="cta sec2" onclick="salir()">Salir de mi cuenta</button><p class="ver-app" style="text-align:center">Versión ${VERSION_PEDIR.num} · <button class="link" onclick="buscarVersion(true)">Buscar actualización</button></p>
-     <div class="legal"><a href="privacidad.html">Política de privacidad</a>${c.admin ? '' : '<button class="link" onclick="abrirBorrarCuenta()">Borrar mi cuenta</button>'}</div>`);
+     <div class="legal"><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Política de privacidad</a>${c.admin ? '' : '<button class="link" onclick="abrirBorrarCuenta()">Borrar mi cuenta</button>'}</div>`);
   try {
     const r = await api('/cuenta', null, true);
     ST.cuenta = r.cuenta; guardar(); pintarCuenta(); pintarAdminBar();
@@ -2468,7 +2472,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.36', nombre: 'Código por SMS' };
+const VERSION_PEDIR = { num: '1.37', nombre: 'Términos y condiciones' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
