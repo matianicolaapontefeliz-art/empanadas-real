@@ -1,12 +1,21 @@
 {
-  "version": "1.38",
-  "nombre": "Bocadiños y servicio para eventos",
+  "version": "1.39",
+  "nombre": "Picaderas en la venta y en el menú",
   "fecha": "2026-12-18",
   "novedades": [
-    "Se cargan solos los bocadiños para eventos: empanadas, bollitos, kipes, pastelitos, albóndigas, pollo empanizado y empanadas de harina.",
-    "Ajustes → Pedidos para eventos: cambias el precio de las bandejas (pequeña, mediana, grande) y de los platos."
+    "Las picaderas (empanadas, bollitos, kipes, pastelitos, albóndigas y pollo empanizado) ya están como productos: se venden en Vender y salen en el Menú de la página.",
+    "Precio de arranque RD$35 cada una; lo cambias en Inventario."
   ],
   "historial": [
+    {
+      "version": "1.38",
+      "nombre": "Bocadiños y servicio para eventos",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Se cargan solos los bocadiños para eventos: empanadas, bollitos, kipes, pastelitos, albóndigas, pollo empanizado y empanadas de harina.",
+        "Ajustes → Pedidos para eventos: cambias el precio de las bandejas (pequeña, mediana, grande) y de los platos."
+      ]
+    },
     {
       "version": "1.37",
       "nombre": "Bandeja más segura",
