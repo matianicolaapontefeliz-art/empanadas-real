@@ -1,11 +1,19 @@
 {
-  "version": "1.39",
-  "nombre": "Avisos más seguros",
+  "version": "1.40",
+  "nombre": "Fotos más seguras",
   "fecha": "2026-12-18",
   "novedades": [
-    "Los avisos del teléfono ahora solo pueden abrir páginas de la propia app."
+    "Las fotos de facturas del delivery ahora deben ser imágenes de máximo 30 MB, para que el teléfono no se trabe."
   ],
   "historial": [
+    {
+      "version": "1.39",
+      "nombre": "Avisos más seguros",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Los avisos del teléfono ahora solo pueden abrir páginas de la propia app."
+      ]
+    },
     {
       "version": "1.38",
       "nombre": "Más seguridad",

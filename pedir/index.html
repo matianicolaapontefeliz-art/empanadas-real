@@ -2213,6 +2213,9 @@ function elegirFotoGasto(camara) {
 /* La foto se achica en el teléfono (lado largo 1400 px, JPEG) antes de subirla */
 function achicarFoto(file) {
   return new Promise((ok, mal) => {
+    /* Antes de leerla entera en la memoria del teléfono: tiene que ser una imagen y no pasar de 30 MB */
+    if (!/^image\//.test(file.type || '')) return mal(new Error('Ese archivo no es una foto. Elige una imagen.'));
+    if (file.size > 30 * 1024 * 1024) return mal(new Error('Esa foto es demasiado pesada. Prueba con otra o saca la foto de nuevo.'));
     const fr = new FileReader();
     fr.onerror = () => mal(new Error('No pudimos abrir esa foto. Prueba con otra.'));
     fr.onload = () => {
@@ -2478,7 +2481,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.39', nombre: 'Avisos más seguros' };
+const VERSION_PEDIR = { num: '1.40', nombre: 'Fotos más seguras' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
