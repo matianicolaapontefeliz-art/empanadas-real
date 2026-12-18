@@ -3,3 +3,14 @@ whatsapp-servidor/
 .impeccable/
 *.antes-de-*.html
 logo-propuestas.html
+
+# Secretos y claves: nunca deben subirse (este repositorio es público)
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+*.p12
+wrangler.toml
+node_modules/
+*.log

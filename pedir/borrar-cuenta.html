@@ -70,6 +70,8 @@ async function borrar() {
     await pedir('/cuenta/borrar', { clave }, s.token);
     /* Si en este mismo teléfono estaba abierta esa cuenta, se olvida también aquí */
     try { const st = JSON.parse(localStorage.getItem('er_cliente_v1') || 'null'); if (st && st.cuenta && String(st.cuenta.tel).replace(/\D/g, '').endsWith(tel.slice(-10))) localStorage.removeItem('er_cliente_v1'); } catch (e) {}
+    /* También se cancelan los avisos de este teléfono: la cuenta ya no existe */
+    try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
     $('tel').value = ''; $('cla').value = '';
     b.textContent = 'Cuenta borrada';
     decir('Listo: tu cuenta fue borrada. Gracias por haber pedido con nosotros.', true);
