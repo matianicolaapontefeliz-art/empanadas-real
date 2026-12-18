@@ -1,11 +1,19 @@
 {
-  "version": "1.41",
-  "nombre": "Salir sin dejar rastro",
+  "version": "1.42",
+  "nombre": "Menú más seguro",
   "fecha": "2026-12-18",
   "novedades": [
-    "Al tocar «Salir de mi cuenta» se borran del teléfono tus pedidos, tu ubicación y tus datos guardados, para que nadie más los vea en un teléfono compartido."
+    "El menú ahora revisa los colores de fondo de los productos antes de mostrarlos."
   ],
   "historial": [
+    {
+      "version": "1.41",
+      "nombre": "Salir sin dejar rastro",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Al tocar «Salir de mi cuenta» se borran del teléfono tus pedidos, tu ubicación y tus datos guardados, para que nadie más los vea en un teléfono compartido."
+      ]
+    },
     {
       "version": "1.40",
       "nombre": "Fotos más seguras",

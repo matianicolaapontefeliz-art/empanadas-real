@@ -792,6 +792,10 @@ const WA_EMPRESA = '8095564484';
 function normalizar(m) {
   if (!String(m.whatsapp || '').replace(/\D/g, '') || String(m.whatsapp).replace(/\D/g, '') === '8098714484') m.whatsapp = WA_EMPRESA;
   const ok = x => x && /^[\w.-]{1,80}$/.test(x.id);
+  /* El «fondo» de cada producto va dentro de un style: solo colores y degradados simples (nada de url(), @import ni expression) */
+  const fondoOk = f => typeof f === 'string' && /^[\w#%.,()\s\/-]{1,120}$/.test(f) && !/url|expression|import|@/i.test(f);
+  const limpiar = x => { if (x && x.fondo && !fondoOk(x.fondo)) delete x.fondo; return x; };
+  (m.productos || []).forEach(limpiar); ((m.eventos && m.eventos.productos) || []).forEach(limpiar);
   m.productos = (m.productos || []).filter(ok);
   if (m.eventos) { m.eventos.productos = (m.eventos.productos || []).filter(ok).filter(e => opcionesDe(e).length); if (!m.eventos.productos.length) m.eventos = null; }
   return m;
@@ -2484,7 +2488,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.41', nombre: 'Salir sin dejar rastro' };
+const VERSION_PEDIR = { num: '1.42', nombre: 'Menú más seguro' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;
