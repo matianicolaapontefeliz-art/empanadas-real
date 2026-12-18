@@ -1535,9 +1535,9 @@ async function enviarPedido() {
   const ev = $('#hoja').dataset.v === 'carritoEv', b = $('#btnEnviar');
   const err = m => { $('#cErr').innerHTML = `<div class="error" role="alert">${esc(m)}</div>`; $('#cErr').scrollIntoView({ block: 'nearest', behavior: MOV ? 'smooth' : 'auto' }); };
   ST.nota = $('#fNota').value; guardar();
-  const datos = { items: ev ? lineasEv().map(l => ({ id: l.e.id, formato: l.f, coccion: l.c, cant: l.cant })) : lineas().map(l => ({ id: l.p.id, cant: l.cant })), entrega: ST.entrega, pago: ST.pago, nota: ST.nota, web: $('#fWeb').value };
+  const datos = { items: ev ? lineasEv().map(l => ({ id: l.e.id, formato: l.f, coccion: l.c, cant: l.cant })) : lineas().map(l => ({ id: l.p.id, cant: l.cant })), entrega: ST.entrega, pago: ST.pago, nota: String(ST.nota || '').slice(0, 300), web: $('#fWeb').value };
   if (ev) {
-    Object.assign(datos, { tipo: 'evento', fecha: $('#fFecha').value, hora: $('#fHora').value, personas: Math.floor(+$('#fPer').value) || 0 });
+    Object.assign(datos, { tipo: 'evento', fecha: $('#fFecha').value, hora: $('#fHora').value, personas: Math.min(5000, Math.max(0, Math.floor(+$('#fPer').value) || 0)) });
     if (!datos.fecha) { $('#fFecha').focus(); return err('Elige la fecha del evento.'); }
     if (datos.fecha < minFecha()) { $('#fFecha').focus(); return err('Esa fecha es muy pronto. La más cercana es el ' + fechaEv(minFecha()) + '.'); }
     if (!datos.hora) { $('#fHora').focus(); return err('Elige la hora en que lo necesitas.'); }
@@ -1550,8 +1550,8 @@ async function enviarPedido() {
   }
   if (ST.entrega === 'domicilio') {
     if (UBIC.buscando) return err('Espera un momento: todavía estamos buscando tu ubicación.');
-    datos.referencia = ($('#fRef')?.value || '').trim();
-    datos.direccion = ST.ubic ? '' : ($('#fDir')?.value || '').trim();
+    datos.referencia = ($('#fRef')?.value || '').trim().slice(0, 150);
+    datos.direccion = ST.ubic ? '' : ($('#fDir')?.value || '').trim().slice(0, 200);
     if (!ST.ubic && datos.direccion.length < 6) { $('#fDir')?.focus(); return err('Toca «Usar mi ubicación actual» o escribe la dirección de entrega.'); }
     if (ST.ubic) datos.ubicacion = ST.ubic.lat != null ? { lat: ST.ubic.lat, lng: ST.ubic.lng, prec: ST.ubic.prec } : { link: ST.ubic.link };
   }
@@ -2298,9 +2298,10 @@ async function enviarGasto() {
   if (String(v.negocio).trim().length < 2) { $('#gNeg').focus(); return err('Escribe el nombre de la factura (dónde compraste).'); }
   if (!v.fecha || v.fecha > hoyCli()) { $('#gFecha').focus(); return err('Revisa la fecha de la compra.'); }
   if (!(total > 0)) { $('#gTotal').focus(); return err('Escribe el total de la factura.'); }
+  if (!Number.isFinite(total) || total > 5000000) { $('#gTotal').focus(); return err('Ese total parece muy grande. Revísalo.'); }
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Enviando…';
   try {
-    await api('/reparto/gasto', { id: G.id, negocio: v.negocio.trim(), fecha: v.fecha, total, categoria: v.categoria, nota: v.nota.trim() }, true);
+    await api('/reparto/gasto', { id: G.id, negocio: v.negocio.trim().slice(0, 80), fecha: v.fecha, total, categoria: v.categoria, nota: String(v.nota || '').trim().slice(0, 300) }, true);
     GASTO = null; cerrarHoja(); vibrar(30); toast('Gasto enviado. El administrador lo va a revisar.');
     if (REP) REP.tab = 'gastos';
     cargarReparto();
@@ -2488,7 +2489,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 });
 
 /* ============ Versiones: aviso para actualizar ============ */
-const VERSION_PEDIR = { num: '1.42', nombre: 'Menú más seguro' };
+const VERSION_PEDIR = { num: '1.43', nombre: 'Límites en los pedidos' };
 const numVer = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const esMasNueva = (a, b) => { const x = numVer(a), y = numVer(b); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let NUEVA = null;

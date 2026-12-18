@@ -1,11 +1,19 @@
 {
-  "version": "1.42",
-  "nombre": "Menú más seguro",
+  "version": "1.43",
+  "nombre": "Límites en los pedidos",
   "fecha": "2026-12-18",
   "novedades": [
-    "El menú ahora revisa los colores de fondo de los productos antes de mostrarlos."
+    "Los pedidos y los gastos tienen límites razonables (personas, total, largo de los textos) para evitar errores y abusos."
   ],
   "historial": [
+    {
+      "version": "1.42",
+      "nombre": "Menú más seguro",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "El menú ahora revisa los colores de fondo de los productos antes de mostrarlos."
+      ]
+    },
     {
       "version": "1.41",
       "nombre": "Salir sin dejar rastro",
