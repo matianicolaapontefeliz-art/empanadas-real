@@ -1,11 +1,19 @@
 {
-  "version": "1.43",
-  "nombre": "Límites en los pedidos",
+  "version": "1.44",
+  "nombre": "Arreglo al crear cuenta",
   "fecha": "2026-12-18",
   "novedades": [
-    "Los pedidos y los gastos tienen límites razonables (personas, total, largo de los textos) para evitar errores y abusos."
+    "Arreglamos la casilla de aceptar los términos al crear una cuenta: ahora se puede marcar y la cuenta se crea con normalidad."
   ],
   "historial": [
+    {
+      "version": "1.43",
+      "nombre": "Límites en los pedidos",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Los pedidos y los gastos tienen límites razonables (personas, total, largo de los textos) para evitar errores y abusos."
+      ]
+    },
     {
       "version": "1.42",
       "nombre": "Menú más seguro",
