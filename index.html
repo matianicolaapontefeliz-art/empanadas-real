@@ -755,6 +755,22 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 .bot-in-d{display:flex;align-items:center;gap:6px}
 .bot-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3e0d6;background:#fff;color:#5e5d59;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer}
 .bot-pill.on{background:#e8f5ec;border-color:#b7dfc3;color:#166534}
+.btn.on{background:#d97757;color:#fff}
+#llamada{border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;position:fixed;inset:0;z-index:99999;background:#1f1e1d;color:#faf9f5;padding:24px;text-align:center}
+#llamada[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#llamada::backdrop{background:#1f1e1d}
+#llamada .ll-n{font-size:22px;font-weight:600}#llamada .ll-t{opacity:.7;font-variant-numeric:tabular-nums}
+#llamada .ll-orb{width:140px;height:140px;border-radius:50%;border:0;background:#d97757;color:#fff;display:grid;place-items:center;cursor:pointer;margin:18px 0;transition:transform .2s}
+#llamada[data-est=escuchando] .ll-orb{animation:llPulso 1.6s ease-in-out infinite}
+#llamada[data-est=hablando] .ll-orb{animation:llHabla .7s ease-in-out infinite}
+#llamada[data-est=pensando] .ll-orb{opacity:.7}#llamada[data-est=silencio] .ll-orb{background:#5e5d59}
+@keyframes llPulso{50%{transform:scale(1.08);box-shadow:0 0 0 18px rgba(217,119,87,.25)}}
+@keyframes llHabla{50%{transform:scale(1.15)}}
+#llamada .ll-est{font-size:18px;min-height:24px}#llamada .ll-txt{opacity:.75;min-height:44px;max-width:480px}
+#llamada .ll-b{display:flex;gap:28px;margin-top:20px}
+#llamada .ll-b button{border:0;border-radius:50%;width:72px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:#fff;background:#3d3d3a;cursor:pointer}
+#llamada .ll-b .ll-fin{background:#c0392b}#llamada .ll-mute[aria-pressed=true]{background:#faf9f5;color:#1f1e1d}
+@media(prefers-reduced-motion:reduce){#llamada .ll-orb{animation:none!important}}
 .bot-mic{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#5e5d59;display:grid;place-items:center;cursor:pointer}
 .bot-mic:hover{background:#f0eee6}
 .bot-mic.on{background:#d97757;color:#fff;animation:botHabla 1.3s ease-in-out infinite}
@@ -2212,7 +2228,9 @@ function vBot() {
     <div class="bot-ej">${BOT_EJEMPLOS.map(e => `<button class="chip" onclick="botEnviar(this.textContent)">${esc(e)}</button>`).join('')}</div></div>`;
   const voz = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const ap = aprendido();
-  const acciones = `<button class="btn gray sm" onclick="abrirVoz()" title="Elegir la voz del bot">${ic('voz', 16)}Voz</button>`
+  const acciones = (voz ? `<button class="btn ok sm" onclick="llamadaIniciar()" title="Hablar con el bot como en una llamada">${ic('mic', 16)}Llamar</button>` : '')
+    + `<button class="btn gray sm${VOZ.siempre ? ' on' : ''}" onclick="audioAlternar()" aria-pressed="${VOZ.siempre}" title="El bot contesta en voz alta">${ic('voz', 16)}Audio ${VOZ.siempre ? 'sí' : 'no'}</button>`
+    + `<button class="btn gray sm" onclick="abrirVoz()" title="Elegir la voz del bot">${ic('voz', 16)}Voz</button>`
     + (BOT.msgs.length ? `<button class="btn gray sm" onclick="vozParar();BOT.msgs=[];BOT.flujo=null;BOT.cola=[];botGuardar();render()">Borrar chat</button>` : '');
   return { titulo: 'Bot', acciones,
     html: `<div class="botw">
@@ -2504,7 +2522,7 @@ function vozFin() {
   VZ.k = null; VZ.cargando = false; vozMarcar();
   OIDO.pausa = false; oidoIniciar();
   /* Conversación por voz: si el bot acaba de preguntar algo, abre el micrófono para la respuesta */
-  if (BOT.flujo && BOT.porVoz && !OIDO.on && UI.vista === 'bot' && !BOT.rec && !document.hidden)
+  if (!CALL.on && BOT.flujo && BOT.porVoz && !OIDO.on && UI.vista === 'bot' && !BOT.rec && !document.hidden)
     setTimeout(() => { if (BOT.flujo && !BOT.rec && !BOT.ocupado && VZ.k === null) botVoz(true); }, 350);
 }
 /* Lo que dice el bot en una misma respuesta se oye en orden; un mensaje nuevo tuyo lo calla */
@@ -2792,12 +2810,111 @@ async function botVoz(solo = false, idioma = 'es-DO') {
   };
   try { r.start(); } catch (e) { BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false; botPintar(); setTimeout(() => botVoz(solo, idioma), 400); }
 }
+/* ---------- Llamada con el Bot: hablas, el bot contesta en voz alta y vuelve a escucharte solo ---------- */
+const CALL = { on: false, mute: false, est: '', t0: 0, rec: null, ocioso: 0, vacias: 0, fallos: 0, lang: 'es-DO', reloj: 0, lazo: 0, texto: '' };
+function audioAlternar() {
+  VOZ.siempre = !VOZ.siempre; vozGuardar();
+  if (!VOZ.siempre) vozParar(); else vozCebar();
+  toast(VOZ.siempre ? 'Audio activado: el bot contesta en voz alta' : 'Audio desactivado');
+  render();
+}
+function llamadaPintar() {
+  const el = $('#llamada'); if (!el) return;
+  const est = CALL.mute && CALL.est === 'escuchando' ? 'silencio' : CALL.est;
+  const txt = { escuchando: 'Te escucho…', pensando: 'Pensando…', hablando: 'Hablando… (toca para interrumpir)', silencio: 'Micrófono apagado', conectando: 'Conectando…' }[est] || '';
+  el.dataset.est = est;
+  el.querySelector('.ll-est').textContent = txt;
+  el.querySelector('.ll-txt').textContent = CALL.texto;
+  const s = Math.floor((Date.now() - CALL.t0) / 1000);
+  el.querySelector('.ll-t').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const m = el.querySelector('.ll-mute'); m.setAttribute('aria-pressed', CALL.mute); m.querySelector('span').textContent = CALL.mute ? 'Activar mic' : 'Silenciar';
+}
+async function llamadaIniciar() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return aviso('Este navegador no permite hablarle al bot. Usa Chrome o escribe tu mensaje.');
+  if (CALL.on || llamadaIniciar.revisando) return;
+  llamadaIniciar.revisando = true;
+  let rev; try { rev = await micRevisar(); } finally { llamadaIniciar.revisando = false; }
+  if (rev.msg) return aviso(rev.msg);
+  if (rev.pedido) return toast('Micrófono permitido. Toca Llamar otra vez.');
+  vozCebar(); vozParar();
+  if (OIDO.rec) { const o = OIDO.rec; OIDO.rec = null; try { o.onend = null; o.abort(); } catch (e) {} }
+  if (BOT.rec) { try { BOT.rec.onend = null; BOT.rec.abort(); } catch (e) {} BOT.rec = null; BOT.escuchando = false; }
+  Object.assign(CALL, { on: true, mute: false, est: 'conectando', t0: Date.now(), rec: null, ocioso: 0, vacias: 0, fallos: 0, texto: '' });
+  BOT.porVoz = true;
+  const d = document.createElement('dialog'); d.id = 'llamada'; d.addEventListener('cancel', ev => { ev.preventDefault(); llamadaFin(); }); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Llamada con el Bot');
+  d.innerHTML = `<div class="ll-n">Bot</div><div class="ll-t">00:00</div>
+    <button type="button" class="ll-orb" onclick="llamadaToque()" aria-label="Interrumpir al bot">${ic('bot', 56)}</button>
+    <div class="ll-est" aria-live="polite"></div><div class="ll-txt"></div>
+    <div class="ll-b"><button type="button" class="ll-mute" onclick="llamadaMute()" aria-pressed="false">${ic('mic', 22)}<span>Silenciar</span></button>
+    <button type="button" class="ll-fin" onclick="llamadaFin()" aria-label="Colgar">${ic('x', 24)}<span>Colgar</span></button></div>`;
+  document.body.appendChild(d); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  CALL.reloj = setInterval(llamadaPintar, 1000);
+  CALL.lazo = setInterval(llamadaLazo, 300);
+  CALL.est = 'pensando'; botDecir('Hola, te escucho. ¿Qué anoto?');
+  llamadaPintar();
+}
+function llamadaFin(aviso_) {
+  if (!CALL.on) return;
+  CALL.on = false; clearInterval(CALL.reloj); clearInterval(CALL.lazo);
+  if (CALL.rec) { const r = CALL.rec; CALL.rec = null; try { r.onend = null; r.abort(); } catch (e) {} }
+  vozParar(); $('#llamada')?.remove();
+  if (aviso_) toast(aviso_);
+  oidoIniciar(); botPintar();
+}
+function llamadaMute() {
+  CALL.mute = !CALL.mute;
+  if (CALL.mute && CALL.rec) { const r = CALL.rec; CALL.rec = null; try { r.onend = null; r.abort(); } catch (e) {} }
+  CALL.ocioso = 0; llamadaPintar();
+}
+function llamadaToque() { if (CALL.on && (VZ.k !== null || VZ.cola.length)) { vozParar(); CALL.ocioso = 0; } }
+/* Cada 0,3 s mira qué está pasando: pensando, hablando, o libre para escuchar */
+function llamadaLazo() {
+  if (!CALL.on) return;
+  if (BOT.ocupado) { CALL.est = 'pensando'; CALL.ocioso = 0; }
+  else if (VZ.k !== null || VZ.cargando || VZ.cola.length) { CALL.est = 'hablando'; CALL.ocioso = 0; }
+  else if (CALL.rec) CALL.est = 'escuchando';
+  else if (CALL.mute) { CALL.est = 'escuchando'; CALL.ocioso = 0; }
+  else { CALL.est = 'pensando'; if (++CALL.ocioso >= 2) llamadaEscuchar(); }
+  llamadaPintar();
+}
+function llamadaEscuchar(idioma) {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!CALL.on || CALL.rec || CALL.mute) return;
+  idioma = idioma || CALL.lang || 'es-DO';
+  const r = new R(); r.lang = idioma; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  CALL.rec = r; CALL.est = 'escuchando'; CALL.ocioso = 0; CALL.lang = idioma;
+  let final = '', fallo = '';
+  r.onresult = e => { final = [...e.results].map(x => x[0].transcript).join(' '); CALL.texto = final; llamadaPintar(); };
+  r.onerror = e => { fallo = e.error; };
+  r.onend = () => {
+    if (CALL.rec !== r) return;
+    CALL.rec = null; CALL.ocioso = 0;
+    if (!CALL.on) return;
+    if (fallo === 'language-not-supported' && IDIOMA_SIG[idioma]) { CALL.lang = IDIOMA_SIG[idioma]; return; }
+    if (fallo && !['no-speech', 'aborted'].includes(fallo)) {
+      CALL.fallos++;
+      if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(fallo) || CALL.fallos >= 3) { const m = msgMic(fallo); llamadaFin(); return aviso(m); }
+      return;
+    }
+    CALL.fallos = 0;
+    const t = final.replace(/^\s*(oye\s+)?(bot|bote|boot|vot)\b[,.]?\s*/i, '').trim();
+    if (!t) {
+      if (++CALL.vacias >= 6) llamadaFin('Llamada terminada: no te escuché hablar');
+      return;
+    }
+    CALL.vacias = 0; CALL.est = 'pensando'; CALL.texto = '';
+    botEnviar(t, true);
+  };
+  try { r.start(); } catch (e) { CALL.rec = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && CALL.on) llamadaFin('Llamada terminada'); });
 /* «Escuchar "bot"»: el micrófono queda atento mientras la app está abierta; al oír «bot…» hace la orden */
 const OIDO = { on: localStorage.getItem(OIDO_KEY) === '1', rec: null, esperando: 0, pausa: false, fallos: 0, ultimo: '', lang: 'es-DO' };
 function pitido() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .15); } catch (e) {} }
 function oidoIniciar() {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R || !OIDO.on || OIDO.pausa || OIDO.rec || BOT.rec || document.hidden || (typeof bloqueada === 'function' && bloqueada()) || $('#entrada')?.open) return;
+  if (!R || !OIDO.on || OIDO.pausa || OIDO.rec || BOT.rec || CALL.on || document.hidden || (typeof bloqueada === 'function' && bloqueada()) || $('#entrada')?.open) return;
   const r = new R(); r.lang = OIDO.lang; r.continuous = true; r.interimResults = false;
   r.onresult = e => { OIDO.fallos = 0; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) oidoFrase(e.results[i][0].transcript); };
   r.onerror = e => {
@@ -6338,7 +6455,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.51', nombre: 'Micrófono del Bot más claro' };
+const VERSION = { num: '1.52', nombre: 'Llamada con el Bot' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

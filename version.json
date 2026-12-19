@@ -1,13 +1,24 @@
 {
-  "version": "1.51",
-  "nombre": "Micrófono del Bot más claro",
+  "version": "1.52",
+  "nombre": "Llamada con el Bot",
   "fecha": "2026-12-19",
   "novedades": [
-    "El micrófono del Bot ahora revisa el permiso antes de escuchar y explica con claridad qué hacer si falla (bloqueado, sin micrófono, sin internet, iPhone, Brave…).",
-    "Si el idioma no se entiende, prueba otros acentos del español antes de rendirse.",
-    "El modo «Di bot» ya no reintenta sin parar cuando el micrófono falla: avisa por qué y se apaga solo."
+    "Nuevo botón «Llamar» en el Bot: hablas, el bot te contesta en voz alta y vuelve a escucharte solo, como una llamada.",
+    "En la llamada puedes silenciar el micrófono, tocar el círculo para interrumpir al bot y colgar cuando quieras.",
+    "Nuevo botón «Audio»: el bot contesta en voz alta todos los mensajes.",
+    "La llamada se cuelga sola si no hablas en un rato o si cierras la app."
   ],
   "historial": [
+    {
+      "version": "1.51",
+      "nombre": "Micrófono del Bot más claro",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "El micrófono del Bot ahora revisa el permiso antes de escuchar y explica con claridad qué hacer si falla (bloqueado, sin micrófono, sin internet, iPhone, Brave…).",
+        "Si el idioma no se entiende, prueba otros acentos del español antes de rendirse.",
+        "El modo «Di bot» ya no reintenta sin parar cuando el micrófono falla: avisa por qué y se apaga solo."
+      ]
+    },
     {
       "version": "1.50",
       "nombre": "Borrar ventas, gastos y productos",
