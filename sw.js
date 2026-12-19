@@ -1,7 +1,7 @@
 // Guarda la app en el aparato para que abra sin internet.
 // Con internet siempre busca la versión nueva primero.
 // Al publicar una versión nueva, cambiar CACHE al mismo número que version.json.
-const CACHE = 'empanadas-real-1.49';
+const CACHE = 'empanadas-real-1.52';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'logo.png', 'libs/three.min.js',
   'fuentes/nunito-latin.woff2', 'fuentes/nunito-latin-ext.woff2', 'fuentes/dancing-script-latin.woff2',

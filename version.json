@@ -1,12 +1,43 @@
 {
-  "version": "1.49",
-  "nombre": "Arreglo del micrófono",
+  "version": "1.52",
+  "nombre": "Llamada con el Bot",
   "fecha": "2026-12-19",
   "novedades": [
-    "Arreglado el error del micrófono del Bot.",
-    "Si el micrófono está bloqueado o falta internet, ahora te dice qué hacer."
+    "Nuevo botón «Llamar» en el Bot: hablas, el bot te contesta en voz alta y vuelve a escucharte solo, como una llamada.",
+    "En la llamada puedes silenciar el micrófono, tocar el círculo para interrumpir al bot y colgar cuando quieras.",
+    "Nuevo botón «Audio»: el bot contesta en voz alta todos los mensajes.",
+    "La llamada se cuelga sola si no hablas en un rato o si cierras la app."
   ],
   "historial": [
+    {
+      "version": "1.51",
+      "nombre": "Micrófono del Bot más claro",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "El micrófono del Bot ahora revisa el permiso antes de escuchar y explica con claridad qué hacer si falla (bloqueado, sin micrófono, sin internet, iPhone, Brave…).",
+        "Si el idioma no se entiende, prueba otros acentos del español antes de rendirse.",
+        "El modo «Di bot» ya no reintenta sin parar cuando el micrófono falla: avisa por qué y se apaga solo."
+      ]
+    },
+    {
+      "version": "1.50",
+      "nombre": "Borrar ventas, gastos y productos",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "El botón de Configuraciones → Borrar datos ahora borra solo las ventas, los gastos y los productos.",
+        "Los contactos (clientes y proveedores) y los trabajadores se quedan.",
+        "Después de borrar sale el botón «Deshacer» por si te equivocas."
+      ]
+    },
+    {
+      "version": "1.49",
+      "nombre": "Arreglo del micrófono",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "Arreglado el error del micrófono del Bot.",
+        "Si el micrófono está bloqueado o falta internet, ahora te dice qué hacer."
+      ]
+    },
     {
       "version": "1.48",
       "nombre": "Bot con voz pulida y diseño nuevo",
