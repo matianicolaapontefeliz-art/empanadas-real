@@ -1,13 +1,23 @@
 {
-  "version": "1.44",
-  "nombre": "Usuarios e historial",
+  "version": "1.45",
+  "nombre": "Bot inteligente",
   "fecha": "2026-12-19",
   "novedades": [
-    "Cada persona entra con su usuario y contraseña (se crean en Configuraciones → Usuarios y contraseñas).",
-    "Nuevo Historial: ves quién registró, cobró, borró o cambió cada cosa, y cuándo.",
-    "Si desactivas a alguien, se le cierra la sesión en todos sus aparatos."
+    "Nuevo Bot en el menú: escríbele o háblale («agrega 10 de pollo y 10 de res», «gasté 450 en gas», «fiado a Pedro 4 de res») y lo anota solo.",
+    "También responde: «¿cuánto vendí hoy?», «¿quién me debe?», «¿qué es lo que más se vende?».",
+    "Cada cosa que anota tiene botón Deshacer."
   ],
   "historial": [
+    {
+      "version": "1.44",
+      "nombre": "Usuarios e historial",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "Cada persona entra con su usuario y contraseña (se crean en Configuraciones → Usuarios y contraseñas).",
+        "Nuevo Historial: ves quién registró, cobró, borró o cambió cada cosa, y cuándo.",
+        "Si desactivas a alguien, se le cierra la sesión en todos sus aparatos."
+      ]
+    },
     {
       "version": "1.43",
       "nombre": "Tus aparatos sincronizados",
