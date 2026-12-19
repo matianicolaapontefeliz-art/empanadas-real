@@ -4921,8 +4921,8 @@ function vConfig() {
       <p class="small muted" style="margin:10px 0 0">La <b>copia de seguridad</b> (.json) no se abre para leerla: es para usarla con <b>Restaurar copia</b>. Para ver tus números usa <b>Reporte completo</b> (PDF o Excel).</p>
     </div>
     <div class="card" style="max-width:720px"><h3 class="neg">Borrar datos</h3>
-      <p class="small muted" style="margin-top:0">Borra todas las ventas y los gastos. Tus productos, contactos, trabajadores y supermercados se quedan. No se puede deshacer.</p>
-      <button class="btn del" style="border:1px solid var(--bad)" onclick="borrarTodo()">${ic('basura', 18)}Borrar ventas y gastos</button>
+      <p class="small muted" style="margin-top:0">Borra todas las <b>ventas</b>, los <b>gastos</b> y los <b>productos</b>. Tus <b>contactos</b> (clientes y proveedores) y tus <b>trabajadores</b> se quedan. Antes de borrar, descarga una copia de seguridad.</p>
+      <button class="btn del" style="border:1px solid var(--bad)" onclick="borrarTodo()">${ic('basura', 18)}Borrar ventas, gastos y productos</button>
     </div>` : ''}
     <p class="small muted">${S.movimientos.length} movimientos · ${S.productos.length} productos registrados.</p>`,
   };
@@ -5136,12 +5136,15 @@ $('#fileIn').addEventListener('change', e => {
   }).catch(() => aviso('El archivo no es una copia válida.')).finally(() => e.target.value = '');
 });
 function borrarTodo() {
-  /* Solo ventas y gastos (todo está en S.movimientos); productos, contactos, trabajadores, etc. se quedan */
-  const v = S.movimientos.filter(m => m.tipo === 'venta').length, g = S.movimientos.length - v;
-  if (!S.movimientos.length) { toast('No hay ventas ni gastos para borrar'); return; }
-  if (!confirm('¿Seguro que quieres borrar ' + v + ' ventas y ' + g + ' gastos? Tus productos y contactos se quedan.')) return;
-  if (!confirm('Última confirmación: no se puede deshacer. ¿Borrar ventas y gastos?')) return;
-  S.movimientos = []; V = null; guardar(); render(); toast('Ventas y gastos borrados');
+  /* Borra SOLO ventas, gastos (todo está en S.movimientos) y productos.
+     Los contactos (clientes y proveedores) y los trabajadores se quedan, y también la configuración. */
+  const v = S.movimientos.filter(m => m.tipo === 'venta').length, g = S.movimientos.length - v, p = S.productos.length;
+  if (!S.movimientos.length && !p) { toast('No hay ventas, gastos ni productos para borrar'); return; }
+  const lista = v + (v === 1 ? ' venta' : ' ventas') + ', ' + g + (g === 1 ? ' gasto' : ' gastos') + ' y ' + p + (p === 1 ? ' producto' : ' productos');
+  if (!confirm('¿Seguro que quieres borrar ' + lista + '?\n\nTus contactos (clientes y proveedores) y tus trabajadores se quedan.\nTe recomendamos descargar antes una copia de seguridad (Configuraciones → Descargar copia).')) return;
+  if (!confirm('Última confirmación: se borran ' + lista + '. ¿Borrar?')) return;
+  const avisar = conDeshacer('Ventas, gastos y productos borrados');
+  S.movimientos = []; S.productos = []; V = null; guardar(); render(); avisar();
 }
 
 $('#v3d').addEventListener('cancel', e => { e.preventDefault(); salir3D(); });
@@ -6293,7 +6296,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.49', nombre: 'Bot con voz pulida y diseño nuevo' };
+const VERSION = { num: '1.50', nombre: 'Borrar ventas, gastos y productos' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

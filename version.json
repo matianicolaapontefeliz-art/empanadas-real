@@ -1,12 +1,22 @@
 {
-  "version": "1.49",
-  "nombre": "Arreglo del micrófono",
+  "version": "1.50",
+  "nombre": "Borrar ventas, gastos y productos",
   "fecha": "2026-12-19",
   "novedades": [
-    "Arreglado el error del micrófono del Bot.",
-    "Si el micrófono está bloqueado o falta internet, ahora te dice qué hacer."
+    "El botón de Configuraciones → Borrar datos ahora borra solo las ventas, los gastos y los productos.",
+    "Los contactos (clientes y proveedores) y los trabajadores se quedan.",
+    "Después de borrar sale el botón «Deshacer» por si te equivocas."
   ],
   "historial": [
+    {
+      "version": "1.49",
+      "nombre": "Arreglo del micrófono",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "Arreglado el error del micrófono del Bot.",
+        "Si el micrófono está bloqueado o falta internet, ahora te dice qué hacer."
+      ]
+    },
     {
       "version": "1.48",
       "nombre": "Bot con voz pulida y diseño nuevo",
