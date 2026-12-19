@@ -2728,18 +2728,36 @@ function botConsulta(que, periodo) {
 }
 /* ---------- Voz ---------- */
 /* Botón del micrófono: escucha una frase */
-function botVoz(solo = false) {
-  const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
-  if (BOT.rec) { BOT.rec.stop(); return; }
-  if (!solo) vozParar(); else pitido();
-  if (OIDO.rec) { OIDO.pausa = true; try { OIDO.rec.stop(); } catch (e) {} }
-  const r = new R(); r.lang = 'es-DO'; r.interimResults = true; r.maxAlternatives = 1;
+function botVoz(solo = false, idioma = 'es-DO') {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return aviso('Este navegador no permite hablarle al bot. Usa Chrome o escribe tu mensaje.');
+  if (BOT.rec) { try { BOT.rec.stop(); } catch (e) {} return; }
+  /* Una sola escucha a la vez: primero se apaga la de «bot» y se calla la voz */
+  OIDO.pausa = true; VZ.cola = []; vozCallar();
+  if (VZ.k !== null) { VZ.k = null; VZ.cargando = false; vozMarcar(); }
+  if (OIDO.rec) { const o = OIDO.rec; OIDO.rec = null; try { o.onend = null; o.abort(); } catch (e) {} return setTimeout(() => botVoz(solo, idioma), 350); }
+  if (solo) pitido();
+  const r = new R(); r.lang = idioma; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
   BOT.rec = r; BOT.escuchando = true; botPintar();
-  let final = '';
+  let final = '', fallo = '';
   r.onresult = e => { final = [...e.results].map(x => x[0].transcript).join(' '); const i = $('#botTxt'); if (i) i.value = final; };
-  r.onerror = e => { if (e.error === 'not-allowed') aviso('Permite el micrófono para hablarle al bot.'); };
-  r.onend = () => { BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false; if (final.trim()) botEnviar(final.replace(/^\s*(oye\s+)?(bot|bote|boot|vot)\b[,.]?\s*/i, ''), true); else botPintar(); oidoIniciar(); };
-  try { r.start(); } catch (e) { BOT.rec = null; BOT.escuchando = false; botPintar(); }
+  r.onerror = e => { fallo = e.error; };
+  r.onend = () => {
+    BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false;
+    if (fallo === 'language-not-supported' && idioma !== 'es-US') return botVoz(solo, 'es-US');
+    if (final.trim()) botEnviar(final.replace(/^\s*(oye\s+)?(bot|bote|boot|vot)\b[,.]?\s*/i, ''), true);
+    else {
+      botPintar();
+      const msj = { 'not-allowed': 'El micrófono está bloqueado. Toca el candado junto a la dirección (o Ajustes del teléfono → Chrome → Micrófono) y permítelo.',
+        'service-not-allowed': 'El micrófono está bloqueado. Toca el candado junto a la dirección y permítelo.',
+        'audio-capture': 'No encuentro el micrófono. Revisa que ninguna otra app lo esté usando.',
+        'network': 'Para entender tu voz se necesita internet. Revisa la conexión.' }[fallo];
+      if (msj) aviso(msj); else if (fallo && fallo !== 'no-speech' && fallo !== 'aborted') aviso('El micrófono dio un error (' + fallo + '). Intenta otra vez.');
+      else if (fallo === 'no-speech' && !solo) toast('No te escuché. Toca el micrófono y habla.');
+    }
+    oidoIniciar();
+  };
+  try { r.start(); } catch (e) { BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false; botPintar(); setTimeout(() => botVoz(solo, idioma), 400); }
 }
 /* «Escuchar "bot"»: el micrófono queda atento mientras la app está abierta; al oír «bot…» hace la orden */
 const OIDO = { on: localStorage.getItem(OIDO_KEY) === '1', rec: null, esperando: 0, pausa: false };
@@ -6275,7 +6293,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.48', nombre: 'Bot con voz pulida y diseño nuevo' };
+const VERSION = { num: '1.49', nombre: 'Bot con voz pulida y diseño nuevo' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

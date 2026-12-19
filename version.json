@@ -1,14 +1,23 @@
 {
-  "version": "1.48",
-  "nombre": "Bot con voz pulida y diseño nuevo",
+  "version": "1.49",
+  "nombre": "Arreglo del micrófono",
   "fecha": "2026-12-19",
   "novedades": [
-    "La voz del Bot empieza a hablar casi al instante y dice bien los montos («mil quinientos pesos»), plurales y cantidades.",
-    "6 voces con acento latino y velocidad a elegir.",
-    "Al decir «bot» se abre el micrófono solo. Nuevo diseño del chat.",
-    "«10 de cada uno» = 10 de pollo, 10 de res y 10 de pollo con queso."
+    "Arreglado el error del micrófono del Bot.",
+    "Si el micrófono está bloqueado o falta internet, ahora te dice qué hacer."
   ],
   "historial": [
+    {
+      "version": "1.48",
+      "nombre": "Bot con voz pulida y diseño nuevo",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "La voz del Bot empieza a hablar casi al instante y dice bien los montos («mil quinientos pesos»), plurales y cantidades.",
+        "6 voces con acento latino y velocidad a elegir.",
+        "Al decir «bot» se abre el micrófono solo. Nuevo diseño del chat.",
+        "«10 de cada uno» = 10 de pollo, 10 de res y 10 de pollo con queso."
+      ]
+    },
     {
       "version": "1.47",
       "nombre": "Voz natural para el Bot",
