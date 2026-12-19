@@ -2727,11 +2727,48 @@ function botConsulta(que, periodo) {
   return `Vendiste ${money(t.ventas)} ${nom} (${t.nVentas} venta${t.nVentas === 1 ? '' : 's'}, ${t.unid} unidades)${t.porCobrar ? '. Además hay ' + money(t.porCobrar) + ' por cobrar' : ''}.`;
 }
 /* ---------- Voz ---------- */
+/* ----- Micrófono: comprobar el permiso y explicar bien cada error ----- */
+const MIC_BLOQUEADO = 'El micrófono está bloqueado para esta página. Toca el candado junto a la dirección → Permisos → Micrófono → Permitir, y recarga. (En el teléfono: Ajustes → Chrome o Safari → Micrófono.)';
+/* (esIOS ya existe más abajo, en «Instalar la app») */
+const enAppInstalada = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+/* Texto que explica un error del reconocimiento de voz (o de pedir el micrófono) */
+function msgMic(f) {
+  if (f === 'not-allowed' || f === 'service-not-allowed') {
+    if (esIOS() && enAppInstalada()) return 'En el iPhone la voz casi nunca funciona dentro de la app instalada. Ábrela en Safari, o escribe tu mensaje.';
+    if (esIOS() && f === 'service-not-allowed') return 'En el iPhone: activa Ajustes → General → Teclado → Activar dictado, y permite el micrófono a Safari. O escribe tu mensaje.';
+    return MIC_BLOQUEADO;
+  }
+  if (f === 'audio-capture') return 'No encuentro el micrófono, o otra app lo está usando. Ciérrala e inténtalo de nuevo.';
+  if (f === 'network') return navigator.brave ? 'El navegador Brave no deja usar la voz. Usa Chrome o Edge, o escribe tu mensaje.' : 'Para entender tu voz hace falta internet (lo hace el servicio de voz de tu navegador). Revisa la conexión e inténtalo otra vez.';
+  if (f === 'language-not-supported') return 'Este aparato no entiende voz en español. Escribe tu mensaje.';
+  return 'El micrófono dio un error (' + f + '). Inténtalo otra vez o escribe tu mensaje.';
+}
+/* Antes de escuchar: ¿se puede usar el micrófono? Devuelve {} si sí, {msg} con la explicación si no, o {pedido:true} si justo se acaba de pedir el permiso */
+async function micRevisar() {
+  if (!window.isSecureContext) return { msg: 'El micrófono solo funciona en páginas seguras (https). Abre la app desde su enlace https.' };
+  let estado = '';
+  try { estado = (await navigator.permissions.query({ name: 'microphone' })).state; } catch (e) {}
+  if (estado === 'denied') return { msg: MIC_BLOQUEADO };
+  /* Solo Chrome/Edge: pedir el permiso aquí da un aviso claro (Safari ya pregunta por su cuenta al escuchar) */
+  if (estado !== 'prompt' || !navigator.userAgentData || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return {};
+  try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); return { pedido: true }; }
+  catch (e) {
+    const por = { NotAllowedError: MIC_BLOQUEADO, SecurityError: MIC_BLOQUEADO, NotFoundError: 'No encuentro un micrófono en este aparato.', NotReadableError: 'Otra app está usando el micrófono. Ciérrala e inténtalo otra vez.' };
+    return { msg: por[e.name] || 'No pude abrir el micrófono (' + (e.name || 'error') + ').' };
+  }
+}
+/* Si el idioma no se entiende, se prueba el siguiente */
+const IDIOMA_SIG = { 'es-DO': 'es-US', 'es-US': 'es-MX', 'es-MX': 'es' };
 /* Botón del micrófono: escucha una frase */
-function botVoz(solo = false, idioma = 'es-DO') {
+async function botVoz(solo = false, idioma = 'es-DO') {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!R) return aviso('Este navegador no permite hablarle al bot. Usa Chrome o escribe tu mensaje.');
   if (BOT.rec) { try { BOT.rec.stop(); } catch (e) {} return; }
+  if (botVoz.revisando) return;
+  botVoz.revisando = true;
+  let rev; try { rev = await micRevisar(); } finally { botVoz.revisando = false; }
+  if (rev.msg) return aviso(rev.msg);
+  if (rev.pedido) return toast('Micrófono permitido. Toca el micrófono otra vez y habla.');
   /* Una sola escucha a la vez: primero se apaga la de «bot» y se calla la voz */
   OIDO.pausa = true; VZ.cola = []; vozCallar();
   if (VZ.k !== null) { VZ.k = null; VZ.cargando = false; vozMarcar(); }
@@ -2744,31 +2781,36 @@ function botVoz(solo = false, idioma = 'es-DO') {
   r.onerror = e => { fallo = e.error; };
   r.onend = () => {
     BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false;
-    if (fallo === 'language-not-supported' && idioma !== 'es-US') return botVoz(solo, 'es-US');
+    if (fallo === 'language-not-supported' && IDIOMA_SIG[idioma]) return botVoz(solo, IDIOMA_SIG[idioma]);
     if (final.trim()) botEnviar(final.replace(/^\s*(oye\s+)?(bot|bote|boot|vot)\b[,.]?\s*/i, ''), true);
     else {
       botPintar();
-      const msj = { 'not-allowed': 'El micrófono está bloqueado. Toca el candado junto a la dirección (o Ajustes del teléfono → Chrome → Micrófono) y permítelo.',
-        'service-not-allowed': 'El micrófono está bloqueado. Toca el candado junto a la dirección y permítelo.',
-        'audio-capture': 'No encuentro el micrófono. Revisa que ninguna otra app lo esté usando.',
-        'network': 'Para entender tu voz se necesita internet. Revisa la conexión.' }[fallo];
-      if (msj) aviso(msj); else if (fallo && fallo !== 'no-speech' && fallo !== 'aborted') aviso('El micrófono dio un error (' + fallo + '). Intenta otra vez.');
-      else if (fallo === 'no-speech' && !solo) toast('No te escuché. Toca el micrófono y habla.');
+      if (fallo === 'no-speech') { if (!solo) toast('No te escuché. Toca el micrófono y habla.'); }
+      else if (fallo && fallo !== 'aborted') aviso(msgMic(fallo));
     }
     oidoIniciar();
   };
   try { r.start(); } catch (e) { BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false; botPintar(); setTimeout(() => botVoz(solo, idioma), 400); }
 }
 /* «Escuchar "bot"»: el micrófono queda atento mientras la app está abierta; al oír «bot…» hace la orden */
-const OIDO = { on: localStorage.getItem(OIDO_KEY) === '1', rec: null, esperando: 0, pausa: false };
+const OIDO = { on: localStorage.getItem(OIDO_KEY) === '1', rec: null, esperando: 0, pausa: false, fallos: 0, ultimo: '', lang: 'es-DO' };
 function pitido() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .15); } catch (e) {} }
 function oidoIniciar() {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!R || !OIDO.on || OIDO.pausa || OIDO.rec || BOT.rec || document.hidden || (typeof bloqueada === 'function' && bloqueada()) || $('#entrada')?.open) return;
-  const r = new R(); r.lang = 'es-DO'; r.continuous = true; r.interimResults = false;
-  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) oidoFrase(e.results[i][0].transcript); };
-  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { OIDO.on = false; localStorage.setItem(OIDO_KEY, '0'); aviso('Para decir «bot» y que te escuche, permite el micrófono.'); render(); } };
-  r.onend = () => { OIDO.rec = null; if (OIDO.on && !OIDO.pausa) setTimeout(oidoIniciar, 500); };
+  const r = new R(); r.lang = OIDO.lang; r.continuous = true; r.interimResults = false;
+  r.onresult = e => { OIDO.fallos = 0; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) oidoFrase(e.results[i][0].transcript); };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { OIDO.on = false; localStorage.setItem(OIDO_KEY, '0'); aviso(msgMic(e.error)); render(); }
+    else if (e.error === 'language-not-supported' && IDIOMA_SIG[OIDO.lang]) OIDO.lang = IDIOMA_SIG[OIDO.lang];
+    else if (e.error === 'network' || e.error === 'audio-capture' || e.error === 'language-not-supported') { OIDO.fallos++; OIDO.ultimo = e.error; }
+  };
+  r.onend = () => {
+    OIDO.rec = null; if (!OIDO.on || OIDO.pausa) return;
+    /* Si el micrófono falla una y otra vez, se apaga «bot» y se explica por qué (antes se reintentaba sin parar) */
+    if (OIDO.fallos >= 4) { OIDO.on = false; localStorage.setItem(OIDO_KEY, '0'); const f = OIDO.ultimo; OIDO.fallos = 0; aviso(msgMic(f) + ' Apagué «bot»; puedes encenderlo otra vez.'); render(); return; }
+    setTimeout(oidoIniciar, Math.min(15000, 500 * 2 ** OIDO.fallos));
+  };
   OIDO.rec = r; try { r.start(); } catch (e) { OIDO.rec = null; }
 }
 function oidoFrase(t) {
@@ -2783,7 +2825,7 @@ function oidoFrase(t) {
 function oidoMandar(t) { if (!t.trim()) return; pitido(); if (UI.vista !== 'bot') ir('bot'); botEnviar(t, true); }
 function cambiarOido() {
   OIDO.on = !OIDO.on; localStorage.setItem(OIDO_KEY, OIDO.on ? '1' : '0');
-  if (OIDO.on) { oidoIniciar(); toast('Listo: di «bot» y lo que quieres. Funciona con la app abierta en pantalla.'); }
+  if (OIDO.on) { OIDO.fallos = 0; OIDO.lang = 'es-DO'; oidoIniciar(); toast('Listo: di «bot» y lo que quieres. Funciona con la app abierta en pantalla.'); }
   else { OIDO.pausa = false; try { OIDO.rec?.stop(); } catch (e) {} OIDO.rec = null; toast('Ya no escucho «bot»'); }
   render();
 }
@@ -6296,7 +6338,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.50', nombre: 'Borrar ventas, gastos y productos' };
+const VERSION = { num: '1.51', nombre: 'Micrófono del Bot más claro' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
