@@ -1,13 +1,23 @@
 {
-  "version": "1.45",
-  "nombre": "Bot inteligente",
+  "version": "1.46",
+  "nombre": "Bot que pregunta, aprende y escucha",
   "fecha": "2026-12-19",
   "novedades": [
-    "Nuevo Bot en el menú: escríbele o háblale («agrega 10 de pollo y 10 de res», «gasté 450 en gas», «fiado a Pedro 4 de res») y lo anota solo.",
-    "También responde: «¿cuánto vendí hoy?», «¿quién me debe?», «¿qué es lo que más se vende?».",
-    "Cada cosa que anota tiene botón Deshacer."
+    "El Bot pregunta el nombre del cliente (o «sin nombre») y si confirmas el pago: «Pago confirmado y agregado en el sistema».",
+    "Aprende lo que le enseñas («recuerda que las normales son de pollo») y lo recuerda en todos tus aparatos.",
+    "Con «Escuchar \"bot\"» encendido, di «bot…» y te escucha sin tocar nada. Si le hablas, te contesta en voz alta."
   ],
   "historial": [
+    {
+      "version": "1.45",
+      "nombre": "Bot inteligente",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "Nuevo Bot en el menú: escríbele o háblale («agrega 10 de pollo y 10 de res», «gasté 450 en gas», «fiado a Pedro 4 de res») y lo anota solo.",
+        "También responde: «¿cuánto vendí hoy?», «¿quién me debe?», «¿qué es lo que más se vende?».",
+        "Cada cosa que anota tiene botón Deshacer."
+      ]
+    },
     {
       "version": "1.44",
       "nombre": "Usuarios e historial",
