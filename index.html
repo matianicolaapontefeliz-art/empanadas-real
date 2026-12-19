@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://empanadas-whatsapp.whatsapp-servidor.workers.dev http://127.0.0.1:8799; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://empanadas-whatsapp.whatsapp-servidor.workers.dev http://127.0.0.1:8799; media-src 'self' data: blob: https://empanadas-whatsapp.whatsapp-servidor.workers.dev http://127.0.0.1:8799; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script>/* Nadie puede meter esta página dentro de otra para engañar con clics */ if (window.top !== window.self) { document.documentElement.style.visibility = "hidden"; try { window.top.location.replace(location.href); } catch (e) {} }</script>
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(e){}}</script>
@@ -717,11 +717,53 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 .bot-m.ia .bot-b{padding-right:38px}
 .bot-oir{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:#9ca3af;display:grid;place-items:center;cursor:pointer}
 .bot-oir:hover{background:#f3f4f6;color:#374151}
+.bot-oir svg+svg,.voz-prob .vp-par{display:none}
+.bot-m.hablando .bot-oir svg:first-child,.bot-m.cargando .bot-oir svg:first-child,.voz-prob.hablando .vp-oir,.voz-prob.cargando .vp-oir{display:none}
+.bot-m.hablando .bot-oir svg+svg,.bot-m.cargando .bot-oir svg+svg{display:block}
+.voz-prob.hablando .vp-par,.voz-prob.cargando .vp-par{display:inline-flex;align-items:center;gap:6px}
+.voz-prob span{display:inline-flex;align-items:center;gap:6px}
+.bot-m.hablando .bot-oir,.bot-m.cargando .bot-oir{color:#b45309;background:#fef3c7}
+.bot-m.hablando .bot-av{animation:botHabla 1.3s ease-in-out infinite}
+.bot-m.cargando .bot-av,.voz-prob.cargando{animation:botCarga 1s ease-in-out infinite}
+.voz-prob.hablando{border-color:#f59e0b;color:#b45309}
+.aviso-voz{display:flex;gap:8px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.4}
+.aviso-voz svg{flex:none;margin-top:1px}
+.voz-rec{font-style:normal;font-size:11px;font-weight:700;color:#065f46;background:#d1fae5;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+@keyframes botHabla{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}60%{box-shadow:0 0 0 7px rgba(245,158,11,0)}}
+@keyframes botCarga{50%{opacity:.5}}
 .voz-op{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line,#e5e7eb);border-radius:12px;margin-bottom:8px;cursor:pointer}
 .voz-op.sel{border-color:var(--dark,#111827);background:#f9fafb}
 .voz-op input{width:18px;height:18px;flex:none}
 .voz-op span{flex:1;display:flex;flex-direction:column}
 .voz-op small{color:#6b7280}
+/* Estilo tipo Claude: fondo cálido, respuestas sin globo, tu mensaje en globo beige, caja redonda abajo */
+.botw{background:#faf9f5;border-radius:18px;padding:12px 14px 14px}
+.bot-lista{gap:18px;padding:8px 4px 16px}
+.bot-m{max-width:100%}
+.bot-m.ia{align-items:flex-start}
+.bot-m.ia .bot-b{background:transparent;border:0;box-shadow:none;padding:3px 40px 0 2px;font-family:Georgia,'Iowan Old Style','Times New Roman',serif;font-size:16.5px;line-height:1.6;color:#1f1e1d}
+.bot-m.yo{max-width:82%}
+.bot-m.yo .bot-b{background:#f0eee6;color:#1f1e1d;border:0;border-radius:18px;padding:10px 16px;font-size:15.5px}
+.bot-av{width:28px;height:28px;background:#d97757;color:#fff;margin-top:2px}
+.bot-av.gr{width:60px;height:60px}
+.bot-oir{top:0}
+.bot-hecho{font-family:system-ui,sans-serif}
+.bot-in{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e3e0d6;border-radius:22px;padding:12px 12px 10px 16px;box-shadow:0 2px 10px rgba(60,40,20,.07);transition:border-color .15s,box-shadow .15s}
+.bot-in:focus-within{border-color:#cfc9bb;box-shadow:0 3px 16px rgba(60,40,20,.11)}
+.bot-in input{border:0;outline:0;background:transparent;font-size:16px;padding:4px 0;color:#1f1e1d;width:100%}
+.bot-in-f{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bot-in-d{display:flex;align-items:center;gap:6px}
+.bot-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3e0d6;background:#fff;color:#5e5d59;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer}
+.bot-pill.on{background:#e8f5ec;border-color:#b7dfc3;color:#166534}
+.bot-mic{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#5e5d59;display:grid;place-items:center;cursor:pointer}
+.bot-mic:hover{background:#f0eee6}
+.bot-mic.on{background:#d97757;color:#fff;animation:botHabla 1.3s ease-in-out infinite}
+.bot-env{width:36px;height:36px;border-radius:10px;border:0;background:#d97757;color:#fff;display:grid;place-items:center;cursor:pointer}
+.bot-env:hover{background:#c4643f}
+.bot-env:disabled{background:#e8c4b4;cursor:default}
+.bot-op .chip{background:#fff;border-color:#e3e0d6}
+.bot-op .chip:first-child{background:#1f1e1d;border-color:#1f1e1d}
+.bot-ej .chip{background:#fff;border-color:#e3e0d6;color:#3d3b37}
 .bot-apr{margin-bottom:8px;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px 12px}
 .bot-apr summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px;color:#374151}
 .bot-apr-f{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#e5e7eb);font-size:14px}
@@ -951,6 +993,8 @@ const IC = {
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   voz: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/>',
+  arriba: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  parar: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/>',
   campana: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   vender: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
   balance: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -2145,7 +2189,7 @@ function vHistorial() {
 const BOT_KEY = KEY + '_bot', OIDO_KEY = KEY + '_oido';
 const BOT = { msgs: [], ocupado: false, flujo: null, cola: [], escuchando: false, porVoz: false };
 try { BOT.msgs = (JSON.parse(localStorage.getItem(BOT_KEY)) || []).slice(-40); } catch (e) {}
-const botGuardar = () => { try { localStorage.setItem(BOT_KEY, JSON.stringify(BOT.msgs.slice(-40).map(m => ({ de: m.de, texto: m.texto, hecho: m.hecho || '', t: m.t })))); } catch (e) {} };
+const botGuardar = () => { try { localStorage.setItem(BOT_KEY, JSON.stringify(BOT.msgs.slice(-40).map(m => ({ de: m.de, texto: m.texto, hecho: m.hecho || '', t: m.t, ...(m.hablar ? { hablar: m.hablar } : {}) })))); } catch (e) {} };
 const BOT_EJEMPLOS = ['Agrega 10 de pollo y 10 de res', 'Vendí 3 pastelitos a Juana por transferencia', 'Fiado a Pedro 4 de res', 'Gasté 450 en gas', 'Hice 30 de harina de pollo', '¿Cuánto vendí hoy?', '¿Quién me debe?', 'Recuerda que «las normales» son de pollo'];
 const botNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;]+/g, ' ').replace(/\s+/g, ' ').trim();
 const aprendido = () => (S.config.botAprendido ||= []);
@@ -2157,28 +2201,32 @@ function clientesConocidos() {
 }
 function vBot() {
   const ultimo = BOT.msgs[BOT.msgs.length - 1];
-  const burbuja = (m, k) => `<div class="bot-m ${m.de === 'bot' ? 'ia' : 'yo'}">${m.de === 'bot' ? `<span class="bot-av">${ic('bot', 18)}</span>` : ''}<div class="bot-b">${esc(m.texto).replace(/\n/g, '<br>')}
+  const burbuja = (m, k) => `<div class="bot-m ${m.de === 'bot' ? 'ia' : 'yo'}${m.de === 'bot' && VZ.k === 'm' + k ? (VZ.cargando ? ' cargando' : ' hablando') : ''}"${m.de === 'bot' ? ` data-vk="m${k}"` : ''}>${m.de === 'bot' ? `<span class="bot-av">${ic('bot', 18)}</span>` : ''}<div class="bot-b">${esc(m.texto).replace(/\n/g, '<br>')}
     ${m.hecho ? `<div class="bot-hecho">${ic('check', 15)}<span>${esc(m.hecho)}</span></div>` : ''}
     ${m.deshacer && !m.deshecho ? `<button class="btn line sm" style="margin-top:8px" onclick="botDeshacer(${k})">${ic('girar', 14)}Deshacer</button>` : ''}
     ${m.deshecho ? '<div class="small muted" style="margin-top:6px">Deshecho.</div>' : ''}
-    ${m.de === 'bot' ? `<button class="bot-oir" onclick="botHablar(BOT.msgs[${k}].texto)" aria-label="Escuchar" title="Escuchar">${ic('voz', 15)}</button>` : ''}
+    ${m.de === 'bot' ? `<button class="bot-oir" onclick="botOir(${k})" aria-label="Escuchar o parar" title="Escuchar">${ic('voz', 15)}${ic('parar', 13)}</button>` : ''}
     ${m === ultimo && m.opciones && BOT.flujo ? `<div class="bot-op">${m.opciones.map(o => `<button class="chip" onclick="botEnviar(this.textContent)">${esc(o)}</button>`).join('')}</div>` : ''}</div></div>`;
   const nombre = SES ? SES.yo.nombre.split(' ')[0] : '';
   const vacioBot = `<div class="bot-hola"><span class="bot-av gr">${ic('bot', 30)}</span><h3>Hola${nombre ? ', ' + esc(nombre) : ''}, soy Bot</h3><p class="muted">Dime qué hacer, como se lo dirías a alguien en el negocio. Lo anoto yo solo.${OIDO.on ? ' Puedes decir <b>«bot…»</b> en voz alta.' : ''}</p>
     <div class="bot-ej">${BOT_EJEMPLOS.map(e => `<button class="chip" onclick="botEnviar(this.textContent)">${esc(e)}</button>`).join('')}</div></div>`;
   const voz = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const ap = aprendido();
-  const acciones = (voz ? `<button class="btn ${OIDO.on ? 'ok' : 'gray'} sm" onclick="cambiarOido()" title="Di «bot» y te escucha">${ic('mic', 16)}${OIDO.on ? 'Escuchando «bot»' : 'Escuchar «bot»'}</button>` : '')
-    + `<button class="btn gray sm" onclick="abrirVoz()" title="Elegir la voz del bot">${ic('voz', 16)}Voz</button>`
+  const acciones = `<button class="btn gray sm" onclick="abrirVoz()" title="Elegir la voz del bot">${ic('voz', 16)}Voz</button>`
     + (BOT.msgs.length ? `<button class="btn gray sm" onclick="vozParar();BOT.msgs=[];BOT.flujo=null;BOT.cola=[];botGuardar();render()">Borrar chat</button>` : '');
   return { titulo: 'Bot', acciones,
     html: `<div class="botw">
       ${ap.length ? `<details class="bot-apr"><summary>${ic('escudo', 15)}Lo que he aprendido (${ap.length})</summary>${ap.map((r, i) => `<div class="bot-apr-f"><span>${esc(r)}</span><button class="btn del sm" onclick="olvidarRegla(${i})">Olvidar</button></div>`).join('')}</details>` : ''}
       <div class="bot-lista" id="botLista">${BOT.msgs.length ? BOT.msgs.map(burbuja).join('') : vacioBot}${BOT.ocupado ? `<div class="bot-m ia"><span class="bot-av">${ic('bot', 18)}</span><div class="bot-b"><span class="bot-pts"><i></i><i></i><i></i></span></div></div>` : ''}</div>
       <form class="bot-in" onsubmit="event.preventDefault();botEnviar($('#botTxt').value)">
-        <input class="in" id="botTxt" placeholder="${BOT.flujo ? 'Escribe tu respuesta…' : 'Ej: agrega 10 de pollo y 10 de res'}" autocomplete="off" enterkeyhint="send" ${BOT.ocupado ? 'disabled' : ''}>
-        ${voz ? `<button type="button" class="btn ${BOT.escuchando ? 'bad' : 'line'} bot-mic" onclick="botVoz()" aria-label="Hablar" title="Hablar">${ic('mic', 20)}</button>` : ''}
-        <button class="btn dark" ${BOT.ocupado ? 'disabled' : ''} aria-label="Enviar">${ic('adelante', 20)}</button>
+        <input id="botTxt" placeholder="${BOT.escuchando ? 'Te escucho…' : BOT.flujo ? 'Escribe tu respuesta…' : '¿Qué anoto? Ej: 10 de cada uno'}" autocomplete="off" enterkeyhint="send" ${BOT.ocupado ? 'disabled' : ''}>
+        <div class="bot-in-f">
+          ${voz ? `<button type="button" class="bot-pill${OIDO.on ? ' on' : ''}" onclick="cambiarOido()" title="Di «bot» y te escucha">${ic('mic', 14)}${OIDO.on ? 'Escuchando «bot»' : 'Di «bot»'}</button>` : '<span></span>'}
+          <span class="bot-in-d">
+            ${voz ? `<button type="button" class="bot-mic${BOT.escuchando ? ' on' : ''}" onclick="botVoz()" aria-label="Hablar" title="Hablar">${ic('mic', 19)}</button>` : ''}
+            <button class="bot-env" ${BOT.ocupado ? 'disabled' : ''} aria-label="Enviar">${ic('arriba', 18)}</button>
+          </span>
+        </div>
       </form></div>` };
 }
 function botPintar() {
@@ -2189,61 +2237,336 @@ function botPintar() {
 }
 function botDecir(texto, extra = {}) {
   BOT.msgs.push({ de: 'bot', texto, t: Date.now(), ...extra }); botGuardar();
-  if (BOT.porVoz || VOZ.siempre) botHablar(texto);
+  if (BOT.porVoz || VOZ.siempre) vozDecir(extra.hablar || texto, 'm' + (BOT.msgs.length - 1));
 }
-/* ---------- Voz del bot: una voz natural de IA (desde el servidor); si no hay internet, la voz del teléfono ---------- */
-const VOZ_KEY = KEY + '_voz';
-const VOCES = [['celeste', 'Celeste', 'Mujer, cálida y clara'], ['estrella', 'Estrella', 'Mujer, amable y suave'], ['diana', 'Diana', 'Mujer, seria y profesional'], ['carina', 'Carina', 'Mujer, alegre'], ['nestor', 'Néstor', 'Hombre, calmado'], ['alvaro', 'Álvaro', 'Hombre, profesional']];
-const VOZ = Object.assign({ voz: 'celeste', siempre: false }, (() => { try { return JSON.parse(localStorage.getItem(VOZ_KEY)) || {}; } catch (e) { return {}; } })());
-const vozGuardar = () => localStorage.setItem(VOZ_KEY, JSON.stringify({ voz: VOZ.voz, siempre: VOZ.siempre }));
-let vozAudio = null, vozTurno = 0;
-const vozLimpia = t => String(t).replace(/[•\n]+/g, '. ').replace(/RD\$\s?/g, '').replace(/«|»/g, '').replace(/\s+/g, ' ').trim().slice(0, 500);
-function vozParar() { vozTurno++; try { vozAudio?.pause(); } catch (e) {} vozAudio = null; try { speechSynthesis.cancel(); } catch (e) {} }
-function vozFin() { OIDO.pausa = false; oidoIniciar(); }
-async function botHablar(t, voz = VOZ.voz) {
-  const texto = vozLimpia(t); if (!texto) return;
-  vozParar(); const turno = vozTurno;
-  if (OIDO.rec) { OIDO.pausa = true; try { OIDO.rec.stop(); } catch (e) {} } /* que no se escuche a sí mismo */
-  try {
-    if (!waListo()) throw 0;
-    const r = await fetch(S.config.waUrl.replace(/\/+$/, '') + '/voz', { method: 'POST',
-      headers: { Authorization: SES ? 'Usuario ' + SES.token : 'Bearer ' + S.config.waClave, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ texto, voz }) });
-    if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw 0;
-    const url = URL.createObjectURL(await r.blob());
-    if (turno !== vozTurno) return URL.revokeObjectURL(url);
-    const a = new Audio(url); vozAudio = a;
-    a.onended = a.onerror = () => { URL.revokeObjectURL(url); if (vozAudio === a) vozAudio = null; vozFin(); };
-    await a.play();
-  } catch (e) {
-    if (turno !== vozTurno) return;
-    try { /* sin internet: la voz del teléfono */
-      if (!('speechSynthesis' in window)) return vozFin();
-      const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-US';
-      const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
-      u.rate = 1.05; u.onend = u.onerror = vozFin; speechSynthesis.speak(u);
-    } catch (e2) { vozFin(); }
+/* ---------- Cómo lo dice en voz alta: montos y cantidades en palabras, plurales correctos, sin símbolos ---------- */
+const NUM_U = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve',
+  'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+const NUM_D = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+const NUM_C = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+/* g: 'm' antes de palabra masculina (un, veintiún), 'f' femenina (una, doscientas), '' suelto (uno) */
+function letras999(n, g, cientosF = g === 'f') {
+  if (n === 100) return 'cien';
+  let c = NUM_C[Math.floor(n / 100)], t = '';
+  const r = n % 100;
+  if (cientosF && c !== 'ciento') c = c.replace('ientos', 'ientas');
+  if (r) {
+    t = r < 30 ? NUM_U[r] : NUM_D[Math.floor(r / 10)] + (r % 10 ? ' y ' + NUM_U[r % 10] : '');
+    if (g === 'f') t = t.replace(/uno$/, 'una');
+    else if (g === 'm') t = t === 'veintiuno' ? 'veintiún' : t.replace(/uno$/, 'un');
   }
+  return [c, t].filter(Boolean).join(' ');
+}
+function enLetras(n, g = '') {
+  n = Math.floor(Math.abs(n));
+  if (!n) return 'cero';
+  if (n >= 1e9) return String(n);
+  const mill = Math.floor(n / 1e6), mil = Math.floor(n % 1e6 / 1000), r = n % 1000, p = [];
+  if (mill) p.push(mill === 1 ? 'un millón' : letras999(mill, 'm', false) + ' millones');
+  if (mil) p.push(mil === 1 ? 'mil' : letras999(mil, 'm', g === 'f') + ' mil');
+  if (r) p.push(letras999(r, g));
+  return p.join(' ');
+}
+function nombreMoneda() {
+  const m = String(S.config.moneda || '');
+  return /US|USD|U\$S/i.test(m) ? ['dólar', 'dólares'] : /€|EUR/i.test(m) ? ['euro', 'euros'] : ['peso', 'pesos'];
+}
+function dineroEnLetras(x) {
+  const neg = x < 0, [uno, varios] = nombreMoneda();
+  x = Math.round(Math.abs(x) * 100);
+  const e = Math.floor(x / 100), c = x % 100;
+  let s = e || !c ? enLetras(e, 'm') + (e >= 1e6 && e % 1e6 === 0 ? ' de' : '') + ' ' + (e === 1 ? uno : varios) : '';
+  if (c) s += (s ? ' con ' : '') + enLetras(c, 'm') + (c === 1 ? ' centavo' : ' centavos');
+  return (neg ? 'menos ' : '') + s;
+}
+/* Femenina: empanada, unidad, orden de compra… (para decir «una», «veintiuna», «doscientas») */
+const esFem = w => /(a|as|dad|dades|ción|ciones|sión|siones|tud|tudes|umbre|umbres)$/i.test(w || '') && !/^(días?|mapas?|problemas?|sistemas?|temas?|programas?|climas?|sofás?|papás?|idiomas?)$/i.test(w || '');
+const NO_SUST = /^(de|del|y|e|o|u|por|para|a|al|en|con|sin|que|más|menos|es|son|hoy|ayer|mañana|cada|veces|vez|x|mil|millones?)$/i;
+function plural(w) {
+  if (!w || /[sxSX]$/.test(w)) return w;
+  if (/[aeiouáéó]$/i.test(w)) return w + 's';
+  if (/z$/i.test(w)) return w.slice(0, -1) + 'ces';
+  return w.replace(/([áéíóú])([ns])$/i, (m, v, c) => ({ á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u' }[v.toLowerCase()] || v) + c) + 'es';
+}
+/* «Empanada de pollo» → cabeza «Empanada» + resto «de pollo» */
+const PREP = /^(de|del|con|al|a|en|sin|para|y|e)$/i;
+function partirNombre(nombre) {
+  const w = String(nombre || '').trim().split(/\s+/), i = w.findIndex((x, k) => k > 0 && PREP.test(x));
+  return i < 0 ? { cabeza: w.join(' '), resto: '' } : { cabeza: w.slice(0, i).join(' '), resto: w.slice(i).join(' ') };
+}
+function pluralCabeza(cabeza) {
+  const w = cabeza.split(' ');
+  if (w[1] && /^\p{Lu}/u.test(w[1])) return cabeza; /* marca: «dos Coca Cola» */
+  w[0] = plural(w[0]);
+  /* «Jugo natural» → «jugos naturales»; una marca («Coca Cola») o «Pica pollo» se quedan */
+  if (w[1] && /^\p{Ll}/u.test(w[1]) && esFem(cabeza.split(' ')[0]) === esFem(w[1])) w[1] = plural(w[1]);
+  return w.join(' ');
+}
+/* «10 Empanada de pollo» → «diez empanadas de pollo» */
+function cantidadProducto(cant, nombre) {
+  const { cabeza, resto } = partirNombre(nombre), g = esFem(cabeza.split(' ')[0]) ? 'f' : 'm';
+  const cab = (cant === 1 ? cabeza : pluralCabeza(cabeza));
+  return enLetras(cant, g) + ' ' + cab.charAt(0).toLowerCase() + cab.slice(1) + (resto ? ' ' + resto : '');
+}
+const listaNatural = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+/* Una lista de productos como la diría una persona: «diez empanadas de pollo y diez de res» */
+function hablarItems(items) {
+  let previa = '';
+  return listaNatural(items.map(({ nombre, cant }) => {
+    const { cabeza, resto } = partirNombre(nombre), misma = previa && resto && cabeza.toLowerCase() === previa;
+    previa = cabeza.toLowerCase();
+    return misma ? enLetras(cant, esFem(cabeza.split(' ')[0]) ? 'f' : 'm') + ' ' + resto : cantidadProducto(cant, nombre);
+  }));
+}
+const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const aNumero = s => +String(s).replace(/,/g, '');
+let RX_PROD = null, RX_PROD_DE = '';
+function rxProductos() {
+  const nombres = S.productos.map(p => p.nombre).filter(Boolean).sort((a, b) => b.length - a.length), clave = nombres.join('|');
+  if (clave !== RX_PROD_DE) { RX_PROD_DE = clave; RX_PROD = nombres.length ? new RegExp('(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+|\\d+)\\s+(' + nombres.map(escRx).join('|') + ')(?![\\p{L}\\d])', 'giu') : null; }
+  return RX_PROD;
+}
+/* El texto del chat → el texto que se dice */
+function paraHablar(t) {
+  let s = String(t || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '');
+  /* Listas: «• Carla: RD$450» / «1. Empanada de pollo: 25» → «Carla, cuatrocientos cincuenta pesos.» */
+  s = s.split('\n').map(l => {
+    const lista = /^\s*(?:[•\-–*]|\d+[.)])\s+/.test(l);
+    l = l.replace(/^\s*(?:[•\-–*]|\d+[.)])\s+/, '').trim();
+    if (lista) l = l.replace(/:\s+/, ', ');
+    return l && !/[.,;:?!¿¡]$/.test(l) ? l + '.' : l;
+  }).filter(Boolean).join(' ');
+  /* Montos: «RD$1,500» → «mil quinientos pesos» (si no, dice «r d … dólares») */
+  const mon = [...new Set([S.config.moneda || 'RD$', 'RD$', 'US$', '$'])].map(escRx).join('|');
+  s = s.replace(new RegExp('(-\\s?)?(?:' + mon + ')\\s?(-)?(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d{1,2}))?(?!\\d)', 'g'),
+    (m, n1, n2, ent, dec) => '⟦' + dineroEnLetras((n1 || n2 ? -1 : 1) * (aNumero(ent) + (dec ? +('0.' + dec) : 0))) + '⟧');
+  s = s.replace(/\(\s*⟦([^⟧]+)⟧\s*\)/g, ', por $1,').replace(/[⟦⟧]/g, '');
+  /* Cantidades de productos: «10 Empanada de pollo» → «diez empanadas de pollo» */
+  const rx = rxProductos();
+  if (rx) s = s.replace(rx, (m, n, nombre) => cantidadProducto(aNumero(n), nombre));
+  /* Otros números, con el género de la palabra que sigue: «61 unidades» → «sesenta y una unidades» */
+  s = s.replace(/(\d+)\s?%/g, '$1 por ciento');
+  s = s.replace(/(?<![\d.,:])(\d{1,3}(?:,\d{3})+|\d+)(?![\d]|[.,:]\d)(\s+)?(\p{L}+)?/gu, (m, n, sp, w) =>
+    enLetras(aNumero(n), !w ? '' : NO_SUST.test(w) ? '' : esFem(w) ? 'f' : 'm') + (sp || '') + (w || ''));
+  /* Signos que no se leen */
+  s = s.replace(/[«»“”"]/g, '').replace(/\s*[()]\s*/g, ', ').replace(/\s*·\s*/g, ', ').replace(/\s*[\/]\s*/g, ' o ').replace(/\s*&\s*/g, ' y ').replace(/\s*\+\s*/g, ' más ').replace(/\s*=\s*/g, ' quiere decir ').replace(/#\s*/g, 'número ').replace(/…/g, '.')
+    .replace(/\s+([,.;:?!])/g, '$1').replace(/([,;:])(?:\s*[,;:])+/g, '$1').replace(/[,;:]\s*([.?!])/g, '$1').replace(/^[\s,.;:]+/, '').replace(/\s+/g, ' ').trim();
+  if (s && !/[.?!]$/.test(s)) s += '.';
+  return s.slice(0, 900);
+}
+/* ---------- Voz del bot ----------
+   Voz natural de IA con acento latino. Empieza a sonar mientras se genera (enlace sellado del servidor),
+   repetir una frase es instantáneo, varias respuestas seguidas se dicen en orden, y sin internet
+   usa la mejor voz en español del teléfono. */
+const VOZ_KEY = KEY + '_voz';
+const VOCES = [
+  ['selena', 'Selena', 'Latinoamericana · tranquila y amable'],
+  ['celeste', 'Celeste', 'Colombiana · alegre y clara'],
+  ['estrella', 'Estrella', 'Mexicana · madura y natural'],
+  ['javier', 'Javier', 'Mexicano · profesional y cercano'],
+  ['sirio', 'Sirio', 'Mexicano · voz grave y calmada'],
+  ['aquila', 'Áquila', 'Latinoamericano · expresivo y animado'],
+];
+const VELOCIDADES = [['calmada', 'Calmada', 0.9], ['normal', 'Normal', 1], ['rapida', 'Rápida', 1.15]];
+const VOZ = Object.assign({ voz: 'selena', siempre: false, velocidad: 'normal' }, (() => { try { return JSON.parse(localStorage.getItem(VOZ_KEY)) || {}; } catch (e) { return {}; } })());
+if (!VOCES.some(v => v[0] === VOZ.voz)) VOZ.voz = 'selena';
+if (!VELOCIDADES.some(v => v[0] === VOZ.velocidad)) VOZ.velocidad = 'normal';
+const vozGuardar = () => localStorage.setItem(VOZ_KEY, JSON.stringify({ voz: VOZ.voz, siempre: VOZ.siempre, velocidad: VOZ.velocidad }));
+const vozRitmo = () => (VELOCIDADES.find(v => v[0] === VOZ.velocidad) || VELOCIDADES[1])[2];
+const vozEl = new Audio(); vozEl.preload = 'auto';
+/* turno: cada vez que empieza otra cosa, lo anterior se ignora · k: qué está hablando (m3 = mensaje 3, pselena = muestra) */
+const VZ = { turno: 0, k: null, cargando: false, enlaces: new Map(), blob: '', cola: [], vuelta: -1, desbloqueado: false, avisado: false };
+/* Un sonido en silencio con el primer toque: así el teléfono deja que el bot hable después solo (el iPhone lo exige) */
+const SILENCIO = (() => {
+  const n = 1600, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+})();
+function vozCebar() {
+  if (VZ.desbloqueado) return;
+  try { vozEl.src = SILENCIO; const p = vozEl.play(); if (p) p.then(() => { VZ.desbloqueado = true; if (vozEl.src === SILENCIO) vozEl.pause(); }).catch(() => {}); } catch (e) {}
+}
+function vozDesbloquear() {
+  ['click', 'touchend', 'keydown'].forEach(e => document.removeEventListener(e, vozDesbloquear, true));
+  if (VZ.k === null && vozEl.paused) vozCebar();
+}
+['click', 'touchend', 'keydown'].forEach(e => document.addEventListener(e, vozDesbloquear, true));
+function vozMarcar() {
+  document.querySelectorAll('[data-vk]').forEach(el => {
+    const on = VZ.k !== null && el.dataset.vk === VZ.k;
+    el.classList.toggle('hablando', on && !VZ.cargando);
+    el.classList.toggle('cargando', on && VZ.cargando);
+  });
+}
+function vozCallar() {
+  VZ.turno++;
+  try { vozEl.pause(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+/* Callar al bot (botón parar, nuevo mensaje, micrófono) */
+function vozParar() {
+  VZ.cola = []; vozCallar();
+  if (VZ.k !== null) { VZ.k = null; VZ.cargando = false; vozMarcar(); }
+  OIDO.pausa = false; oidoIniciar();
+}
+const diaUTC = () => Math.floor(Date.now() / 86400000);
+const vozNaturalHoy = () => +localStorage.getItem(KEY + '_vozcupo') !== diaUTC();
+const vozSinCupo = () => localStorage.setItem(KEY + '_vozcupo', String(diaUTC()));
+/* Hora en que vuelve la IA gratis del día (medianoche de Cloudflare = 8:00 p. m. en RD) */
+const horaReinicioIA = () => new Date((diaUTC() + 1) * 86400000).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
+function vozRecordar(clave, url) { VZ.enlaces.delete(clave); VZ.enlaces.set(clave, url); if (VZ.enlaces.size > 60) VZ.enlaces.delete(VZ.enlaces.keys().next().value); }
+async function vozEnlace(texto, voz) {
+  const clave = voz + '|' + texto;
+  if (VZ.enlaces.has(clave)) return VZ.enlaces.get(clave);
+  if (!waListo()) throw new Error('sin servidor');
+  const j = await waApi('/voz', { texto, voz, enlace: true });
+  if (j.motivo === 'sin_ia' || j.motivo === 'cupo') { vozSinCupo(); throw new Error('sin voz hoy'); }
+  if (!j.url) throw new Error('sin enlace');
+  vozRecordar(clave, j.url);
+  return j.url;
+}
+/* Deja lista la frase que viene (ej. «Pago confirmado…») para que suene sin esperar */
+function vozPreparar(t) { const texto = paraHablar(t); if (texto && waListo()) vozEnlace(texto, VOZ.voz).catch(() => {}); }
+/* Plan B: bajar el audio entero (si el enlace no se puede oír en este teléfono) */
+async function vozBajar(texto, voz) {
+  const r = await fetch(S.config.waUrl.replace(/\/+$/, '') + '/voz', { method: 'POST',
+    headers: { Authorization: SES ? 'Usuario ' + SES.token : 'Bearer ' + S.config.waClave, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ texto, voz }) });
+  if (r.status === 429) { const j = await r.json().catch(() => ({})); if (j.motivo) vozSinCupo(); }
+  if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw new Error('sin audio');
+  return URL.createObjectURL(await r.blob());
+}
+function vozSonar(src, turno) {
+  return new Promise((ok, mal) => {
+    vozEl.onplaying = () => { VZ.desbloqueado = true; if (turno === VZ.turno && VZ.cargando) { VZ.cargando = false; vozMarcar(); } };
+    vozEl.onended = () => ok();
+    vozEl.onerror = () => mal(new Error('audio'));
+    vozEl.onpause = () => { if (turno !== VZ.turno) ok(); };
+    vozEl.defaultPlaybackRate = vozRitmo();
+    vozEl.src = src;
+    vozEl.defaultPlaybackRate = vozEl.playbackRate = vozRitmo();
+    vozEl.preservesPitch = vozEl.mozPreservesPitch = vozEl.webkitPreservesPitch = true;
+    const p = vozEl.play(); if (p) p.catch(mal);
+  });
+}
+/* La mejor voz en español que tenga el teléfono (para cuando no hay internet) */
+function mejorVozTelefono() {
+  const vs = ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang));
+  const punt = v => (/natural|neural|online|google|premium|enhanced|mejorad/i.test(v.name) ? 10 : 0) + ({ 'es-do': 6, 'es-us': 5, 'es-419': 5, 'es-mx': 4, 'es-co': 4, 'es-pr': 4 }[v.lang.toLowerCase().replace('_', '-')] || 1);
+  return vs.sort((a, b) => punt(b) - punt(a))[0] || null;
+}
+function vozTelefono(texto, turno) {
+  return new Promise(ok => {
+    try {
+      if (!('speechSynthesis' in window)) return ok();
+      const u = new SpeechSynthesisUtterance(texto), v = mejorVozTelefono();
+      u.lang = v ? v.lang : 'es-US'; if (v) u.voice = v;
+      u.rate = vozRitmo();
+      u.onstart = () => { if (turno === VZ.turno) { VZ.cargando = false; vozMarcar(); } };
+      u.onend = u.onerror = () => ok();
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { ok(); }
+  });
+}
+async function botHablar(t, k = null, voz = VOZ.voz) {
+  const texto = paraHablar(t); if (!texto) return;
+  vozCallar(); const turno = VZ.turno, vigente = () => turno === VZ.turno;
+  VZ.k = k; VZ.cargando = true; vozMarcar();
+  if (OIDO.rec) { OIDO.pausa = true; try { OIDO.rec.stop(); } catch (e) {} } /* que no se oiga a sí mismo */
+  if (VZ.blob) { URL.revokeObjectURL(VZ.blob); VZ.blob = ''; }
+  if (!VZ.enlaces.has(voz + '|' + texto)) vozCebar(); /* el toque del dedo todavía vale: deja el reproductor listo */
+  try {
+    if (!vozNaturalHoy()) throw new Error('sin voz hoy');
+    const url = await vozEnlace(texto, voz);
+    if (!vigente()) return;
+    try { await vozSonar(url, turno); }
+    catch (e) {
+      if (!vigente()) return;
+      if (e && e.name === 'NotAllowedError') throw e;
+      VZ.enlaces.delete(voz + '|' + texto);
+      VZ.blob = await vozBajar(texto, voz);
+      if (!vigente()) return;
+      await vozSonar(VZ.blob, turno);
+    }
+  } catch (e) {
+    if (!vigente()) return;
+    if (e && e.name === 'NotAllowedError') { if (!VZ.avisado) { VZ.avisado = true; toast('Toca la bocina del mensaje para oírlo'); } }
+    else await vozTelefono(texto, turno);
+  }
+  if (!vigente()) return;
+  const sig = VZ.cola.shift();
+  if (sig) return botHablar(sig[0], sig[1]);
+  vozFin();
+}
+function vozFin() {
+  VZ.k = null; VZ.cargando = false; vozMarcar();
+  OIDO.pausa = false; oidoIniciar();
+  /* Conversación por voz: si el bot acaba de preguntar algo, abre el micrófono para la respuesta */
+  if (BOT.flujo && BOT.porVoz && !OIDO.on && UI.vista === 'bot' && !BOT.rec && !document.hidden)
+    setTimeout(() => { if (BOT.flujo && !BOT.rec && !BOT.ocupado && VZ.k === null) botVoz(true); }, 350);
+}
+/* Lo que dice el bot en una misma respuesta se oye en orden; un mensaje nuevo tuyo lo calla */
+function vozDecir(t, k) {
+  if (VZ.k !== null && VZ.vuelta === BOT.vuelta) { VZ.cola.push([t, k]); return; }
+  VZ.cola = []; VZ.vuelta = BOT.vuelta; botHablar(t, k);
+}
+/* La bocina de cada mensaje: oírlo otra vez, o pararlo si está hablando */
+function botOir(k) {
+  if (VZ.k === 'm' + k) return vozParar();
+  const m = BOT.msgs[k]; if (!m) return;
+  VZ.cola = []; VZ.vuelta = -1; botHablar(m.hablar || m.texto, 'm' + k);
 }
 function abrirVoz() {
+  const nombre = SES ? SES.yo.nombre.split(' ')[0] : '';
+  const vendidoHoy = totales(S.movimientos.filter(m => m.fecha.slice(0, 10) === hoy())).ventas;
+  const muestra = id => `Hola${nombre ? ' ' + nombre : ''}, soy ${VOCES.find(v => v[0] === id)[1]}, la voz de tu Bot. ${vendidoHoy ? 'Hoy llevas ' + money(vendidoHoy) + ' vendidos.' : 'Te ayudo a anotar tus ventas.'} Pago confirmado y agregado en el sistema.`;
   $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Voz del Bot')}<div class="dlg-b">
-    <p class="small muted" style="margin:0 0 10px">Una voz natural de inteligencia artificial. Toca <b>Escuchar</b> para oírla y elige la que más te guste.</p>
-    ${VOCES.map(([id, nom, desc]) => `<label class="voz-op${VOZ.voz === id ? ' sel' : ''}"><input type="radio" name="vozSel" value="${id}" ${VOZ.voz === id ? 'checked' : ''}><span><b>${nom}</b><small>${desc}</small></span>
-      <button type="button" class="btn line sm" data-probar="${id}">${ic('voz', 15)}Escuchar</button></label>`).join('')}
+    <p class="small muted" style="margin:0 0 10px">Voces naturales de inteligencia artificial, con acento latino. Toca <b>Escuchar</b> y elige la que más te guste.</p>
+    ${vozNaturalHoy() ? '' : `<div class="aviso-voz">${ic('reloj', 16)}<span>Por hoy se acabó la voz natural: la inteligencia artificial gratis tiene un límite diario. Vuelve a las <b>${horaReinicioIA()}</b>. Mientras tanto el bot usa la voz del teléfono.</span></div>`}
+    ${VOCES.map(([id, nom, desc]) => `<label class="voz-op${VOZ.voz === id ? ' sel' : ''}"><input type="radio" name="vozSel" value="${id}" ${VOZ.voz === id ? 'checked' : ''}><span><b>${nom}${id === 'selena' ? ' <em class="voz-rec">Recomendada</em>' : ''}</b><small>${desc}</small></span>
+      <button type="button" class="btn line sm voz-prob" data-probar="${id}" data-vk="p${id}" ${vozNaturalHoy() ? '' : 'disabled'}><span class="vp-oir">${ic('voz', 15)}Escuchar</span><span class="vp-par">${ic('parar', 13)}Parar</span></button></label>`).join('')}
+    <label class="f" style="margin-top:14px">Velocidad al hablar</label>
+    <div class="seg2" style="grid-template-columns:repeat(3,1fr)">${VELOCIDADES.map(([id, nom]) => `<button type="button" data-vel="${id}" class="${VOZ.velocidad === id ? 'on' : ''}">${nom}</button>`).join('')}</div>
     <label class="row" style="gap:10px;margin-top:14px;cursor:pointer;align-items:flex-start"><input type="checkbox" id="vozSiempre" ${VOZ.siempre ? 'checked' : ''} style="width:20px;height:20px;margin-top:2px"><span>Hablar siempre<br><small class="muted">Si está apagado, el bot habla solo cuando tú le hablas.</small></span></label>
   </div><div class="dlg-f"><button class="btn dark big" id="vozOk">${ic('check')}Listo</button></div></div>`;
   $('#dlg').showModal();
-  const nombre = SES ? SES.yo.nombre.split(' ')[0] : '';
-  $('#dlg').querySelectorAll('[data-probar]').forEach(b => b.onclick = e => { e.preventDefault(); botHablar(`Hola${nombre ? ' ' + nombre : ''}, soy tu asistente de ${S.config.negocio || 'Empanadas Real'}. Pago confirmado y agregado en el sistema.`, b.dataset.probar); });
-  $('#dlg').querySelectorAll('[name=vozSel]').forEach(r => r.onchange = () => { $('#dlg').querySelectorAll('.voz-op').forEach(l => l.classList.toggle('sel', l.contains(r) && r.checked)); });
-  $('#vozOk').onclick = () => { VOZ.voz = $('#dlg').querySelector('[name=vozSel]:checked')?.value || 'celeste'; VOZ.siempre = $('#vozSiempre').checked; vozGuardar(); vozParar(); cerrar(); render(); toast('Voz: ' + VOCES.find(v => v[0] === VOZ.voz)[1]); };
+  const d = $('#dlg');
+  d.querySelectorAll('[data-probar]').forEach(b => b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    if (VZ.k === 'p' + b.dataset.probar) return vozParar();
+    VZ.cola = []; VZ.vuelta = -1; botHablar(muestra(b.dataset.probar), 'p' + b.dataset.probar, b.dataset.probar);
+  });
+  d.querySelectorAll('[name=vozSel]').forEach(r => r.onchange = () => {
+    VOZ.voz = r.value; vozGuardar();
+    d.querySelectorAll('.voz-op').forEach(l => l.classList.toggle('sel', l.contains(r)));
+  });
+  d.querySelectorAll('[data-vel]').forEach(b => b.onclick = () => {
+    VOZ.velocidad = b.dataset.vel; vozGuardar();
+    d.querySelectorAll('[data-vel]').forEach(x => x.classList.toggle('on', x === b));
+    if (!vozEl.paused) vozEl.playbackRate = vozRitmo();
+  });
+  $('#vozSiempre').onchange = e => { VOZ.siempre = e.target.checked; vozGuardar(); };
+  $('#vozOk').onclick = () => { vozParar(); cerrar(); render(); toast('Voz: ' + VOCES.find(v => v[0] === VOZ.voz)[1]); };
+  d.addEventListener('close', () => { if (String(VZ.k).startsWith('p')) vozParar(); }, { once: true });
+  vozMarcar();
+}
+/* Regla del negocio: «N de cada uno/una» = N de pollo, N de res y N de pollo con queso */
+const BOT_NUMS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, quince: 15, veinte: 20, veinticinco: 25, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, cien: 100 };
+function botCadaUno(t) {
+  return String(t).replace(new RegExp('\\b(\\d+|' + Object.keys(BOT_NUMS).join('|') + ')\\s+(?:de\\s+)?cada\\s+(?:uno|una|sabor|clase|tipo)\\b|\\b(\\d+)\\s*c\\/u\\b', 'gi'), (m, a, b) => {
+    const n = +(a || b) || BOT_NUMS[String(a).toLowerCase()];
+    return n + ' de pollo, ' + n + ' de res y ' + n + ' de pollo con queso';
+  });
 }
 async function botEnviar(t, porVoz = false) {
   t = String(t || '').trim(); if (!t || BOT.ocupado) return;
-  BOT.porVoz = porVoz; vozParar();
+  BOT.porVoz = porVoz; BOT.vuelta = (BOT.vuelta || 0) + 1; vozParar();
   BOT.msgs.push({ de: 'yo', texto: t, t: Date.now() }); botGuardar();
   /* Respuesta a una pregunta del bot (nombre del cliente, confirmar pago) */
   if (BOT.flujo && !/\d/.test(t) && botResponder(t)) return botPintar();
+  t = botCadaUno(t);
   if (BOT.flujo) { BOT.cola.unshift(BOT.flujo); BOT.flujo = null; } /* la venta que estaba preguntando sigue después */
   BOT.ocupado = true; botPintar();
   try {
@@ -2251,6 +2574,7 @@ async function botEnviar(t, porVoz = false) {
     const j = await waApi('/bot', { texto: t, negocio: S.config.negocio, categorias: CATS, usuario: SES ? SES.yo.nombre : '',
       productos: S.productos.map(p => ({ id: p.id, nombre: p.nombre, precio: p.precio })), aprendido: aprendido(), clientes: clientesConocidos(),
       previo: BOT.msgs.slice(-7, -1).map(m => ({ de: m.de, texto: m.texto })) });
+    if (j.motivo === 'sin_ia') { vozSinCupo(); const e = new Error('sin ia'); e.sinIA = true; throw e; }
     if (j.error) throw new Error(j.error);
     BOT.ocupado = false;
     botHacer(j.acciones || [], j.respuesta || '', t);
@@ -2258,6 +2582,7 @@ async function botEnviar(t, porVoz = false) {
     BOT.ocupado = false;
     const a = botLeerSimple(t);
     if (a) botHacer([a], '', t);
+    else if (e.sinIA) botDecir(`Por hoy se acabó la inteligencia artificial gratis. Vuelvo a entender todo a las ${horaReinicioIA()}. Mientras tanto entiendo cosas sencillas como «10 de pollo y 10 de res».`);
     else botDecir(e.message === 'sin servidor' ? 'Para entender todo lo que dices necesito el servidor conectado. Sin él solo entiendo cosas como «10 de pollo y 10 de res».' : 'No pude entender ahora mismo: ' + e.message);
   }
   botPintar();
@@ -2319,16 +2644,20 @@ function botHacer(acciones, respuesta, original) {
 const totalItems = items => redondear(items.reduce((s, { p, cant }) => s + cant * p.precio, 0));
 function botSiguiente() { if (BOT.flujo) return; const v = BOT.cola.shift(); if (!v) return; BOT.flujo = v; botPreguntar(); }
 function botPreguntar() {
-  const v = BOT.flujo, que = v.items.map(({ p, cant }) => cant + ' ' + p.nombre).join(', ') + ' (' + money(totalItems(v.items)) + ')';
+  const v = BOT.flujo, total = totalItems(v.items), que = listaNatural(v.items.map(({ p, cant }) => cant + ' ' + p.nombre)) + ' (' + money(total) + ')';
+  const queVoz = hablarItems(v.items.map(({ p, cant }) => ({ nombre: p.nombre, cant }))) + ', por ' + dineroEnLetras(total);
   if (!v.cliente && (!v.sinNombre || v.fiado)) {
     v.paso = 'cliente';
     const recientes = clientesConocidos().slice(0, 3);
     return botDecir(v.fiado ? `Para dejar por cobrar ${que} necesito saber a nombre de quién. ¿Cuál es el nombre del cliente?` : `Voy a anotar ${que}. ¿Cuál es el nombre del cliente? Si no quieres ponerlo, di «sin nombre».`,
-      { opciones: v.fiado ? [...recientes, 'Cancelar'] : ['Sin nombre', ...recientes, 'Cancelar'] });
+      { opciones: v.fiado ? [...recientes, 'Cancelar'] : ['Sin nombre', ...recientes, 'Cancelar'],
+        hablar: v.fiado ? `Para dejar fiado ${queVoz}, necesito el nombre. ¿A nombre de quién?` : `Voy a anotar ${queVoz}. ¿Cuál es el nombre del cliente? Si no quieres ponerlo, di: sin nombre.` });
   }
   if (v.fiado) return botCerrarVenta(false);
   v.paso = 'pago';
-  botDecir(`¿Confirmo el pago de ${money(totalItems(v.items))} en ${v.metodo.toLowerCase()}${v.cliente ? ' de ' + v.cliente : ''}?`, { opciones: ['Sí, confirmar pago', 'No, queda por cobrar', 'Cancelar'] });
+  botDecir(`¿Confirmo el pago de ${money(total)} en ${v.metodo.toLowerCase()}${v.cliente ? ' de ' + v.cliente : ''}?`, { opciones: ['Sí, confirmar pago', 'No, queda por cobrar', 'Cancelar'],
+    hablar: `¿Confirmo el pago de ${dineroEnLetras(total)} en ${v.metodo.toLowerCase()}${v.cliente ? ', de ' + v.cliente : ''}?` });
+  if (BOT.porVoz || VOZ.siempre) vozPreparar('Pago confirmado y agregado en el sistema.');
 }
 function botResponder(t) {
   const v = BOT.flujo, n = botNorm(t);
@@ -2399,9 +2728,10 @@ function botConsulta(que, periodo) {
 }
 /* ---------- Voz ---------- */
 /* Botón del micrófono: escucha una frase */
-function botVoz() {
+function botVoz(solo = false) {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
   if (BOT.rec) { BOT.rec.stop(); return; }
+  if (!solo) vozParar(); else pitido();
   if (OIDO.rec) { OIDO.pausa = true; try { OIDO.rec.stop(); } catch (e) {} }
   const r = new R(); r.lang = 'es-DO'; r.interimResults = true; r.maxAlternatives = 1;
   BOT.rec = r; BOT.escuchando = true; botPintar();
@@ -2409,7 +2739,7 @@ function botVoz() {
   r.onresult = e => { final = [...e.results].map(x => x[0].transcript).join(' '); const i = $('#botTxt'); if (i) i.value = final; };
   r.onerror = e => { if (e.error === 'not-allowed') aviso('Permite el micrófono para hablarle al bot.'); };
   r.onend = () => { BOT.rec = null; BOT.escuchando = false; OIDO.pausa = false; if (final.trim()) botEnviar(final.replace(/^\s*(oye\s+)?(bot|bote|boot|vot)\b[,.]?\s*/i, ''), true); else botPintar(); oidoIniciar(); };
-  r.start();
+  try { r.start(); } catch (e) { BOT.rec = null; BOT.escuchando = false; botPintar(); }
 }
 /* «Escuchar "bot"»: el micrófono queda atento mientras la app está abierta; al oír «bot…» hace la orden */
 const OIDO = { on: localStorage.getItem(OIDO_KEY) === '1', rec: null, esperando: 0, pausa: false };
@@ -2428,7 +2758,7 @@ function oidoFrase(t) {
   const m = t.match(/^(?:oye\s+|ey\s+)?(?:bot|bote|boot|vot|bob)\b[,.!]?\s*(.*)$/i);
   const respondiendo = BOT.flujo && UI.vista === 'bot';
   if (OIDO.esperando > Date.now()) { OIDO.esperando = 0; return oidoMandar(m ? m[1] || '' : t); }
-  if (m && !m[1]) { OIDO.esperando = Date.now() + 8000; pitido(); toast('Te escucho…'); return; }
+  if (m && !m[1]) { if (UI.vista !== 'bot') ir('bot'); OIDO.pausa = true; try { OIDO.rec?.stop(); } catch (e) {} setTimeout(() => botVoz(true), 250); return; }
   if (m) return oidoMandar(m[1]);
   if (respondiendo) return oidoMandar(t); /* contestando una pregunta del bot («sí», «Juana»…) */
 }
@@ -5945,7 +6275,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.47', nombre: 'Voz natural para el Bot' };
+const VERSION = { num: '1.48', nombre: 'Bot con voz pulida y diseño nuevo' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

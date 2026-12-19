@@ -1,13 +1,24 @@
 {
-  "version": "1.47",
-  "nombre": "Voz natural para el Bot",
+  "version": "1.48",
+  "nombre": "Bot con voz pulida y diseño nuevo",
   "fecha": "2026-12-19",
   "novedades": [
-    "El Bot ahora habla con una voz natural de inteligencia artificial, que no suena a robot.",
-    "Toca «Voz» en el Bot para escoger entre 6 voces (Celeste, Estrella, Diana, Carina, Néstor, Álvaro) y si quieres que hable siempre.",
-    "Cada mensaje del Bot tiene una bocina para volver a escucharlo."
+    "La voz del Bot empieza a hablar casi al instante y dice bien los montos («mil quinientos pesos»), plurales y cantidades.",
+    "6 voces con acento latino y velocidad a elegir.",
+    "Al decir «bot» se abre el micrófono solo. Nuevo diseño del chat.",
+    "«10 de cada uno» = 10 de pollo, 10 de res y 10 de pollo con queso."
   ],
   "historial": [
+    {
+      "version": "1.47",
+      "nombre": "Voz natural para el Bot",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "El Bot ahora habla con una voz natural de inteligencia artificial, que no suena a robot.",
+        "Toca «Voz» en el Bot para escoger entre 6 voces (Celeste, Estrella, Diana, Carina, Néstor, Álvaro) y si quieres que hable siempre.",
+        "Cada mensaje del Bot tiene una bocina para volver a escucharlo."
+      ]
+    },
     {
       "version": "1.46",
       "nombre": "Bot que pregunta, aprende y escucha",
