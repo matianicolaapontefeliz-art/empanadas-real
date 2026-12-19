@@ -1,12 +1,22 @@
 {
-  "version": "1.43",
-  "nombre": "Tus aparatos sincronizados",
+  "version": "1.44",
+  "nombre": "Usuarios e historial",
   "fecha": "2026-12-19",
   "novedades": [
-    "Lo que hagas en un aparato (ventas, gastos, pedidos, productos, caja, contactos) aparece en tus otros aparatos en unos segundos.",
-    "Se enciende en Configuraciones → Sincronizar tus aparatos (cada aparato necesita la dirección y la clave del servidor)."
+    "Cada persona entra con su usuario y contraseña (se crean en Configuraciones → Usuarios y contraseñas).",
+    "Nuevo Historial: ves quién registró, cobró, borró o cambió cada cosa, y cuándo.",
+    "Si desactivas a alguien, se le cierra la sesión en todos sus aparatos."
   ],
   "historial": [
+    {
+      "version": "1.43",
+      "nombre": "Tus aparatos sincronizados",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "Lo que hagas en un aparato (ventas, gastos, pedidos, productos, caja, contactos) aparece en tus otros aparatos en unos segundos.",
+        "Se enciende en Configuraciones → Sincronizar tus aparatos (cada aparato necesita la dirección y la clave del servidor)."
+      ]
+    },
     {
       "version": "1.42",
       "nombre": "Borrar solo ventas y gastos",

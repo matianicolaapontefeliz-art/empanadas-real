@@ -669,6 +669,31 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 #candado .tecl button:disabled{opacity:.35}
 #candado .olv{margin-top:8px;border:0;background:none;color:#f6dfa0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 #candado .olvbox{max-width:360px;text-align:center;background:rgba(0,0,0,.22);border-radius:14px;padding:16px;line-height:1.45}
+#entrada{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 28%,#b02020,#5c0b0b 70%);color:#fff}
+#entrada::backdrop{background:#3d0707}
+#entrada .cw{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));max-width:380px;margin:0 auto}
+#entrada .lg{width:92px;height:92px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#fff3c4,#f5c400,#b7791f,#fde68a,#f5c400,#fff3c4);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#entrada .lg img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;display:block}
+#entrada h2{margin:6px 0 0;font-size:22px;text-align:center}
+#entrada .sub{margin:0;color:#f6dfa0;text-align:center;line-height:1.4}
+#entrada .msg{min-height:22px;color:#f6dfa0;font-weight:700;text-align:center}
+#entrada .msg.mal{color:#ffd0d0}
+#entrada .campo{display:flex;flex-direction:column;gap:6px;width:100%;font-weight:700;font-size:14px}
+#entrada .campo input{height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.95);color:#1f2937;font-size:17px;padding:0 14px}
+#entrada .campo input:focus{outline:3px solid #f5c400;outline-offset:1px}
+#entrada .ent{margin-top:6px;width:100%;height:52px;border-radius:12px;border:0;background:#f5c400;color:#3d0707;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+#entrada .ent:disabled{opacity:.6}
+#entrada .olv{margin-top:6px;border:0;background:none;color:#f6dfa0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.side .yo{display:flex;align-items:center;gap:10px;margin:10px 4px 4px;padding:10px;border-radius:12px;background:rgba(0,0,0,.05)}
+.yo-i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--vino,#8f1515);color:#fff;display:grid;place-items:center;font-weight:800}
+.yo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.yo-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yo-t small{color:var(--muted,#6b7280)}
+.yo-s{flex:none;border:0;background:none;color:inherit;padding:6px;border-radius:8px;cursor:pointer}.yo-s:hover{background:rgba(0,0,0,.08)}
+.usu{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line,#e5e7eb);flex-wrap:wrap}.usu.off{opacity:.55}
+.hist-dia{margin:18px 0 8px;font-size:14px;color:var(--muted,#6b7280)}
+.card.hist{padding:4px 16px}
+.hist-f{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line,#e5e7eb)}.hist-f:first-child{border-top:0}
+.hist-i{flex:none;width:32px;height:32px;border-radius:10px;background:#f3f4f6;display:grid;place-items:center;color:#374151}
+.hist-f.neg .hist-i{background:#fee2e2;color:#b91c1c}
 #candado .olvbox input{width:100%;margin:10px 0;text-align:center;font-weight:800;letter-spacing:.2em}
 @media (max-height:640px){#candado .tecl{grid-template-columns:repeat(3,64px);gap:10px}#candado .tecl button{height:64px;font-size:24px}#candado .lg{width:70px;height:70px}}
 @media (prefers-reduced-motion:reduce){#candado .puntos.sacude{animation:none}}
@@ -1656,14 +1681,15 @@ function enviarRecibo(id) {
 /* ---------- WhatsApp automático: servidor propio (Cloudflare) + API oficial de WhatsApp ----------
    Si está configurado, las facturas y avisos se mandan solos desde la línea del negocio,
    y los mensajes de los clientes llegan a la Bandeja de pedidos. Si no, se usa wa.me como antes. */
-const waListo = () => !!(S.config.waUrl && S.config.waClave);
+const waListo = () => !!(S.config.waUrl && (S.config.waClave || (typeof SES !== 'undefined' && SES)));
 async function waApi(ruta, datos) {
   const r = await fetch(S.config.waUrl.replace(/\/+$/, '') + ruta, {
     method: datos ? 'POST' : 'GET',
-    headers: { Authorization: 'Bearer ' + S.config.waClave, ...(datos ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Authorization: SES ? 'Usuario ' + SES.token : 'Bearer ' + S.config.waClave, ...(datos ? { 'Content-Type': 'application/json' } : {}) },
     body: datos ? JSON.stringify(datos) : undefined,
   });
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && j.sesion === false) { sesionTerminada(); throw new Error('Tu sesión terminó. Entra de nuevo.'); }
   if (r.status === 401) throw new Error('La clave no coincide con la del servidor.');
   if (!r.ok && !j.motivo) throw new Error(j.error || 'El servidor respondió ' + r.status);
   return j;
@@ -1811,7 +1837,7 @@ async function syncUnirse() {
     if (caja && caja.v) S.caja = caja.v.caja || null;
     for (const r of vivas) SY.base[r.c + '|' + r.id] = huella(r.v);
   }
-  SY.rev = rev; SY.listo = true; SY.url = S.config.waUrl; syncGuardarEstado();
+  SY.rev = rev; SY.listo = true; SY.union = true; SY.url = S.config.waUrl; syncGuardarEstado();
   guardarSinSync(); syncRepintar();
 }
 async function syncAhora() {
@@ -1824,13 +1850,13 @@ async function syncAhora() {
     for (let vuelta = 0; vuelta < 30; vuelta++) {
       const pend = syncPendientes(), lote = []; let peso = 0;
       for (const p of pend) { const n = p.v == null ? 50 : JSON.stringify(p.v).length; if (lote.length && (peso + n > 2500000 || lote.length >= 300)) break; lote.push(p); peso += n; }
-      const j = await waApi('/sync', { desde: SY.rev, cambios: lote.map(p => ({ c: p.c, id: p.id, v: p.v })) });
+      const j = await waApi('/sync', { desde: SY.rev, cambios: lote.map(p => ({ c: p.c, id: p.id, v: p.v })), sinHistorial: !!SY.union });
       for (const p of lote) { if (p.h == null) delete SY.base[p.k]; else SY.base[p.k] = p.h; }
       if ((j.max || 0) < SY.rev) { SY.listo = false; syncGuardarEstado(); break; } /* el servidor se vació: la próxima vuelta se vuelve a unir */
       const cambio = syncAplicar(j.cambios || []);
       SY.rev = j.rev; syncGuardarEstado();
       if (cambio) { guardarSinSync(); syncRepintar(); }
-      if (!j.mas && lote.length === pend.length) break;
+      if (!j.mas && lote.length === pend.length) { if (SY.union) { SY.union = false; syncGuardarEstado(); } break; }
     }
     Object.assign(SYNC_EST, { ok: true, t: Date.now(), error: '' });
   } catch (e) {
@@ -1858,6 +1884,218 @@ function textoSync() {
   if (!SYNC_EST.t) return `<span class="small muted">Conectando…</span>`;
   return `<span class="small" style="color:var(--ok, #15803d)">● Sincronizado ${new Date(SYNC_EST.t).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</span>`;
 }
+
+/* ============ Usuarios: cada persona entra con su usuario y contraseña ============
+   Las cuentas viven en el servidor. Cuando el dueño crea la primera, todos los aparatos piden entrar.
+   Lo que cada uno hace queda en el Historial (lo escribe el servidor al recibir los cambios). */
+const SES_KEY = KEY + '_sesion', CUENTAS_KEY = KEY + '_cuentas';
+const URL_SERVIDOR = 'https://empanadas-whatsapp.whatsapp-servidor.workers.dev';
+let SES = null;
+try { const g = JSON.parse(localStorage.getItem(SES_KEY)); if (g && g.token && g.yo) SES = g; } catch (e) {}
+/* Sin sesión (clave del servidor, como antes) cuenta como el dueño */
+const esDueno = () => !SES || SES.yo.rol === 'dueno';
+const conClaveHoy = () => { try { return sessionStorage.getItem(KEY + '_conClave') === '1'; } catch (e) { return false; } };
+function nombreAparato() {
+  const u = navigator.userAgent;
+  const so = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'otro aparato';
+  const nav = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : /Firefox\//.test(u) ? 'Firefox' : '';
+  return so + (nav ? ' · ' + nav : '') + (matchMedia('(display-mode: standalone)').matches ? ' (app)' : '');
+}
+async function apiPublica(ruta, datos) {
+  const r = await fetch((S.config.waUrl || URL_SERVIDOR).replace(/\/+$/, '') + ruta, { method: datos ? 'POST' : 'GET', headers: datos ? { 'Content-Type': 'application/json' } : {}, body: datos ? JSON.stringify(datos) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'El servidor respondió ' + r.status);
+  return j;
+}
+function guardarSesion(s) {
+  SES = s;
+  try { if (s) localStorage.setItem(SES_KEY, JSON.stringify(s)); else localStorage.removeItem(SES_KEY); } catch (e) {}
+}
+/* ¿Hay que pedir usuario y contraseña en este aparato? */
+const pideEntrar = () => !SES && !conClaveHoy() && localStorage.getItem(CUENTAS_KEY) === '1';
+async function revisarEntrada() {
+  if (SES || conClaveHoy()) return;
+  if (localStorage.getItem(CUENTAS_KEY) === '1') return abrirEntrada();
+  try { const j = await apiPublica('/app/estado'); localStorage.setItem(CUENTAS_KEY, j.cuentas ? '1' : '0'); if (j.cuentas) abrirEntrada(); } catch (e) {}
+}
+function abrirEntrada(msg = '') {
+  let d = $('#entrada');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'entrada'; d.setAttribute('aria-label', 'Iniciar sesión'); document.body.appendChild(d);
+    if (typeof arreglarDialogo === 'function') arreglarDialogo(d);
+    d.addEventListener('cancel', e => e.preventDefault());
+  }
+  if (d.open && !msg && $('#entU')) return; /* ya está abierta: no borrar lo que la persona está escribiendo */
+  d.innerHTML = `<form class="cw" onsubmit="event.preventDefault();entrar()" autocomplete="on">
+    <div class="lg"><img src="${logoSrc()}" alt="" ${LOGO_ERR}></div>
+    <h2>${esc(S.config.negocio)}</h2>
+    <p class="sub">Entra con tu usuario y tu contraseña</p>
+    <div class="msg ${msg ? 'mal' : ''}" id="entMsg" role="status">${esc(msg)}</div>
+    <label class="campo"><span>Usuario</span><input id="entU" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="campo"><span>Contraseña</span><input id="entC" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="ent" id="entOk" type="submit">${ic('entra', 20)}Entrar</button>
+    <button type="button" class="olv" onclick="entrarConClave()">Soy el dueño y olvidé mi contraseña</button>
+  </form>`;
+  if (!d.open) d.showModal();
+  setTimeout(() => $('#entU')?.focus(), 50);
+}
+async function entrar() {
+  const u = $('#entU').value.trim(), c = $('#entC').value, b = $('#entOk'), m = $('#entMsg');
+  if (!u || !c) return;
+  b.disabled = true; m.className = 'msg'; m.textContent = 'Entrando…';
+  try {
+    const j = await apiPublica('/app/entrar', { usuario: u, clave: c, aparato: nombreAparato() });
+    guardarSesion({ token: j.token, yo: j.yo });
+    if (!S.config.waUrl) S.config.waUrl = URL_SERVIDOR;
+    localStorage.setItem(CUENTAS_KEY, '1');
+    guardar(); $('#entrada').close(); render(); syncAhora();
+    toast('Hola, ' + j.yo.nombre.split(' ')[0]);
+  } catch (e) {
+    m.className = 'msg mal'; m.textContent = /fetch|network|Failed/i.test(e.message) ? 'Sin internet. Para entrar necesitas conexión.' : e.message;
+    b.disabled = false; $('#entC').select();
+  }
+}
+/* Salida de emergencia del dueño: con la clave del servidor entra solo por esta vez y puede cambiar su contraseña */
+function entrarConClave() {
+  const f = $('#entrada .cw');
+  f.innerHTML = `<div class="lg"><img src="${logoSrc()}" alt="" ${LOGO_ERR}></div><h2>Entrar con la clave del servidor</h2>
+    <p class="sub">Es la <b>CLAVE_APP</b> que tienes en tu archivo de cuentas. Entras solo esta vez; luego cambia tu contraseña en Configuraciones → Usuarios.</p>
+    <div class="msg" id="entMsg" role="status"></div>
+    <label class="campo"><span>Clave del servidor</span><input id="entK" type="password" autocomplete="off"></label>
+    <button class="ent" type="button" id="entOk" onclick="entrarClave2()">${ic('candado', 20)}Entrar</button>
+    <button type="button" class="olv" onclick="abrirEntrada()">Volver</button>`;
+  setTimeout(() => $('#entK')?.focus(), 50);
+}
+async function entrarClave2() {
+  const k = $('#entK').value.trim(), m = $('#entMsg'); if (!k) return;
+  m.className = 'msg'; m.textContent = 'Revisando…';
+  try {
+    const r = await fetch((S.config.waUrl || URL_SERVIDOR).replace(/\/+$/, '') + '/app/yo', { headers: { Authorization: 'Bearer ' + k } });
+    if (!r.ok) throw new Error(r.status === 429 ? 'Demasiados intentos. Espera 15 minutos.' : 'Esa no es la clave del servidor.');
+    S.config.waUrl ||= URL_SERVIDOR; S.config.waClave = k; guardar();
+    try { sessionStorage.setItem(KEY + '_conClave', '1'); } catch (e) {}
+    $('#entrada').close(); UI.vista = 'config'; render(); syncAhora();
+    toast('Entraste con la clave. Cambia tu contraseña en Usuarios.');
+  } catch (e) { m.className = 'msg mal'; m.textContent = /fetch|network|Failed/i.test(e.message) ? 'Sin internet.' : e.message; }
+}
+async function cerrarSesion() {
+  if (!confirm('¿Cerrar sesión en este aparato?')) return;
+  try { if (SES) await waApi('/app/salir', {}); } catch (e) {}
+  guardarSesion(null);
+  try { sessionStorage.removeItem(KEY + '_conClave'); } catch (e) {}
+  menu(false); render(); abrirEntrada();
+}
+/* La sesión venció o el dueño desactivó al usuario */
+function sesionTerminada() { guardarSesion(null); localStorage.setItem(CUENTAS_KEY, '1'); abrirEntrada('Tu sesión terminó. Entra de nuevo.'); }
+function cajaUsuario() {
+  if (!SES && !conClaveHoy()) return '';
+  const n = SES ? SES.yo.nombre : 'Dueño (con la clave)', r = SES ? (SES.yo.rol === 'dueno' ? 'Dueño' : 'Empleado') : 'Solo por hoy';
+  return `<div class="yo"><span class="yo-i">${esc(n.trim().charAt(0).toUpperCase())}</span><span class="yo-t"><b>${esc(n)}</b><small>${r}</small></span>
+    <button class="yo-s" onclick="cerrarSesion()" title="Cerrar sesión" aria-label="Cerrar sesión">${ic('sale', 18)}</button></div>`;
+}
+
+/* ---------- Configuraciones → Usuarios (solo el dueño) ---------- */
+let USU = null; /* lista del servidor */
+function tarjetaUsuarios() {
+  if (!esDueno() || !waListo()) return '';
+  if (USU === null) { cargarUsuarios(); return `<div class="card" style="max-width:720px"><h3>Usuarios y contraseñas</h3><p class="small muted">Cargando…</p></div>`; }
+  if (USU.error) return `<div class="card" style="max-width:720px"><h3>Usuarios y contraseñas</h3><p class="small" style="color:var(--bad)">${esc(USU.error)}</p><button class="btn line sm" onclick="USU=null;render()">Intentar otra vez</button></div>`;
+  if (!USU.length) return `<div class="card" style="max-width:720px"><h3>Usuarios y contraseñas</h3>
+    <p class="small muted" style="margin-top:0">Haz que cada persona entre con <b>su usuario y su contraseña</b>. Así ves en el <b>Historial</b> quién hizo cada venta, gasto o cambio. Empieza creando <b>tu usuario de dueño</b>: desde ese momento todos los aparatos pedirán entrar.</p>
+    <button class="btn dark" onclick="abrirUsuario(true)">${ic('plus', 18)}Crear mi usuario de dueño</button></div>`;
+  const fila = u => `<div class="usu ${u.activo ? '' : 'off'}"><span class="yo-i">${esc((u.nombre || '?').charAt(0).toUpperCase())}</span>
+    <div style="flex:1;min-width:0"><b>${esc(u.nombre)}</b> <span class="small muted">@${esc(u.usuario)} · ${u.rol === 'dueno' ? 'Dueño' : 'Empleado'}${u.activo ? '' : ' · desactivado'}</span>
+      <div class="small muted">${u.ultimo ? 'Entró por última vez el ' + new Date(u.ultimo * 1000).toLocaleString('es-DO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Todavía no ha entrado'}</div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn line sm" onclick="cambiarClaveUsuario('${esc(u.usuario)}')">Contraseña</button>
+      ${SES && SES.yo.usuario === u.usuario ? '' : `<button class="btn ${u.activo ? 'del' : 'line'} sm" onclick="activarUsuario('${esc(u.usuario)}', ${u.activo ? 'false' : 'true'})">${u.activo ? 'Desactivar' : 'Activar'}</button>`}
+      <button class="btn line sm" onclick="verHistorialDe('${esc(u.usuario)}')">Historial</button></div></div>`;
+  return `<div class="card" style="max-width:720px"><h3>Usuarios y contraseñas</h3>
+    <p class="small muted" style="margin-top:0">Cada persona entra con su usuario. Si alguien ya no trabaja contigo, <b>desactívalo</b> y se le cierra la sesión en todos sus aparatos.</p>
+    ${USU.map(fila).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn dark sm" onclick="abrirUsuario(false)">${ic('plus', 16)}Agregar empleado</button></div></div>`;
+}
+async function cargarUsuarios() {
+  if (cargarUsuarios.ocupado) return; cargarUsuarios.ocupado = true;
+  try { USU = (await waApi('/app/usuarios')).usuarios || []; } catch (e) { USU = { error: e.message }; }
+  cargarUsuarios.ocupado = false;
+  if (UI.vista === 'config' && !$('#dlg').open) render();
+}
+function abrirUsuario(dueno) {
+  $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg(dueno ? 'Tu usuario de dueño' : 'Agregar empleado')}<div class="dlg-b">
+    <label class="f">Nombre</label><input class="in" id="uNom" placeholder="${dueno ? 'Ej: Matías Aponte' : 'Ej: Nicaury'}" maxlength="60">
+    <label class="f">Usuario (para entrar)</label><input class="in" id="uUsu" placeholder="Ej: ${dueno ? 'matias' : 'nicaury'}" autocapitalize="none" spellcheck="false" maxlength="30">
+    <p class="small muted" style="margin:4px 0 0">Solo letras y números, sin espacios.</p>
+    <label class="f">Contraseña</label><input class="in" id="uCla" type="password" autocomplete="new-password" placeholder="6 caracteres o más">
+    <label class="f">Repite la contraseña</label><input class="in" id="uCla2" type="password" autocomplete="new-password">
+    ${dueno ? '' : `<label class="row" style="gap:8px;margin-top:12px;cursor:pointer"><input type="checkbox" id="uDue" style="width:18px;height:18px">También es dueño (ve el Historial y maneja los usuarios)</label>`}
+  </div><div class="dlg-f"><button class="btn dark big" id="uOk">${ic('check')}${dueno ? 'Crear y entrar' : 'Crear usuario'}</button></div></div>`;
+  $('#dlg').showModal();
+  $('#uNom').addEventListener('input', () => { const u = $('#uUsu'); if (!u.dataset.tocado) u.value = $('#uNom').value.trim().split(/\s+/)[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); });
+  $('#uUsu').addEventListener('input', e => e.target.dataset.tocado = '1');
+  $('#uOk').onclick = async () => {
+    const nombre = $('#uNom').value.trim(), usuario = $('#uUsu').value.trim(), clave = $('#uCla').value;
+    if (nombre.length < 2) return aviso('Escribe el nombre.');
+    if (clave.length < 6) return aviso('La contraseña debe tener 6 caracteres o más.');
+    if (clave !== $('#uCla2').value) return aviso('Las dos contraseñas no son iguales.');
+    const ok = $('#uOk'); ok.disabled = true;
+    try {
+      await waApi('/app/usuario', { nuevo: true, nombre, usuario, clave, rol: dueno || $('#uDue')?.checked ? 'dueno' : 'empleado' });
+      if (dueno) {
+        const j = await apiPublica('/app/entrar', { usuario, clave, aparato: nombreAparato() });
+        guardarSesion({ token: j.token, yo: j.yo }); localStorage.setItem(CUENTAS_KEY, '1');
+      }
+      cerrar(); USU = null; render();
+      toast(dueno ? 'Listo: ahora entras con tu usuario. Los demás aparatos te lo pedirán.' : 'Usuario creado. Dale su usuario y contraseña a ' + nombre.split(' ')[0]);
+    } catch (e) { ok.disabled = false; aviso(e.message); }
+  };
+}
+async function cambiarClaveUsuario(usuario) {
+  const nueva = prompt('Nueva contraseña para @' + usuario + ' (6 caracteres o más):');
+  if (nueva == null) return;
+  if (nueva.length < 6) return aviso('La contraseña debe tener 6 caracteres o más.');
+  try { await waApi('/app/usuario', { usuario, clave: nueva }); toast('Contraseña cambiada. Se cerró su sesión en sus otros aparatos.'); USU = null; render(); } catch (e) { aviso(e.message); }
+}
+async function activarUsuario(usuario, on) {
+  if (!on && !confirm('¿Desactivar a @' + usuario + '? Ya no podrá entrar y se le cierra la sesión.')) return;
+  try { await waApi('/app/usuario', { usuario, activo: on }); toast(on ? 'Usuario activado' : 'Usuario desactivado'); USU = null; render(); } catch (e) { aviso(e.message); }
+}
+
+/* ---------- Historial (solo el dueño): quién hizo qué y cuándo ---------- */
+const HIST = { lista: null, mas: false, usuario: '*', error: '', cargando: false };
+function verHistorialDe(u) { HIST.usuario = u; HIST.lista = null; ir('historial'); }
+async function cargarHistorial(mas) {
+  if (HIST.cargando) return; HIST.cargando = true;
+  try {
+    const antes = mas && HIST.lista && HIST.lista.length ? HIST.lista[HIST.lista.length - 1].n : 0;
+    const j = await waApi('/historial?antes=' + antes + '&usuario=' + encodeURIComponent(HIST.usuario));
+    HIST.lista = mas ? [...(HIST.lista || []), ...j.historial] : j.historial; HIST.mas = j.mas; HIST.error = '';
+  } catch (e) { HIST.error = e.message; HIST.lista ||= []; }
+  HIST.cargando = false;
+  if (UI.vista === 'historial' && !$('#dlg').open) render();
+}
+const ICO_HIST = { venta: 'billete', gasto: 'gasto', pago: 'check', borrar: 'basura', editar: 'herramienta', producto: 'empanada', caja: 'caja', entrar: 'entra', usuario: 'clientes', aparato: 'girar', otro: 'herramienta' };
+function vHistorial() {
+  if (!esDueno()) return { titulo: 'Historial', html: vacio('candado', 'Solo el dueño puede ver el historial.') };
+  if (!waListo()) return { titulo: 'Historial', html: vacio('escudo', 'Conecta el servidor en <b>Configuraciones</b> para ver el historial.') };
+  if (HIST.lista === null) { cargarHistorial(false); return { titulo: 'Historial', html: '<p class="muted">Cargando…</p>' }; }
+  if (USU === null) cargarUsuarios();
+  const opciones = [['*', 'Todos'], ...((Array.isArray(USU) ? USU : []).map(u => [u.usuario, u.nombre])), ['', 'Con la clave del servidor']];
+  const filtro = `<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:14px"><label class="small muted" for="hU">Persona</label>
+    <select class="in" id="hU" style="max-width:260px" onchange="HIST.usuario=this.value;HIST.lista=null;render()">${opciones.map(([v, t]) => `<option value="${esc(v)}" ${HIST.usuario === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <button class="btn line sm" onclick="HIST.lista=null;render()">${ic('girar', 16)}Actualizar</button></div>`;
+  if (!HIST.lista.length) return { titulo: 'Historial', html: filtro + (HIST.error ? `<p style="color:var(--bad)">${esc(HIST.error)}</p>` : vacio('escudo', 'Todavía no hay nada en el historial.<br>Aquí verás quién vendió, cobró, borró o cambió algo.')) };
+  let dia = '', html = '';
+  for (const h of HIST.lista) {
+    const f = new Date(h.ts), d = f.toLocaleDateString('es-DO', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (d !== dia) { if (dia) html += '</div>'; dia = d; html += `<h4 class="hist-dia">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</h4><div class="card hist">`; }
+    html += `<div class="hist-f ${h.tipo === 'borrar' ? 'neg' : ''}"><span class="hist-i">${ic(ICO_HIST[h.tipo] || 'herramienta', 17)}</span>
+      <div style="flex:1;min-width:0"><div>${esc(h.texto)}</div><div class="small muted">${esc(h.nombre || 'Alguien')} · ${f.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' })}</div></div></div>`;
+  }
+  html += '</div>';
+  return { titulo: 'Historial', html: filtro + html + (HIST.mas ? `<div class="row" style="justify-content:center;margin:14px 0"><button class="btn line" onclick="cargarHistorial(true)">Ver más</button></div>` : '') };
+}
+
 function cambiarSync(on) {
   S.config.syncOff = !on; guardar(); render();
   if (on) { syncAhora(); toast('Sincronización encendida en este aparato'); } else toast('Sincronización apagada en este aparato');
@@ -1997,7 +2235,7 @@ function resumenItems(m) {
 function vacio(icono, html) { return `<div class="empty"><div class="art">${ic(icono, 28)}</div>${html}</div>`; }
 
 /* ============ Estado de la interfaz ============ */
-const VISTAS = ['vender', 'porcobrar', 'enlinea', 'supermercados', 'balance', 'estadisticas', 'inventario', 'clientes', 'proveedores', 'trabajadores', 'config'];
+const VISTAS = ['vender', 'porcobrar', 'enlinea', 'supermercados', 'balance', 'estadisticas', 'inventario', 'clientes', 'proveedores', 'trabajadores', 'historial', 'config'];
 const UI = { vista: VISTAS.includes(localStorage.getItem(KEY + '_vista')) ? localStorage.getItem(KEY + '_vista') : 'balance', per: 'dia', ref: hoy(), desde: hoy(), hasta: hoy(), met: '', sub: 'trans', tab: 'ing', buscar: '', bprod: '', cat: 'Todos' };
 { const v = new URLSearchParams(location.search).get('vista'); if (VISTAS.includes(v)) UI.vista = v; } /* accesos rápidos de la app instalada */
 
@@ -2071,7 +2309,7 @@ function abrirFiltro() {
 /* ============ Render principal ============ */
 const NAV = [
   ['vender', 'vender', 'Vender'], ['porcobrar', 'reloj', 'Por cobrar'], ['enlinea', 'web', 'Pedidos en línea'], ['balance', 'balance', 'Balance'], ['estadisticas', 'stats', 'Estadísticas'], ['inventario', 'caja', 'Inventario'], ['supermercados', 'tienda', 'Supermercados'],
-  '§Tu gente', ['clientes', 'clientes', 'Clientes'], ['proveedores', 'proveedores', 'Proveedores'], ['trabajadores', 'trabajadores', 'Trabajadores'], '—', ['config', 'config', 'Configuraciones'],
+  '§Tu gente', ['clientes', 'clientes', 'Clientes'], ['proveedores', 'proveedores', 'Proveedores'], ['trabajadores', 'trabajadores', 'Trabajadores'], '—', ['historial', 'escudo', 'Historial'], ['config', 'config', 'Configuraciones'],
 ];
 function menu(on) { document.body.classList.toggle('menu', on); }
 function ir(v) {
@@ -2129,6 +2367,7 @@ function render() {
     if (n === '—') return '<hr>';
     if (typeof n === 'string') return `<div class="sec">${n.slice(1)}</div>`;
     const [k, i, l] = n;
+    if (k === 'historial' && !esDueno()) return '';
     const nWeb = k === 'enlinea' ? (S.pedidosWeb || []).filter(w => w.estado === 'nuevo').length + GASTOS_PEND : 0;
     const nPed = k === 'porcobrar' ? S.movimientos.filter(m => m.tipo === 'venta' && pendiente(m)).length : 0;
     const nSup = k === 'supermercados' ? (S.facturasSuper || []).filter(f => f.estado === 'pendiente').length : 0;
@@ -2137,9 +2376,10 @@ function render() {
   }).join('') + (puedeInstalar() && TACTIL ? `<button class="nav" onclick="menu(false);instalarYa()"><span class="ti">${ic('descargar', 19)}</span>Instalar en el teléfono</button>` : '') + (NUEVA ? `<button class="actualizar" onclick="menu(false);abrirAvisoNueva()"><span class="ai">${ic('descargar', 18)}</span><span>Actualización lista<small>Versión ${esc(NUEVA.version)} · ${esc(NUEVA.nombre || '')}</small></span></button>` : '') + (puedeInstalar() ? `<button class="instalar" onclick="menu(false);${TACTIL ? 'abrirInstalar' : 'instalarYa'}()"><img src="iconos/logo-ig-192.png" alt=""><span>${TACTIL ? 'Instalar la app<small>Tenla en tu pantalla de inicio</small>' : 'Descargar app de escritorio<small>Tenla en tu laptop, a un clic</small>'}</span></button>` : '') + (pinActivo() ? `<button class="bloq" onclick="menu(false);bloquear()">${ic('candado', 16)}Bloquear</button>` : '') + `<button class="ver" onclick="menu(false);abrirNovedades()" title="Ver lo nuevo de esta versión">Versión ${VERSION.num} · ${VERSION.nombre}</button>`;
   document.title = S.config.negocio + ' · Ventas y gastos';
   $('#fav').href = logoSrc();
-  const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, enlinea: vEnLinea, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, config: vConfig }[UI.vista]();
+  const vista = { vender: vVender, porcobrar: vPorCobrar, balance: vBalance, estadisticas: vEstadisticas, inventario: vInventario, supermercados: vSupermercados, enlinea: vEnLinea, clientes: vClientes, proveedores: vProveedores, trabajadores: vTrabajadores, historial: vHistorial, config: vConfig }[UI.vista]();
   $('#pageH').innerHTML = `<button class="hamb" onclick="menu(true)" aria-label="${NUEVA ? 'Abrir menú (hay una actualización)' : 'Abrir menú'}" style="position:relative">${ic('menu', 24)}${NUEVA ? '<span class="burger-dot" aria-hidden="true"></span>' : ''}</button><img class="mlogo" src="${logoSrc()}" alt="" ${LOGO_ERR}><h1>${vista.titulo}</h1><div class="acts">${vista.acciones || ''}</div>`;
   $('#main').innerHTML = vista.html;
+  if (typeof cajaUsuario === 'function') $('#side').insertAdjacentHTML('beforeend', cajaUsuario());
   if (UI.vista === 'vender') { gridProds(); cartRender(); }
 }
 
@@ -3943,7 +4183,8 @@ function vConfig() {
       <div style="margin-top:16px"><button class="btn dark" onclick="guardarCfg()">Guardar cambios</button></div>
     </div>
     <div class="card" style="max-width:720px"><h3>Seguridad</h3>${tarjetaSeguridad()}</div>
-    ${waListo() ? tarjetaAdmin() + tarjetaDelivery() + tarjetaBoveda() : ''}
+    ${tarjetaUsuarios()}
+    ${waListo() && esDueno() ? tarjetaAdmin() + tarjetaDelivery() + tarjetaBoveda() : ''}
     <div class="card" style="max-width:720px"><h3>Versión de la app</h3>
       <div class="row" style="flex-wrap:wrap;gap:10px"><span class="verchip">Versión ${VERSION.num}</span><b>${VERSION.nombre}</b></div>
       <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn line sm" onclick="buscarVersion(true)">${ic('girar', 16)}Buscar actualización</button><button class="btn line sm" onclick="abrirNovedades()">Ver lo nuevo</button></div>
@@ -3956,7 +4197,7 @@ function vConfig() {
           ${puedeInstalar() ? `<button class="btn vino sm" onclick="abrirInstalar()">Instalar aquí</button>` : ''}</div>
           <p class="link">${URL_APP}</p></div></div>
     </div>
-    <div class="card" style="max-width:720px"><h3>WhatsApp automático</h3>
+    ${esDueno() ? `<div class="card" style="max-width:720px"><h3>WhatsApp automático</h3>
       <p class="small muted" style="margin-top:0">Conecta la línea de WhatsApp del negocio: los pedidos de los clientes llegan solos a <b>Vender → Pedidos</b> y las facturas se envían sin abrir WhatsApp. Necesita el servidor de la carpeta <b>whatsapp-servidor</b> (ver GUIA-WHATSAPP.txt).</p>
       <label class="f">Dirección del servidor</label>
       <input class="in" id="cfgWaUrl" placeholder="https://empanadas-whatsapp.tu-nombre.workers.dev" value="${esc(S.config.waUrl || '')}" autocomplete="off" spellcheck="false">
@@ -3967,14 +4208,14 @@ function vConfig() {
         ${waListo() ? `<button class="btn line" onclick="desconectarWa()">Desconectar</button>` : ''}
       </div>
       <div id="cfgWaRes"></div>
-    </div>
+    </div>` : ''}
     <div class="card" style="max-width:720px"><h3>Sincronizar tus aparatos</h3>
       <p class="small muted" style="margin-top:0">Lo que hagas en un aparato (ventas, gastos, pedidos, productos, caja, contactos…) aparece en los demás en unos segundos. En cada teléfono o computadora pon la misma <b>dirección del servidor</b> y la <b>clave</b> de arriba. La primera vez se juntan los datos de los aparatos; no se borra nada.</p>
       <label class="row" style="gap:10px;cursor:pointer;margin:6px 0 10px"><input type="checkbox" ${syncOn() ? 'checked' : ''} ${waListo() ? '' : 'disabled'} onchange="cambiarSync(this.checked)" style="width:20px;height:20px"><b>Sincronizar este aparato</b></label>
       <div id="syncEst">${textoSync()}</div>
       ${syncOn() ? `<div class="row" style="margin-top:12px"><button class="btn line sm" onclick="syncAhora().then(() => toast(SYNC_EST.ok ? 'Todo al día' : 'Sin conexión', SYNC_EST.ok ? {} : { error: true }))">Sincronizar ahora</button></div>` : ''}
     </div>
-    <div class="card" style="max-width:720px"><h3>Respaldo de tus datos</h3>
+    ${esDueno() ? `<div class="card" style="max-width:720px"><h3>Respaldo de tus datos</h3>
       <p class="small muted" style="margin-top:0">Tus datos se guardan solo en este navegador y en este computador. Descarga una copia de seguridad cada cierto tiempo; con ella también puedes pasar tus datos a otro equipo.</p>
       <p class="small" style="font-weight:700">${diasSinRespaldo() === null ? 'Todavía no has descargado ninguna copia.' : 'Última copia: ' + fechaLarga(S.config.ultimoRespaldo).replace(/^\w/, c => c.toUpperCase()) + '.'}</p>
       <div class="row" style="flex-wrap:wrap">
@@ -3987,7 +4228,7 @@ function vConfig() {
     <div class="card" style="max-width:720px"><h3 class="neg">Borrar datos</h3>
       <p class="small muted" style="margin-top:0">Borra todas las ventas y los gastos. Tus productos, contactos, trabajadores y supermercados se quedan. No se puede deshacer.</p>
       <button class="btn del" style="border:1px solid var(--bad)" onclick="borrarTodo()">${ic('basura', 18)}Borrar ventas y gastos</button>
-    </div>
+    </div>` : ''}
     <p class="small muted">${S.movimientos.length} movimientos · ${S.productos.length} productos registrados.</p>`,
   };
 }
@@ -5357,7 +5598,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.43', nombre: 'Tus aparatos sincronizados' };
+const VERSION = { num: '1.44', nombre: 'Usuarios e historial' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
@@ -5598,8 +5839,10 @@ function abrirMenuReal() {
   setTimeout(() => intento(0), 1200);
 })();
 render();
+if (pideEntrar()) abrirEntrada();
 if (bloquearAlIniciar()) introPendiente = true; else introLogo();
 revisarWa(false);
+revisarEntrada();
 </script>
 </body>
 </html>
