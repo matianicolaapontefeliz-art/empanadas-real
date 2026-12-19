@@ -1,11 +1,20 @@
 {
-  "version": "1.42",
-  "nombre": "Borrar solo ventas y gastos",
+  "version": "1.43",
+  "nombre": "Tus aparatos sincronizados",
   "fecha": "2026-12-19",
   "novedades": [
-    "En Configuraciones, «Borrar ventas y gastos» ya no borra tus productos, contactos ni trabajadores."
+    "Lo que hagas en un aparato (ventas, gastos, pedidos, productos, caja, contactos) aparece en tus otros aparatos en unos segundos.",
+    "Se enciende en Configuraciones → Sincronizar tus aparatos (cada aparato necesita la dirección y la clave del servidor)."
   ],
   "historial": [
+    {
+      "version": "1.42",
+      "nombre": "Borrar solo ventas y gastos",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "En Configuraciones, «Borrar ventas y gastos» ya no borra tus productos, contactos ni trabajadores."
+      ]
+    },
     {
       "version": "1.41",
       "nombre": "Arreglo: la app no abría",

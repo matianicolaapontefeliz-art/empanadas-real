@@ -1549,6 +1549,7 @@ let S = cargar();
 setTimeout(guardar, 1500); /* ya con todo cargado: guarda lo que se agregó y publica el menú si cambió */
 function guardar() {
   if (typeof quizasPublicar === 'function') quizasPublicar();
+  if (typeof syncPronto === 'function') syncPronto();
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { aviso('No se pudo guardar: el navegador no tiene espacio. Descarga una copia de seguridad.'); }
 }
@@ -1712,6 +1713,155 @@ async function revisarWa(avisar = true) {
   finally { revisarWa.ocupado = false; }
 }
 setInterval(revisarWa, 20000);
+
+/* ============ Sincronizar entre aparatos (teléfono, laptop, tableta…) ============
+   Con el servidor conectado (WhatsApp automático), cada venta, gasto, producto, contacto, caja, etc. se sube
+   al servidor y los demás aparatos lo reciben en pocos segundos. Cada cosa viaja por separado (por su id),
+   así que dos personas pueden vender a la vez sin pisarse. Si dos cambian LA MISMA cosa, gana el último. */
+const SYNC_COLS = ['productos', 'movimientos', 'contactos', 'trabajadores', 'cierres', 'supers', 'facturasSuper', 'eventos', 'bandeja'];
+/* Ajustes que son de cada aparato y no se copian a los demás */
+const CONFIG_LOCAL = ['waUrl', 'waClave', 'webDesde', 'gastosDesde', 'gastosVisto', 'intro', 'ultimoRespaldo', 'pinMin', 'syncOff'];
+/* Al unirse un aparato nuevo: si tiene un producto, contacto, etc. con el mismo nombre que uno del servidor, es el mismo */
+const SYNC_NOMBRE = { productos: x => x.nombre, eventos: x => x.nombre, trabajadores: x => x.nombre, supers: x => x.nombre, contactos: x => (x.tipo || '') + '|' + x.nombre };
+const SYNC_KEY = KEY + '_sync';
+let SY = { rev: 0, base: {}, listo: false, url: '' };
+try { const g = JSON.parse(localStorage.getItem(SYNC_KEY)); if (g && g.base) SY = g; } catch (e) {}
+const SYNC_EST = { ok: null, t: 0, error: '', pintar: false };
+const syncOn = () => waListo() && !S.config.syncOff;
+/* Huella de un dato: si cambia cualquier letra, cambia la huella (recorre el texto completo) */
+function huella(v) { const t = JSON.stringify(v); let a = 2166136261, b = 5381; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length.toString(36); }
+function syncGuardarEstado() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); } catch (e) {} }
+function guardarSinSync() { if (typeof quizasPublicar === 'function') quizasPublicar(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function configSync() { const c = { ...S.config }; CONFIG_LOCAL.forEach(k => delete c[k]); return c; }
+function configLocal() { const l = {}; CONFIG_LOCAL.forEach(k => { if (k in S.config) l[k] = S.config[k]; }); return l; }
+function docsLocales() {
+  const m = new Map();
+  for (const c of SYNC_COLS) for (const x of S[c] || []) if (x && x.id != null && x.id !== '') m.set(c + '|' + x.id, x);
+  m.set('config|config', configSync());
+  m.set('caja|caja', { caja: S.caja || null });
+  return m;
+}
+const partirK = k => { const i = k.indexOf('|'); return { c: k.slice(0, i), id: k.slice(i + 1) }; };
+/* Lo que cambió en este aparato desde la última vez que se habló con el servidor */
+function syncPendientes() {
+  const loc = docsLocales(), out = [];
+  for (const [k, v] of loc) { const h = huella(v); if (SY.base[k] !== h) out.push({ k, ...partirK(k), v, h }); }
+  for (const k in SY.base) if (!loc.has(k)) out.push({ k, ...partirK(k), v: null, h: null });
+  return out;
+}
+/* Mete en este aparato lo que llegó del servidor. No pisa algo que se cambió aquí y aún no se subió. */
+function syncAplicar(filas) {
+  let cambio = false; const loc = docsLocales();
+  for (const r of filas) {
+    const k = r.c + '|' + r.id, h = r.v == null ? null : huella(r.v), actual = loc.get(k);
+    const hActual = actual === undefined ? undefined : huella(actual);
+    if (k in SY.base ? hActual !== SY.base[k] && hActual !== h : actual !== undefined && hActual !== h && r.c !== 'config' && r.c !== 'caja') continue; /* cambiado aquí: se sube en la próxima vuelta */
+    if (r.c === 'config') { if (r.v && hActual !== h) { S.config = { ...r.v, ...configLocal() }; cambio = true; } }
+    else if (r.c === 'caja') { const v = r.v ? r.v.caja || null : null; if (hActual !== h) { S.caja = v; cambio = true; } }
+    else if (SYNC_COLS.includes(r.c)) {
+      const arr = S[r.c] || (S[r.c] = []), i = arr.findIndex(x => String(x.id) === r.id);
+      if (r.v == null) { if (i >= 0) { arr.splice(i, 1); cambio = true; } }
+      else if (i < 0) { arr.push(r.v); cambio = true; }
+      else if (hActual !== h) { arr[i] = r.v; cambio = true; }
+    }
+    if (h == null) delete SY.base[k]; else SY.base[k] = h;
+  }
+  return cambio;
+}
+/* Pinta lo que llegó sin molestar: si hay una ventana abierta o estás escribiendo, espera a que termines */
+function syncRepintar() {
+  const a = document.activeElement, escribiendo = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  if ($('#dlg').open || escribiendo || (typeof candadoAbierto === 'function' && candadoAbierto())) { SYNC_EST.pintar = true; return; }
+  SYNC_EST.pintar = false; render(); if (typeof pintarCntBandeja === 'function') pintarCntBandeja();
+}
+async function bajarTodo() {
+  const filas = new Map(); let rev = 0;
+  for (let i = 0; i < 200; i++) {
+    const j = await waApi('/sync', { desde: rev, cambios: [] });
+    for (const r of j.cambios || []) filas.set(r.c + '|' + r.id, r);
+    rev = j.rev; if (!j.mas) break;
+  }
+  return { filas, rev };
+}
+/* Primera vez en este aparato: baja lo del servidor y lo junta con lo que hay aquí (no se pierde nada) */
+async function syncUnirse() {
+  const { filas, rev } = await bajarTodo();
+  const vivas = [...filas.values()].filter(r => r.v != null), muertas = new Set([...filas.values()].filter(r => r.v == null).map(r => r.c + '|' + r.id));
+  SY.base = {};
+  if (vivas.length) {
+    const mapa = {}; /* id de producto de aquí → id del mismo producto en el servidor */
+    for (const c of SYNC_COLS) {
+      const delServidor = vivas.filter(r => r.c === c).map(r => r.v), ids = new Set(delServidor.map(x => String(x.id)));
+      const nombre = SYNC_NOMBRE[c], porNombre = new Map(nombre ? delServidor.map(x => [String(nombre(x) || '').trim().toLowerCase(), x]) : []);
+      const soloAqui = (S[c] || []).filter(x => {
+        if (ids.has(String(x.id)) || muertas.has(c + '|' + x.id)) return false;
+        const igual = nombre && porNombre.get(String(nombre(x) || '').trim().toLowerCase());
+        if (igual) { if (c === 'productos') mapa[x.id] = igual.id; return false; }
+        /* Catálogo: manda el del servidor (si no, un aparato nuevo traería de vuelta los productos de fábrica que ya borraste).
+           Solo se queda un producto de aquí si alguna venta de aquí lo usa. */
+        if (c === 'eventos' && delServidor.length) return false;
+        if (c === 'productos' && delServidor.length) return S.movimientos.some(m => (m.items || []).some(it => it.productoId === x.id));
+        return true;
+      });
+      S[c] = [...delServidor, ...soloAqui];
+    }
+    for (const m of S.movimientos) for (const it of m.items || []) if (mapa[it.productoId]) it.productoId = mapa[it.productoId];
+    const cfg = filas.get('config|config'), caja = filas.get('caja|caja');
+    if (cfg && cfg.v) S.config = { ...cfg.v, ...configLocal() };
+    if (caja && caja.v) S.caja = caja.v.caja || null;
+    for (const r of vivas) SY.base[r.c + '|' + r.id] = huella(r.v);
+  }
+  SY.rev = rev; SY.listo = true; SY.url = S.config.waUrl; syncGuardarEstado();
+  guardarSinSync(); syncRepintar();
+}
+async function syncAhora() {
+  if (!syncOn()) return;
+  if (syncAhora.ocupado) { syncAhora.otra = true; return; }
+  syncAhora.ocupado = true;
+  try {
+    if (SY.url !== S.config.waUrl) SY.listo = false; /* otro servidor: empezar de nuevo */
+    if (!SY.listo) await syncUnirse();
+    for (let vuelta = 0; vuelta < 30; vuelta++) {
+      const pend = syncPendientes(), lote = []; let peso = 0;
+      for (const p of pend) { const n = p.v == null ? 50 : JSON.stringify(p.v).length; if (lote.length && (peso + n > 2500000 || lote.length >= 300)) break; lote.push(p); peso += n; }
+      const j = await waApi('/sync', { desde: SY.rev, cambios: lote.map(p => ({ c: p.c, id: p.id, v: p.v })) });
+      for (const p of lote) { if (p.h == null) delete SY.base[p.k]; else SY.base[p.k] = p.h; }
+      if ((j.max || 0) < SY.rev) { SY.listo = false; syncGuardarEstado(); break; } /* el servidor se vació: la próxima vuelta se vuelve a unir */
+      const cambio = syncAplicar(j.cambios || []);
+      SY.rev = j.rev; syncGuardarEstado();
+      if (cambio) { guardarSinSync(); syncRepintar(); }
+      if (!j.mas && lote.length === pend.length) break;
+    }
+    Object.assign(SYNC_EST, { ok: true, t: Date.now(), error: '' });
+  } catch (e) {
+    Object.assign(SYNC_EST, { ok: false, error: e.message || 'sin conexión' });
+  } finally {
+    syncAhora.ocupado = false;
+    const el = $('#syncEst'); if (el) el.innerHTML = textoSync();
+    if (syncAhora.otra) { syncAhora.otra = false; setTimeout(syncAhora, 300); }
+  }
+}
+/* Después de guardar algo: se sube en menos de un segundo */
+function syncPronto() { if (!syncOn()) return; clearTimeout(syncPronto.t); syncPronto.t = setTimeout(syncAhora, 600); }
+/* Revisa si otro aparato cambió algo: cada 4 segundos mientras la app está a la vista */
+setInterval(() => {
+  if (document.hidden) return;
+  if (SYNC_EST.pintar) syncRepintar();
+  syncAhora();
+}, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAhora(); });
+window.addEventListener('online', () => syncAhora());
+function textoSync() {
+  if (!waListo()) return `<span class="small muted">Primero conecta el servidor en <b>WhatsApp automático</b> (dirección y clave).</span>`;
+  if (S.config.syncOff) return `<span class="small muted">Apagado en este aparato: lo que hagas aquí no se ve en los otros.</span>`;
+  if (SYNC_EST.ok === false) return `<span class="small" style="color:var(--bad)">Sin conexión: ${esc(SYNC_EST.error)}. Lo que hagas se guarda aquí y se sube cuando vuelva el internet.</span>`;
+  if (!SYNC_EST.t) return `<span class="small muted">Conectando…</span>`;
+  return `<span class="small" style="color:var(--ok, #15803d)">● Sincronizado ${new Date(SYNC_EST.t).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</span>`;
+}
+function cambiarSync(on) {
+  S.config.syncOff = !on; guardar(); render();
+  if (on) { syncAhora(); toast('Sincronización encendida en este aparato'); } else toast('Sincronización apagada en este aparato');
+}
 document.addEventListener('visibilitychange', () => revisarWa());
 /* Nombre para mostrar: el cliente registrado con ese número, o el nombre de su perfil de WhatsApp */
 function nombreWa(de, perfil) {
@@ -3818,6 +3968,12 @@ function vConfig() {
       </div>
       <div id="cfgWaRes"></div>
     </div>
+    <div class="card" style="max-width:720px"><h3>Sincronizar tus aparatos</h3>
+      <p class="small muted" style="margin-top:0">Lo que hagas en un aparato (ventas, gastos, pedidos, productos, caja, contactos…) aparece en los demás en unos segundos. En cada teléfono o computadora pon la misma <b>dirección del servidor</b> y la <b>clave</b> de arriba. La primera vez se juntan los datos de los aparatos; no se borra nada.</p>
+      <label class="row" style="gap:10px;cursor:pointer;margin:6px 0 10px"><input type="checkbox" ${syncOn() ? 'checked' : ''} ${waListo() ? '' : 'disabled'} onchange="cambiarSync(this.checked)" style="width:20px;height:20px"><b>Sincronizar este aparato</b></label>
+      <div id="syncEst">${textoSync()}</div>
+      ${syncOn() ? `<div class="row" style="margin-top:12px"><button class="btn line sm" onclick="syncAhora().then(() => toast(SYNC_EST.ok ? 'Todo al día' : 'Sin conexión', SYNC_EST.ok ? {} : { error: true }))">Sincronizar ahora</button></div>` : ''}
+    </div>
     <div class="card" style="max-width:720px"><h3>Respaldo de tus datos</h3>
       <p class="small muted" style="margin-top:0">Tus datos se guardan solo en este navegador y en este computador. Descarga una copia de seguridad cada cierto tiempo; con ella también puedes pasar tus datos a otro equipo.</p>
       <p class="small" style="font-weight:700">${diasSinRespaldo() === null ? 'Todavía no has descargado ninguna copia.' : 'Última copia: ' + fechaLarga(S.config.ultimoRespaldo).replace(/^\w/, c => c.toUpperCase()) + '.'}</p>
@@ -4482,7 +4638,7 @@ async function revisarWeb() {
     for (const g of j.gastos || []) {
       S.config.gastosDesde = Math.max(S.config.gastosDesde || 0, g.actualizado);
       if (S.movimientos.some(m => m.gastoDelivery === g.id)) continue;
-      S.movimientos.push({ id: uid(), tipo: 'gasto', fecha: g.fecha === ymd(new Date()) ? ahora() : g.fecha + 'T12:00', concepto: g.negocio, categoria: CATS.includes(g.categoria) ? g.categoria : 'Otros', total: redondear(+g.total || 0), metodo: 'Efectivo', estado: 'pagado', ...(S.caja ? { fechaPago: ahora() } : { cajaPend: 1 }), proveedor: '', nota: 'Gasto del delivery ' + g.nombre + (g.nota ? ' · ' + g.nota : '') + (g.decidio ? ' · aprobado por ' + g.decidio : ''), gastoDelivery: g.id });
+      S.movimientos.push({ id: 'gd-' + g.id, tipo: 'gasto', fecha: g.fecha === ymd(new Date()) ? ahora() : g.fecha + 'T12:00', concepto: g.negocio, categoria: CATS.includes(g.categoria) ? g.categoria : 'Otros', total: redondear(+g.total || 0), metodo: 'Efectivo', estado: 'pagado', ...(S.caja ? { fechaPago: ahora() } : { cajaPend: 1 }), proveedor: '', nota: 'Gasto del delivery ' + g.nombre + (g.nota ? ' · ' + g.nota : '') + (g.decidio ? ' · aprobado por ' + g.decidio : ''), gastoDelivery: g.id });
       gastosNuevos.push(g);
     }
     if ((j.gastos || []).length) guardar();
@@ -4546,7 +4702,7 @@ function crearVentaWeb(w) {
   const items = d.items.map(i => { const p = S.productos.find(x => x.id === i.id); return { productoId: p ? p.id : i.id, nombre: i.nombre, cant: i.cant, precio: i.precio, costo: p ? p.costo || 0 : 0 }; });
   for (const i of items) { const p = S.productos.find(x => x.id === i.productoId); if (p && p.stock != null) p.stock -= i.cant; }
   const nota = 'Pedido en línea ' + w.codigo + (d.tipo === 'evento' && d.evento ? ' · Evento: ' + fechaEvento(d.evento) : '') + (d.encargo ? ' · Encargo para el ' + fechaEvento(d.encargo) : '') + (d.entrega === 'domicilio' ? ' · Domicilio: ' + d.direccion + (d.referencia ? ' (' + d.referencia + ')' : '') + (d.ubicacion && rutaMapa(d.ubicacion) ? ' · Mapa: ' + rutaMapa(d.ubicacion) : '') : ' · Para recoger') + (d.nota ? ' · ' + d.nota : '');
-  const mov = { id: uid(), tipo: 'venta', fecha: ahora(), items, libre: 0, libreDesc: '', descuento: 0, total: redondear(d.total),
+  const mov = { id: 'web-' + w.id, tipo: 'venta', fecha: ahora(), items, libre: 0, libreDesc: '', descuento: 0, total: redondear(d.total),
     costo: redondear(items.reduce((a, i) => a + i.cant * (i.costo || 0), 0)), metodo: d.pago === 'transferencia' ? 'Transferencia' : 'Efectivo', estado: 'pendiente',
     cliente: d.nombre, nota, recibido: 0, pedido: true, pedidoWeb: w.id, num: (S.config.numFactura = (S.config.numFactura || 0) + 1) };
   S.movimientos.push(mov); w.movId = mov.id;
@@ -5201,7 +5357,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.42', nombre: 'Borrar solo ventas y gastos' };
+const VERSION = { num: '1.43', nombre: 'Tus aparatos sincronizados' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
