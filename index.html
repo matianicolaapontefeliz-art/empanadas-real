@@ -3829,8 +3829,8 @@ function vConfig() {
       <p class="small muted" style="margin:10px 0 0">La <b>copia de seguridad</b> (.json) no se abre para leerla: es para usarla con <b>Restaurar copia</b>. Para ver tus números usa <b>Reporte completo</b> (PDF o Excel).</p>
     </div>
     <div class="card" style="max-width:720px"><h3 class="neg">Borrar datos</h3>
-      <p class="small muted" style="margin-top:0">Borra todas las ventas, gastos, productos, contactos y trabajadores. No se puede deshacer.</p>
-      <button class="btn del" style="border:1px solid var(--bad)" onclick="borrarTodo()">${ic('basura', 18)}Borrar todos los datos</button>
+      <p class="small muted" style="margin-top:0">Borra todas las ventas y los gastos. Tus productos, contactos, trabajadores y supermercados se quedan. No se puede deshacer.</p>
+      <button class="btn del" style="border:1px solid var(--bad)" onclick="borrarTodo()">${ic('basura', 18)}Borrar ventas y gastos</button>
     </div>
     <p class="small muted">${S.movimientos.length} movimientos · ${S.productos.length} productos registrados.</p>`,
   };
@@ -4044,9 +4044,12 @@ $('#fileIn').addEventListener('change', e => {
   }).catch(() => aviso('El archivo no es una copia válida.')).finally(() => e.target.value = '');
 });
 function borrarTodo() {
-  if (!confirm('¿Seguro que quieres borrar TODOS los datos?')) return;
-  if (!confirm('Última confirmación: se borrarán ' + S.movimientos.length + ' movimientos. ¿Borrar?')) return;
-  S = datosIniciales(); S.productos = []; V = null; guardar(); render(); toast('Datos borrados');
+  /* Solo ventas y gastos (todo está en S.movimientos); productos, contactos, trabajadores, etc. se quedan */
+  const v = S.movimientos.filter(m => m.tipo === 'venta').length, g = S.movimientos.length - v;
+  if (!S.movimientos.length) { toast('No hay ventas ni gastos para borrar'); return; }
+  if (!confirm('¿Seguro que quieres borrar ' + v + ' ventas y ' + g + ' gastos? Tus productos y contactos se quedan.')) return;
+  if (!confirm('Última confirmación: no se puede deshacer. ¿Borrar ventas y gastos?')) return;
+  S.movimientos = []; V = null; guardar(); render(); toast('Ventas y gastos borrados');
 }
 
 $('#v3d').addEventListener('cancel', e => { e.preventDefault(); salir3D(); });
@@ -5198,7 +5201,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.41', nombre: 'Arreglo: la app no abría' };
+const VERSION = { num: '1.42', nombre: 'Borrar solo ventas y gastos' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

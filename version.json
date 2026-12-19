@@ -1,11 +1,19 @@
 {
-  "version": "1.41",
-  "nombre": "Arreglo: la app no abría",
-  "fecha": "2026-12-18",
+  "version": "1.42",
+  "nombre": "Borrar solo ventas y gastos",
+  "fecha": "2026-12-19",
   "novedades": [
-    "Arreglo: la app se quedaba en blanco al abrir la versión 1.40."
+    "En Configuraciones, «Borrar ventas y gastos» ya no borra tus productos, contactos ni trabajadores."
   ],
   "historial": [
+    {
+      "version": "1.41",
+      "nombre": "Arreglo: la app no abría",
+      "fecha": "2026-12-18",
+      "novedades": [
+        "Arreglo: la app se quedaba en blanco al abrir la versión 1.40."
+      ]
+    },
     {
       "version": "1.40",
       "nombre": "Botón Eventos en Haz tu pedido",
