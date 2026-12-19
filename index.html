@@ -713,6 +713,15 @@ details.gmas summary{cursor:pointer;font-weight:700;color:var(--ink2);margin-top
 .bot-op .chip{border:1px solid var(--line2,#d1d5db);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;cursor:pointer;color:#1f2937}
 .bot-op .chip:first-child{background:var(--dark,#111827);border-color:var(--dark,#111827);color:#fff}
 .bot-op .chip:active{transform:scale(.96)}
+.bot-b{position:relative}
+.bot-m.ia .bot-b{padding-right:38px}
+.bot-oir{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:#9ca3af;display:grid;place-items:center;cursor:pointer}
+.bot-oir:hover{background:#f3f4f6;color:#374151}
+.voz-op{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line,#e5e7eb);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.voz-op.sel{border-color:var(--dark,#111827);background:#f9fafb}
+.voz-op input{width:18px;height:18px;flex:none}
+.voz-op span{flex:1;display:flex;flex-direction:column}
+.voz-op small{color:#6b7280}
 .bot-apr{margin-bottom:8px;background:#fff;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:8px 12px}
 .bot-apr summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px;color:#374151}
 .bot-apr-f{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#e5e7eb);font-size:14px}
@@ -941,6 +950,7 @@ window.arreglarDialogo = () => {};
 const IC = {
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/><circle cx="12" cy="3.5" r="1"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  voz: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/>',
   campana: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   vender: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
   balance: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -2151,6 +2161,7 @@ function vBot() {
     ${m.hecho ? `<div class="bot-hecho">${ic('check', 15)}<span>${esc(m.hecho)}</span></div>` : ''}
     ${m.deshacer && !m.deshecho ? `<button class="btn line sm" style="margin-top:8px" onclick="botDeshacer(${k})">${ic('girar', 14)}Deshacer</button>` : ''}
     ${m.deshecho ? '<div class="small muted" style="margin-top:6px">Deshecho.</div>' : ''}
+    ${m.de === 'bot' ? `<button class="bot-oir" onclick="botHablar(BOT.msgs[${k}].texto)" aria-label="Escuchar" title="Escuchar">${ic('voz', 15)}</button>` : ''}
     ${m === ultimo && m.opciones && BOT.flujo ? `<div class="bot-op">${m.opciones.map(o => `<button class="chip" onclick="botEnviar(this.textContent)">${esc(o)}</button>`).join('')}</div>` : ''}</div></div>`;
   const nombre = SES ? SES.yo.nombre.split(' ')[0] : '';
   const vacioBot = `<div class="bot-hola"><span class="bot-av gr">${ic('bot', 30)}</span><h3>Hola${nombre ? ', ' + esc(nombre) : ''}, soy Bot</h3><p class="muted">Dime qué hacer, como se lo dirías a alguien en el negocio. Lo anoto yo solo.${OIDO.on ? ' Puedes decir <b>«bot…»</b> en voz alta.' : ''}</p>
@@ -2158,7 +2169,8 @@ function vBot() {
   const voz = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const ap = aprendido();
   const acciones = (voz ? `<button class="btn ${OIDO.on ? 'ok' : 'gray'} sm" onclick="cambiarOido()" title="Di «bot» y te escucha">${ic('mic', 16)}${OIDO.on ? 'Escuchando «bot»' : 'Escuchar «bot»'}</button>` : '')
-    + (BOT.msgs.length ? `<button class="btn gray sm" onclick="BOT.msgs=[];BOT.flujo=null;BOT.cola=[];botGuardar();render()">Borrar chat</button>` : '');
+    + `<button class="btn gray sm" onclick="abrirVoz()" title="Elegir la voz del bot">${ic('voz', 16)}Voz</button>`
+    + (BOT.msgs.length ? `<button class="btn gray sm" onclick="vozParar();BOT.msgs=[];BOT.flujo=null;BOT.cola=[];botGuardar();render()">Borrar chat</button>` : '');
   return { titulo: 'Bot', acciones,
     html: `<div class="botw">
       ${ap.length ? `<details class="bot-apr"><summary>${ic('escudo', 15)}Lo que he aprendido (${ap.length})</summary>${ap.map((r, i) => `<div class="bot-apr-f"><span>${esc(r)}</span><button class="btn del sm" onclick="olvidarRegla(${i})">Olvidar</button></div>`).join('')}</details>` : ''}
@@ -2177,22 +2189,58 @@ function botPintar() {
 }
 function botDecir(texto, extra = {}) {
   BOT.msgs.push({ de: 'bot', texto, t: Date.now(), ...extra }); botGuardar();
-  if (BOT.porVoz) botHablar(texto + (extra.hecho && !/confirmado/i.test(texto) ? '' : ''));
+  if (BOT.porVoz || VOZ.siempre) botHablar(texto);
 }
-/* Lee en voz alta lo que dice el bot cuando le hablaste */
-function botHablar(t) {
+/* ---------- Voz del bot: una voz natural de IA (desde el servidor); si no hay internet, la voz del teléfono ---------- */
+const VOZ_KEY = KEY + '_voz';
+const VOCES = [['celeste', 'Celeste', 'Mujer, cálida y clara'], ['estrella', 'Estrella', 'Mujer, amable y suave'], ['diana', 'Diana', 'Mujer, seria y profesional'], ['carina', 'Carina', 'Mujer, alegre'], ['nestor', 'Néstor', 'Hombre, calmado'], ['alvaro', 'Álvaro', 'Hombre, profesional']];
+const VOZ = Object.assign({ voz: 'celeste', siempre: false }, (() => { try { return JSON.parse(localStorage.getItem(VOZ_KEY)) || {}; } catch (e) { return {}; } })());
+const vozGuardar = () => localStorage.setItem(VOZ_KEY, JSON.stringify({ voz: VOZ.voz, siempre: VOZ.siempre }));
+let vozAudio = null, vozTurno = 0;
+const vozLimpia = t => String(t).replace(/[•\n]+/g, '. ').replace(/RD\$\s?/g, '').replace(/«|»/g, '').replace(/\s+/g, ' ').trim().slice(0, 500);
+function vozParar() { vozTurno++; try { vozAudio?.pause(); } catch (e) {} vozAudio = null; try { speechSynthesis.cancel(); } catch (e) {} }
+function vozFin() { OIDO.pausa = false; oidoIniciar(); }
+async function botHablar(t, voz = VOZ.voz) {
+  const texto = vozLimpia(t); if (!texto) return;
+  vozParar(); const turno = vozTurno;
+  if (OIDO.rec) { OIDO.pausa = true; try { OIDO.rec.stop(); } catch (e) {} } /* que no se escuche a sí mismo */
   try {
-    if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(String(t).replace(/[•\n]+/g, '. ').replace(/RD\$/g, '').slice(0, 300));
-    u.lang = 'es-US'; const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
-    u.rate = 1.05; if (OIDO.rec) { OIDO.pausa = true; try { OIDO.rec.stop(); } catch (e) {} }
-    u.onend = () => { OIDO.pausa = false; oidoIniciar(); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  } catch (e) {}
+    if (!waListo()) throw 0;
+    const r = await fetch(S.config.waUrl.replace(/\/+$/, '') + '/voz', { method: 'POST',
+      headers: { Authorization: SES ? 'Usuario ' + SES.token : 'Bearer ' + S.config.waClave, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto, voz }) });
+    if (!r.ok || !/audio/.test(r.headers.get('Content-Type') || '')) throw 0;
+    const url = URL.createObjectURL(await r.blob());
+    if (turno !== vozTurno) return URL.revokeObjectURL(url);
+    const a = new Audio(url); vozAudio = a;
+    a.onended = a.onerror = () => { URL.revokeObjectURL(url); if (vozAudio === a) vozAudio = null; vozFin(); };
+    await a.play();
+  } catch (e) {
+    if (turno !== vozTurno) return;
+    try { /* sin internet: la voz del teléfono */
+      if (!('speechSynthesis' in window)) return vozFin();
+      const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-US';
+      const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+      u.rate = 1.05; u.onend = u.onerror = vozFin; speechSynthesis.speak(u);
+    } catch (e2) { vozFin(); }
+  }
+}
+function abrirVoz() {
+  $('#dlg').innerHTML = `<div class="dlg">${cabeceraDlg('Voz del Bot')}<div class="dlg-b">
+    <p class="small muted" style="margin:0 0 10px">Una voz natural de inteligencia artificial. Toca <b>Escuchar</b> para oírla y elige la que más te guste.</p>
+    ${VOCES.map(([id, nom, desc]) => `<label class="voz-op${VOZ.voz === id ? ' sel' : ''}"><input type="radio" name="vozSel" value="${id}" ${VOZ.voz === id ? 'checked' : ''}><span><b>${nom}</b><small>${desc}</small></span>
+      <button type="button" class="btn line sm" data-probar="${id}">${ic('voz', 15)}Escuchar</button></label>`).join('')}
+    <label class="row" style="gap:10px;margin-top:14px;cursor:pointer;align-items:flex-start"><input type="checkbox" id="vozSiempre" ${VOZ.siempre ? 'checked' : ''} style="width:20px;height:20px;margin-top:2px"><span>Hablar siempre<br><small class="muted">Si está apagado, el bot habla solo cuando tú le hablas.</small></span></label>
+  </div><div class="dlg-f"><button class="btn dark big" id="vozOk">${ic('check')}Listo</button></div></div>`;
+  $('#dlg').showModal();
+  const nombre = SES ? SES.yo.nombre.split(' ')[0] : '';
+  $('#dlg').querySelectorAll('[data-probar]').forEach(b => b.onclick = e => { e.preventDefault(); botHablar(`Hola${nombre ? ' ' + nombre : ''}, soy tu asistente de ${S.config.negocio || 'Empanadas Real'}. Pago confirmado y agregado en el sistema.`, b.dataset.probar); });
+  $('#dlg').querySelectorAll('[name=vozSel]').forEach(r => r.onchange = () => { $('#dlg').querySelectorAll('.voz-op').forEach(l => l.classList.toggle('sel', l.contains(r) && r.checked)); });
+  $('#vozOk').onclick = () => { VOZ.voz = $('#dlg').querySelector('[name=vozSel]:checked')?.value || 'celeste'; VOZ.siempre = $('#vozSiempre').checked; vozGuardar(); vozParar(); cerrar(); render(); toast('Voz: ' + VOCES.find(v => v[0] === VOZ.voz)[1]); };
 }
 async function botEnviar(t, porVoz = false) {
   t = String(t || '').trim(); if (!t || BOT.ocupado) return;
-  BOT.porVoz = porVoz;
+  BOT.porVoz = porVoz; vozParar();
   BOT.msgs.push({ de: 'yo', texto: t, t: Date.now() }); botGuardar();
   /* Respuesta a una pregunta del bot (nombre del cliente, confirmar pago) */
   if (BOT.flujo && !/\d/.test(t) && botResponder(t)) return botPintar();
@@ -5897,7 +5945,7 @@ function copiaSegura(d) {
 
 /* ============ Versiones y actualizaciones ============ */
 /* Al publicar una versión nueva: cambiar VERSION aquí, version.json y CACHE en sw.js (los tres iguales) */
-const VERSION = { num: '1.46', nombre: 'Bot que pregunta, aprende y escucha' };
+const VERSION = { num: '1.47', nombre: 'Voz natural para el Bot' };
 let NUEVA = null;
 /* Abierta desde la notificación de versión nueva: que salga otra vez la ventana para actualizar */
 if (new URLSearchParams(location.search).has('actualizar')) { try { localStorage.removeItem(KEY + '_avisoVer'); } catch (e) {} const u = new URL(location.href); u.searchParams.delete('actualizar'); history.replaceState(null, '', u.pathname + u.search + u.hash); }

@@ -1,13 +1,23 @@
 {
-  "version": "1.46",
-  "nombre": "Bot que pregunta, aprende y escucha",
+  "version": "1.47",
+  "nombre": "Voz natural para el Bot",
   "fecha": "2026-12-19",
   "novedades": [
-    "El Bot pregunta el nombre del cliente (o «sin nombre») y si confirmas el pago: «Pago confirmado y agregado en el sistema».",
-    "Aprende lo que le enseñas («recuerda que las normales son de pollo») y lo recuerda en todos tus aparatos.",
-    "Con «Escuchar \"bot\"» encendido, di «bot…» y te escucha sin tocar nada. Si le hablas, te contesta en voz alta."
+    "El Bot ahora habla con una voz natural de inteligencia artificial, que no suena a robot.",
+    "Toca «Voz» en el Bot para escoger entre 6 voces (Celeste, Estrella, Diana, Carina, Néstor, Álvaro) y si quieres que hable siempre.",
+    "Cada mensaje del Bot tiene una bocina para volver a escucharlo."
   ],
   "historial": [
+    {
+      "version": "1.46",
+      "nombre": "Bot que pregunta, aprende y escucha",
+      "fecha": "2026-12-19",
+      "novedades": [
+        "El Bot pregunta el nombre del cliente (o «sin nombre») y si confirmas el pago: «Pago confirmado y agregado en el sistema».",
+        "Aprende lo que le enseñas («recuerda que las normales son de pollo») y lo recuerda en todos tus aparatos.",
+        "Con «Escuchar \"bot\"» encendido, di «bot…» y te escucha sin tocar nada. Si le hablas, te contesta en voz alta."
+      ]
+    },
     {
       "version": "1.45",
       "nombre": "Bot inteligente",
