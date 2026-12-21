@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova</title><meta name="robots" content="noindex">
+<script>
+(function () {
+  var p = location.pathname.replace(/^\/empanadas-real(\/|$)/, '/nova$1');
+  if (p.indexOf('/nova') !== 0) p = '/nova/';
+  location.replace(p + location.search + location.hash);
+})();
+</script></head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:48px 16px;color:#111827">
+<h1>Ahora somos Nova</h1><p>Esta app cambió de dirección. <a id="a" href="/nova/">Entra aquí</a>.</p>
+<script>document.getElementById('a').href = location.pathname.replace(/^\/empanadas-real(\/|$)/, '/nova$1') || '/nova/';</script>
+</body></html>
